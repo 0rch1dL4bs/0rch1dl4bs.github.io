@@ -1,7 +1,7 @@
 +++
 linkTitle = "Home"
 title = "OrchidLabs"
-description = "Technical Knowledge Base for Linux, Cybersecurity, Cloud Computing, Networking, OT/ICS, AI/LLM, Web3, OSINT, and CTF."
+description = "Technical Knowledge Base for Linux, Cybersecurity, Cloud Computing, Networking, OT/ICS, AI/LLM, Web3, OSINT, CTF, and Programming."
 +++
 
 <section class="ol-hero">
@@ -14,7 +14,7 @@ description = "Technical Knowledge Base for Linux, Cybersecurity, Cloud Computin
       <span class="ol-hero-title-accent">OrchidLabs</span> Documentation
     </h1>
     <p class="ol-hero-lead">
-      Structured engineering guides, hands-on server laboratories, and security playbooks across Linux, Cybersecurity, Cloud, Networking, OT/ICS, AI/LLM, Web3, OSINT, and CTF.
+      Structured engineering guides, hands-on server laboratories, and security playbooks across Linux, Cybersecurity, Cloud, Networking, OT/ICS, AI/LLM, Web3, OSINT, CTF, and Programming.
     </p>
     <div class="ol-hero-actions">
       <a class="ol-btn ol-btn-primary" href="/linux/">
@@ -33,7 +33,7 @@ description = "Technical Knowledge Base for Linux, Cybersecurity, Cloud Computin
     <div class="ol-hero-meta">
       <span class="ol-hero-meta-item">
         <svg class="ol-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-        9 Knowledge Domains
+        10 Knowledge Domains
       </span>
       <span class="ol-hero-meta-item">
         <svg class="ol-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>
@@ -87,6 +87,10 @@ Open-source intelligence methodologies, reconnaissance workflows, investigation 
 
 {{< card title="CTF" icon="flag" href="/ctf/" params=`{"accent":"orange","tags":["Web","Pwn","Crypto","RE"]}` >}}
 Capture The Flag solving methodologies across web exploitation, binary pwn, crypto, forensics, and RE.
+{{< /card >}}
+
+{{< card title="Programming" icon="code" href="/programming/" params=`{"accent":"sky","tags":["Go / Golang","Concurrency","REST APIs"]}` >}}
+Systems and backend programming tracks starting with modern Go (Golang): concurrency, standard library, CLI tools, and APIs.
 {{< /card >}}
 {{< /cards >}}
 

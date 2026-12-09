@@ -39,7 +39,7 @@ markup:
     tabWidth: 2
 
 params:
-  description: "Technical Knowledge Base for Linux, Cybersecurity, Cloud Computing, Networking, OT/ICS, AI/LLM, Web3, OSINT, and CTF."
+  description: "Technical Knowledge Base for Linux, Cybersecurity, Cloud Computing, Networking, OT/ICS, AI/LLM, Web3, OSINT, CTF, and Programming."
   githubURL: "https://github.com/0rch1dL4bs?tab=repositories"
   editURL: "https://github.com/0rch1dL4bs/orchidlabs-docs/edit/main/content"
 
@@ -54,6 +54,9 @@ menu:
     - name: "Cloud"
       url: "/cloud/"
       weight: 30
+    - name: "Programming"
+      url: "/programming/"
+      weight: 35
     - name: "CTF"
       url: "/ctf/"
       weight: 40
