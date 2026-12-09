@@ -1,0 +1,26 @@
+<div class="ol-search-modal" id="ol-search-modal" role="dialog" aria-modal="true" aria-labelledby="ol-search-input" hidden>
+  <div class="ol-search-backdrop" id="ol-search-backdrop"></div>
+  <div class="ol-search-dialog">
+    <div class="ol-search-input-wrap">
+      {{ partial "icon.html" "search" }}
+      <input
+        type="search"
+        id="ol-search-input"
+        class="ol-search-input"
+        placeholder="Search Linux, Cybersecurity, CTF, Cloud, commands..."
+        autocomplete="off"
+        spellcheck="false"
+        data-index-url="{{ "index.json" | relURL }}"
+      >
+      <button class="ol-search-esc" type="button" id="ol-search-close" aria-label="Close search">ESC</button>
+    </div>
+    <div class="ol-search-results" id="ol-search-results" role="listbox">
+      <div class="ol-search-empty">Type to search across all OrchidLabs documentation...</div>
+    </div>
+    <div class="ol-search-footer">
+      <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> Navigate</span>
+      <span><kbd>Enter</kbd> Open</span>
+      <span><kbd>Esc</kbd> Close</span>
+    </div>
+  </div>
+</div>

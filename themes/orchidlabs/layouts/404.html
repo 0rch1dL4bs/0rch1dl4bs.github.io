@@ -1,0 +1,16 @@
+{{ define "main" }}
+<main id="ol-content" class="ol-404">
+  <div class="ol-404-card">
+    <span class="ol-hero-badge">404 &mdash; Not Found</span>
+    <h1>Page not found</h1>
+    <p>The documentation page you're looking for doesn't exist or may have moved.</p>
+    <div class="ol-hero-actions">
+      <a class="ol-btn ol-btn-primary" href="{{ site.Home.RelPermalink }}">Back to Home</a>
+      <button class="ol-btn ol-btn-secondary" type="button" onclick="document.getElementById('ol-search-open')?.click()">
+        {{ partial "icon.html" "search" }} Search docs
+      </button>
+    </div>
+  </div>
+</main>
+{{ partial "footer.html" . }}
+{{ end }}

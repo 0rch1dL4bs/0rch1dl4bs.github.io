@@ -1,0 +1,36 @@
+{{- $siblings := slice -}}
+{{- with .Parent -}}
+  {{- $siblings = .Pages.ByWeight -}}
+{{- end -}}
+{{- $prev := false -}}
+{{- $next := false -}}
+{{- $found := false -}}
+{{- range $siblings -}}
+  {{- if $found -}}
+    {{- if not $next -}}
+      {{- $next = . -}}
+    {{- end -}}
+  {{- else if eq .RelPermalink $.RelPermalink -}}
+    {{- $found = true -}}
+  {{- else -}}
+    {{- $prev = . -}}
+  {{- end -}}
+{{- end -}}
+{{- if or $prev $next }}
+<nav class="ol-pagination" aria-label="Page navigation">
+  {{- if $prev }}
+  <a class="ol-page-link ol-page-prev" href="{{ $prev.RelPermalink }}">
+    <span class="ol-page-dir">{{ partial "icon.html" "arrow-left" }} Previous</span>
+    <span class="ol-page-title">{{ $prev.LinkTitle }}</span>
+  </a>
+  {{- else }}
+  <div></div>
+  {{- end }}
+  {{- if $next }}
+  <a class="ol-page-link ol-page-next" href="{{ $next.RelPermalink }}">
+    <span class="ol-page-dir">Next {{ partial "icon.html" "arrow-right" }}</span>
+    <span class="ol-page-title">{{ $next.LinkTitle }}</span>
+  </a>
+  {{- end }}
+</nav>
+{{- end }}

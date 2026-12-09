@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="OrchidLabs">
+  <defs>
+    <linearGradient id="ol-mark-grad" x1="18" y1="18" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#4f6ef7"/>
+    </linearGradient>
+  </defs>
+  <!-- Three ascending brand droplets (top-left) -->
+  <circle cx="24" cy="24" r="6.5" fill="#7dd3fc"/>
+  <circle cx="43" cy="27" r="9.5" fill="#60c5fb"/>
+  <circle cx="34" cy="48" r="11" fill="#52b4f9"/>
+  <!-- Open circular 'O' ring -->
+  <path
+    d="M 65 28 A 38 38 0 1 1 31.5 78.5"
+    stroke="url(#ol-mark-grad)"
+    stroke-width="22"
+    stroke-linecap="round"
+    fill="none"
+  />
+</svg>

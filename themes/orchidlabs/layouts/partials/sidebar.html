@@ -1,0 +1,16 @@
+<aside class="ol-sidebar" id="ol-sidebar" aria-label="Documentation navigation">
+  <div class="ol-sidebar-mobile-head">
+    <span class="ol-sidebar-mobile-title">Navigation</span>
+    <button class="ol-icon-btn" type="button" id="ol-sidebar-close" aria-label="Close navigation">
+      {{ partial "icon.html" "x" }}
+    </button>
+  </div>
+  <nav class="ol-sidebar-nav">
+    <div class="ol-sidebar-group-label">Knowledge Base</div>
+    <ul class="ol-nav-list ol-nav-root">
+      {{- range site.Home.Sections.ByWeight }}
+        {{ partial "sidebar-item.html" (dict "node" . "current" $ "depth" 0) }}
+      {{- end }}
+    </ul>
+  </nav>
+</aside>

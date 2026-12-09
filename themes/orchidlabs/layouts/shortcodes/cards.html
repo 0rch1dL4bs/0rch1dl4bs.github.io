@@ -1,0 +1,4 @@
+{{- $cols := .Get "columns" | default "3" -}}
+<ul class="ol-card-grid ol-card-cols-{{ $cols }}">
+  {{ .Inner }}
+</ul>

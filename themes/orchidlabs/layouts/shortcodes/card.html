@@ -1,0 +1,35 @@
+{{- $title := .Get "title" | default "" -}}
+{{- $icon := .Get "icon" | default "" -}}
+{{- $href := .Get "href" | default "#" -}}
+{{- $rawParams := .Get "params" | default "" -}}
+{{- $params := dict -}}
+{{- if $rawParams -}}
+  {{- $params = $rawParams | transform.Unmarshal -}}
+{{- end -}}
+{{- $accent := index $params "accent" | default "sky" -}}
+{{- $tags := index $params "tags" | default slice -}}
+<li>
+  <article class="ol-domain-card ol-accent-{{ $accent }}">
+    <div class="ol-domain-card-body">
+      <div class="ol-domain-card-top">
+        {{- if $icon }}
+        <span class="ol-domain-card-icon">{{ partial "icon.html" $icon }}</span>
+        {{- end }}
+        <span class="ol-domain-card-arrow">{{ partial "icon.html" "arrow-right" }}</span>
+      </div>
+      <h3 class="ol-domain-card-title">
+        <a href="{{ $href | relURL }}">{{ $title }}</a>
+      </h3>
+      <div class="ol-domain-card-desc">
+        {{ .Inner | markdownify }}
+      </div>
+      {{- if gt (len $tags) 0 }}
+      <div class="ol-domain-card-tags" aria-hidden="true">
+        {{- range $tags }}
+        <span class="ol-domain-tag">{{ . }}</span>
+        {{- end }}
+      </div>
+      {{- end }}
+    </div>
+  </article>
+</li>

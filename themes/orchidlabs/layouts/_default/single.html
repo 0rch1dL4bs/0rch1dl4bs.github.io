@@ -1,0 +1,43 @@
+{{ define "main" }}
+<div class="ol-docs-layout">
+  {{ partial "sidebar.html" . }}
+  <div class="ol-sidebar-backdrop" id="ol-sidebar-backdrop" aria-hidden="true"></div>
+
+  <main id="ol-content" class="ol-docs-main">
+    <article class="ol-article">
+      {{ partial "breadcrumbs.html" . }}
+
+      <header class="ol-article-header">
+        {{- with .CurrentSection }}
+          {{- if ne . $.Page }}
+          <span class="ol-article-eyebrow">{{ .LinkTitle }}</span>
+          {{- end }}
+        {{- end }}
+        <h1 class="ol-article-title">{{ .Title }}</h1>
+        {{- with .Description }}
+        <p class="ol-article-desc">{{ . }}</p>
+        {{- end }}
+        <div class="ol-article-meta">
+          {{- if gt .ReadingTime 0 }}
+          <span>{{ .ReadingTime }} min read</span>
+          {{- end }}
+          {{- if and .Lastmod (not .Lastmod.IsZero) }}
+          <span class="ol-meta-sep" aria-hidden="true">&middot;</span>
+          <time datetime="{{ .Lastmod.Format "2006-01-02" }}">Updated {{ .Lastmod.Format "Jan 2, 2006" }}</time>
+          {{- end }}
+        </div>
+      </header>
+
+      <div class="ol-prose">
+        {{ .Content }}
+      </div>
+
+      {{ partial "pagination.html" . }}
+    </article>
+
+    {{ partial "footer.html" . }}
+  </main>
+
+  {{ partial "toc.html" . }}
+</div>
+{{ end }}

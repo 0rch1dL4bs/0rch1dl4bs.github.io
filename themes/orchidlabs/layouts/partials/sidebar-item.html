@@ -1,0 +1,30 @@
+{{- $node := .node -}}
+{{- $current := .current -}}
+{{- $depth := .depth -}}
+{{- $isActive := eq $node.RelPermalink $current.RelPermalink -}}
+{{- $isAncestor := and (not $isActive) ($node.IsAncestor $current) -}}
+{{- $children := $node.Pages.ByWeight -}}
+{{- $hasChildren := gt (len $children) 0 -}}
+{{- $isOpen := or $isActive $isAncestor -}}
+<li class="ol-nav-item{{ if $isActive }} is-active{{ end }}{{ if $isAncestor }} is-ancestor{{ end }}{{ if $hasChildren }} has-children{{ end }}{{ if $isOpen }} is-open{{ end }}" data-depth="{{ $depth }}">
+  <div class="ol-nav-row">
+    <a class="ol-nav-link{{ if $isActive }} is-active{{ end }}" href="{{ $node.RelPermalink }}"{{ if $isActive }} aria-current="page"{{ end }}>
+      {{- if and (eq $depth 0) $node.Params.icon }}
+      <span class="ol-nav-icon">{{ partial "icon.html" $node.Params.icon }}</span>
+      {{- end }}
+      <span class="ol-nav-label">{{ $node.LinkTitle }}</span>
+    </a>
+    {{- if $hasChildren }}
+    <button class="ol-nav-toggle" type="button" aria-label="Toggle {{ $node.LinkTitle }}" aria-expanded="{{ if $isOpen }}true{{ else }}false{{ end }}" data-nav-toggle>
+      {{ partial "icon.html" "chevron-right" }}
+    </button>
+    {{- end }}
+  </div>
+  {{- if $hasChildren }}
+  <ul class="ol-nav-list ol-nav-sub">
+    {{- range $children }}
+      {{ partial "sidebar-item.html" (dict "node" . "current" $current "depth" (add $depth 1)) }}
+    {{- end }}
+  </ul>
+  {{- end }}
+</li>

@@ -1,0 +1,16 @@
+# Hugo generated build outputs & cache
+/public/
+/resources/
+.hugo_build.lock
+hugo_stats.json
+
+# Backup & temporary files
+*.bak
+*.backup.*
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db

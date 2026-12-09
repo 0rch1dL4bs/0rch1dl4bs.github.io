@@ -1,0 +1,8 @@
+name = "OrchidLabs"
+license = "MIT"
+description = "Modern technical documentation theme built specifically for OrchidLabs Knowledge Base."
+min_version = "0.128.0"
+
+[author]
+  name = "OrchidLabs"
+  homepage = "https://0rch1dl4bs.github.io/"

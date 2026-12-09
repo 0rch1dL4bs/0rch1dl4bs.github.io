@@ -1,0 +1,18 @@
+{{- $pages := slice -}}
+{{- range where site.Pages "Kind" "in" (slice "page" "section") -}}
+  {{- if not .Params.searchHidden -}}
+    {{- $section := "" -}}
+    {{- with .FirstSection -}}
+      {{- $section = .LinkTitle -}}
+    {{- end -}}
+    {{- $pages = $pages | append (dict
+      "title" .Title
+      "linkTitle" .LinkTitle
+      "url" .RelPermalink
+      "section" $section
+      "description" (.Description | default "")
+      "content" (.Plain | truncate 1600)
+    ) -}}
+  {{- end -}}
+{{- end -}}
+{{- $pages | jsonify -}}

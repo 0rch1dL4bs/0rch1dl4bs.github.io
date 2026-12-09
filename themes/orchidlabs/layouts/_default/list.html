@@ -1,0 +1,59 @@
+{{ define "main" }}
+<div class="ol-docs-layout">
+  {{ partial "sidebar.html" . }}
+  <div class="ol-sidebar-backdrop" id="ol-sidebar-backdrop" aria-hidden="true"></div>
+
+  <main id="ol-content" class="ol-docs-main">
+    <article class="ol-article">
+      {{ partial "breadcrumbs.html" . }}
+
+      <header class="ol-article-header">
+        {{- with .Parent }}
+          {{- if not .IsHome }}
+          <span class="ol-article-eyebrow">{{ .LinkTitle }}</span>
+          {{- end }}
+        {{- end }}
+        <h1 class="ol-article-title">{{ .Title }}</h1>
+        {{- with .Description }}
+        <p class="ol-article-desc">{{ . }}</p>
+        {{- end }}
+      </header>
+
+      {{- if .Content }}
+      <div class="ol-prose">
+        {{ .Content }}
+      </div>
+      {{- end }}
+
+      {{- $children := .Pages.ByWeight }}
+      {{- if gt (len $children) 0 }}
+      <section class="ol-child-section" aria-labelledby="ol-in-this-section">
+        <div class="ol-child-header">
+          <h2 id="ol-in-this-section">In this section</h2>
+          <span class="ol-child-count">{{ len $children }} {{ if eq (len $children) 1 }}guide{{ else }}guides{{ end }}</span>
+        </div>
+        <div class="ol-child-grid">
+          {{- range $children }}
+          <a class="ol-child-card" href="{{ .RelPermalink }}">
+            <div class="ol-child-card-top">
+              <span class="ol-child-card-title">{{ .LinkTitle }}</span>
+              <span class="ol-child-card-arrow">{{ partial "icon.html" "arrow-right" }}</span>
+            </div>
+            {{- with .Description }}
+            <p class="ol-child-card-desc">{{ . | truncate 130 }}</p>
+            {{- end }}
+          </a>
+          {{- end }}
+        </div>
+      </section>
+      {{- end }}
+
+      {{ partial "pagination.html" . }}
+    </article>
+
+    {{ partial "footer.html" . }}
+  </main>
+
+  {{ partial "toc.html" . }}
+</div>
+{{ end }}

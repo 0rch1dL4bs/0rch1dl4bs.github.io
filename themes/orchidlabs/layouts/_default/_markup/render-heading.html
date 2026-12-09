@@ -1,0 +1,4 @@
+<h{{ .Level }} id="{{ .Anchor | safeURL }}" class="ol-heading">
+  {{- .Text | safeHTML -}}
+  <a class="ol-heading-anchor" href="#{{ .Anchor | safeURL }}" aria-label="Link to {{ .PlainText }}">#</a>
+</h{{ .Level }}>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="ol-fav-bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <linearGradient id="ol-fav-grad" x1="22" y1="22" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#ol-fav-bg)"/>
+  <circle cx="28" cy="28" r="5.5" fill="#7dd3fc"/>
+  <circle cx="44" cy="30" r="8" fill="#60c5fb"/>
+  <circle cx="36" cy="48" r="9.5" fill="#52b4f9"/>
+  <path
+    d="M 65 32 A 33 33 0 1 1 35 76"
+    stroke="url(#ol-fav-grad)"
+    stroke-width="19"
+    stroke-linecap="round"
+    fill="none"
+  />
+</svg>

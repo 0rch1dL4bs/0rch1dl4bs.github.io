@@ -1,0 +1,11 @@
+<nav class="ol-breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    {{- range .Ancestors.Reverse }}
+    <li>
+      <a href="{{ .RelPermalink }}">{{ if .IsHome }}Home{{ else }}{{ .LinkTitle }}{{ end }}</a>
+      <span class="ol-breadcrumb-sep" aria-hidden="true">/</span>
+    </li>
+    {{- end }}
+    <li aria-current="page">{{ .LinkTitle }}</li>
+  </ol>
+</nav>

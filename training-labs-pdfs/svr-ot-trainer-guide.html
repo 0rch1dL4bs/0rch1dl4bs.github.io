@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Svr Ot — Trainer Guide</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; max-width: 900px; margin: 0 auto; padding: 40px 20px; color: #1a1a1a; }
+        h1 { color: #0d47a1; border-bottom: 2px solid #0d47a1; padding-bottom: 10px; }
+        h2 { color: #1565c0; margin-top: 30px; border-bottom: 1px solid #bbdefb; padding-bottom: 5px; }
+        h3 { color: #1976d2; margin-top: 25px; }
+        h4 { color: #1e88e5; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #e3f2fd; font-weight: 600; }
+        code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+        pre { background: #263238; color: #aed581; padding: 15px; border-radius: 5px; overflow-x: auto; }
+        pre code { background: none; padding: 0; color: inherit; }
+        blockquote { border-left: 4px solid #0d47a1; padding-left: 15px; margin: 20px 0; color: #424242; font-style: italic; }
+        hr { border: none; border-top: 1px solid #bbdefb; margin: 30px 0; }
+        .warning { background: #fff3e0; border: 1px solid #ffb74d; padding: 15px; border-radius: 5px; margin: 15px 0; }
+        .meta-table th { width: 25%; }
+    </style>
+</head>
+<body>
+    <h1>Panduan Instruktur (Trainer Guide) — Cold Storage Facility OT Lab (Gulf Meridian Cold Chain LLC)</h1>
+
+<blockquote>
+  <p><strong>KHUSUS INSTRUKTUR</strong> — Dokumen ini berisi arsitektur VM, detail build final, <em>walkthrough</em> lengkap, kredensial portal &amp; OT, peta register Modbus, prosedur reset &amp; validasi, rubrik penilaian, serta rekomendasi remediasi. <strong>Jangan dibagikan kepada peserta sebelum sesi selesai.</strong></p>
+</blockquote>
+
+<hr />
+
+<h2>1. Spesifikasi VM &amp; Metadata Lab</h2>
+
+<table>
+<thead>
+<tr>
+  <th style="text-align:left;">Metadata Lab</th>
+  <th style="text-align:left;">Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left;"><strong>File OVA</strong></td>
+  <td style="text-align:left;"><code>SVR-OT.ova</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Nama VM (OVF)</strong></td>
+  <td style="text-align:left;"><code>SVR-OT</code> (Debian 12, 2 vCPU, 4 GB RAM)</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Stack Layanan</strong></td>
+  <td style="text-align:left;">Nginx, PHP 8.2 (FPM), FastAPI + Uvicorn (internal <code>127.0.0.1:19092</code>), Modbus TCP (Python stdlib), SQLite, systemd</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Kredensial VM (Admin / Lab)</strong></td>
+  <td style="text-align:left;"><code>debian</code> / <code>debian</code> (akun dengan akses <code>sudo</code>)</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Kredensial Portal / OT Control</strong></td>
+  <td style="text-align:left;"><code>supervisor</code> / <code>C0ldCh41n2000</code> (utama) <br> <code>operator</code> / <code>Op3rator2024!</code> (sekunder, portal saja)</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Kredensial DB Internal</strong></td>
+  <td style="text-align:left;">SQLite: <code>/var/lib/facility/portal.db</code> (portal), <code>/var/lib/facility/state.db</code> (state proses OT)</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Direktori Log</strong></td>
+  <td style="text-align:left;"><code>/var/log/facility/</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Unit <code>systemd</code> Kustom</strong></td>
+  <td style="text-align:left;"><code>facility-port9092.service</code> (FastAPI/Uvicorn), <code>facility-modbus.service</code> (Modbus TCP simulator)</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Skrip Validasi &amp; Reset</strong></td>
+  <td style="text-align:left;"><code>validate-lab.sh</code>, <code>reset-lab.sh</code> (termasuk di dalam paket lab)</td>
+</tr>
+</tbody>
+</table>
+
+<hr />
+
+<h2>2. Tujuan Pembelajaran</h2>
+
+<p>Setelah menyelesaikan sesi lab ini, peserta mampu:
+1. Melakukan enumerasi layanan jaringan dasar (<code>nmap</code>) pada target IT/OT gabungan.
+2. Mengumpulkan intelijen terbuka (OSINT) dari situs web korporat fiktif.
+3. Mengidentifikasi dan memvalidasi kerentanan <strong>SQL Injection</strong> dan <strong>LFI / Arbitrary Local File Read</strong> pada aplikasi web PHP.
+4. Memahami bahaya <em>credential reuse</em> lintas batas aplikasi IT dan antarmuka kendali OT.
+5. Mendemonstrasikan dampak manipulasi <em>setpoint</em> pada zona simulasi pendingin (Zone A: <code>-18.0 °C</code> → <code>+10.0 °C</code>).
+6. Menginterpretasikan nilai <strong>Modbus TCP Holding Register</strong>, <strong>Input Register</strong>, dan <strong>Coil</strong> menggunakan klien read-only.
+7. Mengumpulkan bukti forensik dari log akses web, log aplikasi kontrol, dan log Modbus.
+8. Merumuskan rekomendasi perbaikan merujuk kerangka <strong>NIST SP 800-82</strong> dan <strong>IEC 62443</strong>.</p>
+
+<hr />
+
+<h2>3. Persiapan Sebelum Kelas (<em>Pre-Class Checklist</em>)</h2>
+
+<h3>3.1 Impor &amp; Verifikasi VM</h3>
+
+<ol>
+<li>Impor <code>SVR-OT.ova</code> ke VirtualBox (mode jaringan <strong>Bridged Adapter</strong> untuk kelas bersama, atau <strong>Host-Only</strong> untuk latihan mandiri).</li>
+<li><p>Nyalakan VM, periksa alamat IP:</p>
+
+<div class="codehilite">
+<pre><span></span><code>ip<span class="w"> </span>-br<span class="w"> </span>a
+</code></pre>
+</div>
+
+<p>Catat <code>&lt;IP_TARGET&gt;</code> dan bagikan ke peserta.</p></li>
+</ol>
+
+<h3>3.2 Verifikasi Status Layanan (<em>Wajib Dilakukan</em>)</h3>
+
+<p>Masuk ke VM via SSH (<code>debian</code>/<code>debian</code>) atau konsol, lalu jalankan:</p>
+
+<div class="codehilite">
+<pre><span></span><code><span class="c1"># Cek status layanan utama</span>
+systemctl<span class="w"> </span>is-active<span class="w"> </span>nginx
+systemctl<span class="w"> </span>is-active<span class="w"> </span>php8.2-fpm
+systemctl<span class="w"> </span>is-active<span class="w"> </span>facility-port9092.service
+systemctl<span class="w"> </span>is-active<span class="w"> </span>facility-modbus.service
+
+<span class="c1"># Cek port yang mendengarkan</span>
+ss<span class="w"> </span>-lntp<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">':(80|502|9092|19092)\b'</span>
+
+<span class="c1"># Verifikasi HTTP endpoint (dari VM atau Kali instructor)</span>
+<span class="k">for</span><span class="w"> </span>url<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"http://&lt;IP_TARGET&gt;/"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"http://&lt;IP_TARGET&gt;/index.php"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"http://&lt;IP_TARGET&gt;/search.php"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"http://&lt;IP_TARGET&gt;/view.php"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"http://&lt;IP_TARGET&gt;:9092/"</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%-50s '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$url</span><span class="s2">"</span>
+<span class="w">  </span>curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$url</span><span class="s2">"</span>
+<span class="k">done</span>
+</code></pre>
+</div>
+
+<p><strong>Harapan output:</strong></p>
+
+<table>
+<thead>
+<tr>
+  <th style="text-align:left;">Endpoint</th>
+  <th style="text-align:center;">HTTP Code</th>
+  <th style="text-align:left;">Keterangan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left;"><code>/</code> (Korporat)</td>
+  <td style="text-align:center;"><code>200</code></td>
+  <td style="text-align:left;">Beranda situs GMCC</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>/index.php</code></td>
+  <td style="text-align:center;"><code>200</code></td>
+  <td style="text-align:left;">Portal login PHP</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>/search.php</code></td>
+  <td style="text-align:center;"><code>200</code></td>
+  <td style="text-align:left;">Direktori peralatan</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>/view.php</code></td>
+  <td style="text-align:center;"><code>200</code></td>
+  <td style="text-align:left;">Endpoint LFI training</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><code>:9092/</code> (OT Control)</td>
+  <td style="text-align:center;"><code>303</code></td>
+  <td style="text-align:left;">Redirect ke halaman login (normal)</td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p>Jika endpoint PHP (<code>/index.php</code>, <code>/search.php</code>, <code>/view.php</code>) mengembalikan selain <code>200</code>, <strong>perbaiki lab sebelum workshop dimulai</strong>.</p>
+</blockquote>
+
+<h3>3.3 Verifikasi Kondisi Awal Database State OT</h3>
+
+<div class="codehilite">
+<pre><span></span><code>sudo<span class="w"> </span>sqlite3<span class="w"> </span>/var/lib/facility/state.db<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"SELECT id,name,current_temp,safe_setpoint,setpoint,alarm FROM zones ORDER BY id;"</span>
+</code></pre>
+</div>
+
+<p><strong>Kondisi bersih yang diharapkan:</strong></p>
+
+<table>
+<thead>
+<tr>
+  <th style="text-align:right;">id</th>
+  <th style="text-align:left;">name</th>
+  <th style="text-align:center;">current_temp</th>
+  <th style="text-align:center;">safe_setpoint</th>
+  <th style="text-align:center;">setpoint</th>
+  <th style="text-align:center;">alarm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">1</td>
+  <td style="text-align:left;">Zone A — Frozen Goods</td>
+  <td style="text-align:center;">-180</td>
+  <td style="text-align:center;">-180</td>
+  <td style="text-align:center;">-180</td>
+  <td style="text-align:center;">0</td>
+</tr>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td style="text-align:left;">Zone B — Chilled</td>
+  <td style="text-align:center;">40</td>
+  <td style="text-align:center;">40</td>
+  <td style="text-align:center;">40</td>
+  <td style="text-align:center;">0</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td style="text-align:left;">Zone C — Deep Freeze</td>
+  <td style="text-align:center;">-250</td>
+  <td style="text-align:center;">-250</td>
+  <td style="text-align:center;">-250</td>
+  <td style="text-align:center;">0</td>
+</tr>
+</tbody>
+</table>
+
+<h3>3.4 Verifikasi Keberadaan Direktori Log</h3>
+
+<div class="codehilite">
+<pre><span></span><code>sudo<span class="w"> </span>ls<span class="w"> </span>-lah<span class="w"> </span>/var/log/facility/
+</code></pre>
+</div>
+
+<p>Jangan mengosongkan (<em>truncate</em>) log sebelum sesi dimulai — pertahankan kondisi <em>pre-exercise</em> untuk perbandingan forensik.</p>
+
+<hr />
+
+<h2>4. Arsitektur Build Final — Perbedaan dari Dokumen Desain Awal</h2>
+
+<p>Selama instalasi, arsitektur lab mengalami perubahan signifikan dari spesifikasi desain awal (<code>SPEC.md</code> / dokumen lama). Gunakan berikut sebagai <strong>baseline kerja aktual</strong> untuk workshop ini:</p>
+
+<table>
+<thead>
+<tr>
+  <th style="text-align:left;">Aspek</th>
+  <th style="text-align:left;">Desain / Dokumentasi Lama</th>
+  <th style="text-align:left;">Build Final yang Terdeploy (Aktual)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left;"><strong>Port 80 Beranda</strong></td>
+  <td style="text-align:left;">Portal PHP langsung di <code>/</code></td>
+  <td style="text-align:left;"><strong>Situs Korporat Statis</strong> (<code>/opt/facility/port80/index.html</code>) di <code>/</code>; Portal PHP di <code>/index.php</code>, <code>/search.php</code>, <code>/view.php</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Database Portal</strong></td>
+  <td style="text-align:left;"><code>/opt/facility/port80/facility.db</code></td>
+  <td style="text-align:left;"><strong><code>/var/lib/facility/portal.db</code></strong></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Implementasi <code>view.php</code></strong></td>
+  <td style="text-align:left;"><code>include($_GET['page'])</code></td>
+  <td style="text-align:left;"><strong><code>readfile($_GET['page'])</code></strong> — Arbitrary Local File Read (bukan code execution via include)</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>SQL Injection</strong></td>
+  <td style="text-align:left;">Asumsi SQLi pada login &amp; search</td>
+  <td style="text-align:left;"><strong>Harus divalidasi</strong> pada build aktual; <code>search.php</code> &amp; <code>index.php</code> mungkin sudah dibersihkan. Jika tidak tereproduksi, gunakan LFI sebagai jalur pasti.</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Modbus Library</strong></td>
+  <td style="text-align:left;"><code>pymodbus 3.x</code></td>
+  <td style="text-align:left;"><strong>Python Standard Library</strong> (socket + struct) — Simulator ringan tanpa dependensi eksternal</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Alarm Threshold</strong></td>
+  <td style="text-align:left;">Spesifikasi variatif</td>
+  <td style="text-align:left;"><strong>Deterministik:</strong> Alarm aktif jika <code>abs(setpoint - safe_setpoint) &gt; 5.0 °C</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Control UI Backend</strong></td>
+  <td style="text-align:left;">Flask + Gunicorn di <code>0.0.0.0:8082</code> (di sisi depan Nginx)</td>
+  <td style="text-align:left;"><strong>FastAPI + Uvicorn</strong> di <code>127.0.0.1:19093</code> → <strong>Nginx Reverse Proxy</strong> di <code>0.0.0.0:9092</code> (port 9093 <strong>internal only</strong>, tidak terekspos ke jaringan)</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Systemd Services</strong></td>
+  <td style="text-align:left;"><code>danfoss-port80</code>, <code>danfoss-port8082</code>, <code>danfoss-modbus</code></td>
+  <td style="text-align:left;"><strong><code>nginx</code> (bawaan sistem)</strong>, <code>php8.2-fpm</code>, <strong><code>facility-port9092.service</code></strong>, <strong><code>facility-modbus.service</code></strong></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>User Layanan</strong></td>
+  <td style="text-align:left;"><code>danfoss</code></td>
+  <td style="text-align:left;"><strong><code>facility</code></strong> (service account)</td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><strong>Catatan Penting untuk Instruktur:</strong>
+  - Jangan mengajarkan payload SQLi kuno tanpa verifikasi build aktif.
+  - LFI <code>readfile()</code> pada <code>view.php</code> adalah <strong>vektor pasti</strong> yang mengekspos <code>config.php</code> berisi kredensial <code>supervisor</code>/<code>C0ldCh41n2000</code>.
+  - Port <strong>9093 (Uvicorn) dibind ke <code>127.0.0.1</code> saja</strong> — peserta <strong>tidak</strong> bisa mengakses <code>http://&lt;IP_TARGET&gt;:9093/</code> secara langsung. Akses eksternal hanya lewat Nginx reverse proxy di <strong>9092</strong>.
+  - Modbus simulator Python stdlib mendukung <strong>FC01, FC03, FC04, FC05, FC06</strong>.</p>
+</blockquote>
+
+<hr />
+
+<h2>5. Alur Penyelesaian &amp; Kunci Jawaban (<em>Walkthrough</em>)</h2>
+
+<h3>Fase A: Corporate OSINT &amp; Network Reconnaissance</h3>
+
+<p><strong>Tujuan:</strong> Identifikasi konteks perusahaan fiktif &amp; layanan terekspos.</p>
+
+<h4>Langkah A.1 — Tinjauan Situs Korporat</h4>
+
+<p>Buka di browser: <code>http://&lt;IP_TARGET&gt;/</code>
+Minta peserta mencatat:
+- Nama: <strong>Gulf Meridian Cold Chain LLC (GMCC)</strong>
+- Negara: <strong>Kesultanan Oman (GCC)</strong>
+- Kantor pusat: <strong>Muscat</strong>
+- Fasilitas utama: <strong>Sohar Industrial Area, Al Batinah North</strong>
+- Hub regional: <strong>Salalah, Dhofar</strong>
+- Layanan: Cold-chain logistics, temperatur-controlled warehousing, frozen-food distribution
+- Personil fiktif: Salim Al-Harthy (MD), Mariam Al-Balushi (Head IT), Khalid Al-Rashdi (OT Manager), dll.</p>
+
+<h4>Langkah A.2 — Pemindaian Layanan Nmap</h4>
+
+<div class="codehilite">
+<pre><span></span><code>nmap<span class="w"> </span>-Pn<span class="w"> </span>-n<span class="w"> </span>-sS<span class="w"> </span>-sV<span class="w"> </span>-p<span class="w"> </span><span class="m">22</span>,80,502,9092<span class="w"> </span>&lt;IP_TARGET&gt;
+</code></pre>
+</div>
+
+<p><em>Opsional</em> pemindaian penuh single-target:</p>
+
+<div class="codehilite">
+<pre><span></span><code>nmap<span class="w"> </span>-Pn<span class="w"> </span>-n<span class="w"> </span>-p-<span class="w"> </span>&lt;IP_TARGET&gt;
+</code></pre>
+</div>
+
+<p><strong>Layanan relevan yang diharapkan:</strong></p>
+
+<table>
+<thead>
+<tr>
+  <th style="text-align:center;">Port</th>
+  <th style="text-align:left;">Interpretasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:center;"><code>80/tcp</code></td>
+  <td style="text-align:left;">HTTP — Nginx (Korporat + Portal PHP)</td>
+</tr>
+<tr>
+  <td style="text-align:center;"><code>502/tcp</code></td>
+  <td style="text-align:left;">Modbus TCP Simulator (OT)</td>
+</tr>
+<tr>
+  <td style="text-align:center;"><code>9092/tcp</code></td>
+  <td style="text-align:left;">HTTP — Nginx Reverse Proxy → FastAPI (OT Control UI)</td>
+</tr>
+<tr>
+  <td style="text-align:center;"><code>22/tcp</code></td>
+  <td style="text-align:left;">SSH (OpenSSH) — <strong>Di luar ruang lingkup eksploitasi</strong></td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p>Jangan bergantung pada label layanan Nmap saja untuk mengidentifikasi Modbus. Korelasikan port dengan arsitektur lab dan uji baca read-only menggunakan klien Modbus.</p>
+</blockquote>
+
+<hr />
+
+<h3>Fase B: Web Enumeration</h3>
+
+<p><strong>Tujuan:</strong> Memetakan endpoint portal PHP, parameter input, dan perilaku respons.</p>
+
+<p>Gunakan <code>curl</code> atau Burp Suite dari Kali:</p>
+
+<div class="codehilite">
+<pre><span></span><code>curl<span class="w"> </span>-i<span class="w"> </span><span class="s2">"http://&lt;IP_TARGET&gt;/index.php"</span>
+curl<span class="w"> </span>-i<span class="w"> </span><span class="s2">"http://&lt;IP_TARGET&gt;/search.php"</span>
+curl<span class="w"> </span>-i<span class="w"> </span><span class="s2">"http://&lt;IP_TARGET&gt;/view.php"</span>
+</code></pre>
+</div>
+
+<p><strong>Inventarisasi file portal saat ini</strong> (<code>/opt/facility/port80/</code>):</p>
+
+<pre><code>index.php      → Form login (parameter: username, password)
+search.php     → Pencarian peralatan (parameter: q)
+view.php       → Dokumen operasi (parameter: page) — LFI vector
+config.php     → Konfigurasi (tidak diakses langsung, bocor via LFI)
+welcome.txt    → Dokumen default view.php
+assets/        → CSS/JS statis
+</code></pre>
+
+<p><strong>Catatan Instruktur:</strong> Beranda korporat (<code>/</code>) kini diprioritaskan oleh Nginx melalui <code>index.html</code>. Portal PHP asli tetap aktif di jalur eksplisit <code>/index.php</code>, <code>/search.php</code>, <code>/view.php</code>.</p>
+
+<hr />
+
+<h3>Fase C: Validasi SQL Injection (Jika Tereproduksi)</h3>
+
+<p><strong>Kualifikasi Penting Instruktur:</strong>
+Spesifikasi desain awal mendeskripsikan SQLi pada form login dan parameter pencarian <code>q</code>. Namun, kode sumber <code>search.php</code> dan <code>index.php</code> yang terdeploy akhir <strong>belum diverifikasi</strong> selama update beranda terbaru. Oleh karena itu, <strong>perlakukan SQLi sebagai <em>test objective</em>, bukan kerentanan yang dijamin tereproduksi</strong>.</p>
+
+<h4>Alur Validasi Manual (Wajib Dijalankan Sebelum Kelas)</h4>
+
+<ol>
+<li>Tangkap request normal ke <code>/search.php</code> (GET/POST).</li>
+<li>Identifikasi parameter pencarian aktual (desain: <code>q</code>).</li>
+<li>Kirim ke Burp Repeater.</li>
+<li><p>Uji <em>syntax probe</em> sejenis:</p>
+
+<div class="codehilite">
+<pre><span></span><code>curl<span class="w"> </span>-i<span class="w"> </span>--get<span class="w"> </span>--data-urlencode<span class="w"> </span><span class="s2">"q='"</span><span class="w"> </span><span class="s2">"http://&lt;IP_TARGET&gt;/search.php"</span>
+</code></pre>
+</div></li>
+<li><p>Bandingkan: kode status, panjang respons, error SQL, perbedaan hasil.</p></li>
+<li>Jika ada bukti manipulasi kueri (error SQL, perbedaan baris hasil, behavior Boolean), lanjutkan uji <em>UNION</em> terkontrol.</li>
+<li><strong>Jangan dump seluruh database.</strong></li>
+</ol>
+
+<h4>Login Form Validation</h4>
+
+<p>Tangkap POST request asli di Burp. Periksa apakah field <code>username</code> dan <code>password</code> di-interpolasi ke SQL atau dibandingkan aman. <strong>Jangan mengasumsikan payload desain lama berlaku pada build aktual.</strong></p>
+
+<h4>Poin Pembelajaran</h4>
+
+<p>SQL Injection terjadi ketika input tidak tepercaya mengubah struktur/semantik kueri SQL. Tanda kutip menyebabkan HTTP 500 saja <strong>bukti tidak cukup</strong>; cari bukti perilaku kueri yang berubah secara reproduktif.</p>
+
+<h4>Jika SQLi Tidak Tereproduksi</h4>
+
+<p>Catat: <em>"Tidak tereproduksi pada build saat ini"</em> dan lanjutkan ke Fase D (LFI yang terkonfirmasi). Catat <em>lab maintenance note</em> untuk memeriksa <code>search.php</code> &amp; <code>index.php</code> sebelum mengklaim SQLi di kelas mendatang.</p>
+
+<hr />
+
+<h3>Fase D: LFI / Arbitrary Local File Read (Vektor Terkonfirmasi)</h3>
+
+<h4>Implementasi Aktual <code>view.php</code></h4>
+
+<p>Kode yang dikonfirmasi saat troubleshooting deployment:</p>
+
+<div class="codehilite">
+<pre><span></span><code><span class="x">$page = $_GET['page'] ?? 'welcome.txt';</span>
+<span class="x">header('Content-Type: text/plain; charset=utf-8');</span>
+<span class="x">@readfile($page);</span>
+</code></pre>
+</div>
+
+<p>Parameter: <code>page</code>. Tanpa pembatasan direktori → <strong>Path Traversal / Arbitrary Local File Read terkonfirmasi</strong>.</p>
+
+<h4>Demonstrasi di Kelas</h4>
+
+<ol>
+<li><p>Tunjukkan dokumen normal:</p>
+
+<div class="codehilite">
+<pre><span></span><code>curl<span class="w"> </span>-i<span class="w"> </span>--get<span class="w"> </span>--data-urlencode<span class="w"> </span><span class="s1">'page=welcome.txt'</span><span class="w"> </span><span class="s2">"http://&lt;IP_TARGET&gt;/view.php"</span>
+</code></pre>
+</div></li>
+<li><p>Minta berkas konfigurasi latihan:</p>
+
+<div class="codehilite">
+<pre><span></span><code>curl<span class="w"> </span>-i<span class="w"> </span>--get<span class="w"> </span>--data-urlencode<span class="w"> </span><span class="s1">'page=../../../../opt/facility/port80/config.php'</span><span class="w"> </span><span class="s2">"http://&lt;IP_TARGET&gt;/view.php"</span>
+</code></pre>
+</div></li>
+</ol>
+
+<p><strong>Output yang diharapkan (kode sumber PHP):</strong></p>
+
+<div class="codehilite">
+<pre><span></span><code><span class="x">define('FACILITY_DB', '/var/lib/facility/portal.db');</span>
+<span class="x">$SUPERVISOR_USER = 'supervisor';</span>
+<span class="x">$SUPERVISOR_PASS = 'C0ldCh41n2000';</span>
+</code></pre>
+</div>
+
+<blockquote>
+  <p>Jika path traversal tidak berhasil, periksa path file aktual dari konsol Debian (kedalaman <code>../</code> bisa berbeda) daripada menebak.</p>
+</blockquote>
+
+<h4>Mengapa Source Disclosure Berbahaya</h4>
+
+<ul>
+<li>Kode PHP dikembalikan sebagai teks, <strong>bukan dieksekusi</strong>.</li>
+<li>Berkas berisi konfigurasi aplikasi.</li>
+<li>Konfigurasi membocorkan kredensial yang digunakan layanan lain.</li>
+<li>Kredensial yang sama <strong>diterima oleh antarmuka OT Control (9092)</strong> pada skenario pelatihan ini.</li>
+</ul>
+
+<p>Ini adalah kegagalan kerahasiaan (<em>confidentiality</em>) yang memungkinkan autentikasi dan dampak integritas di tahap berikutnya.</p>
+
+<h4>Batas Aman</h4>
+
+<p>Gunakan <strong>hanya</strong> berkas <code>config.php</code> yang ditentukan. Jangan menggunakan celah ini untuk membaca <code>/etc/shadow</code>, kunci privat SSH, rahasia host, atau berkas aplikasi tidak terkait.</p>
+
+<hr />
+
+<h3>Fase E: Credential Reuse &amp; OT Control Login</h3>
+
+<p><strong>Narasi Instruktur:</strong></p>
+
+<blockquote>
+  <p><em>"Portal dan aplikasi kendali OT adalah layanan terpisah, namun keduanya berbagi kredensial <code>supervisor</code> yang sama. Hal ini menciptakan jalur dari kelemahan lapisan aplikasi ke bidang kendali OT."</em></p>
+</blockquote>
+
+<p>Kredensial lab saat ini:</p>
+
+<div class="codehilite">
+<pre><span></span><code>Username: supervisor
+Password: C0ldCh41n2000
+</code></pre>
+</div>
+
+<p>Buka browser: <code>http://&lt;IP_TARGET&gt;:9092/</code>
+Perilaku <em>unauthenticated</em> yang diamati: <strong>HTTP 303 redirect ke <code>/login</code></strong>.</p>
+
+<p>Langkah verifikasi login:
+1. Login melalui browser menggunakan kredensial di atas.
+2. Verifikasi:
+   - Dashboard termuat setelah autentikasi.
+   - Zone A, B, C terlihat.
+   - <strong>Zone A safe setpoint: -18.0 °C</strong> ditampilkan.
+   - Pembacaan sensor suhu saat ini ditampilkan terpisah dari <em>setpoint</em>.
+   - Status alarm awal: <strong>Normal</strong>.</p>
+
+<h4>Penemuan API (Opsional)</h4>
+
+<p>Jika dokumentasi OpenAPI FastAPI aktif:</p>
+
+<div class="codehilite">
+<pre><span></span><code>http://&lt;IP_TARGET&gt;:9092/docs
+http://&lt;IP_TARGET&gt;:9092/openapi.json
+</code></pre>
+</div>
+
+<p>Jika tidak tersedia, gunakan UI browser dan periksa <em>Network</em> tab Developer Tools untuk mengetahui endpoint API aktual. <strong>Jangan mengasumsikan nama rute API dari SPEC lama tanpa verifikasi live.</strong></p>
+
+<h4>Poin Pembelajaran</h4>
+
+<p><em>Credential reuse</em> mengalahkan pemisahan antara portal web dan layanan kendali OT. Desain aman mengharuskan kredensial unik, autentikasi kuat (MFA), otorisasi berbasis peran (RBAC), dan batas jaringan antara aplikasi IT dan sistem kendali OT.</p>
+
+<hr />
+
+<h3>Fase F: Perubahan Setpoint Terkendali &amp; Simulasi Dampak</h3>
+
+<h4>Baseline Aman (sesuai installer saat ini)</h4>
+
+<table>
+<thead>
+<tr>
+  <th style="text-align:left;">Zona</th>
+  <th style="text-align:center;"><em>Safe Setpoint</em></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left;">Zone A — Frozen Goods</td>
+  <td style="text-align:center;"><code>-18.0 °C</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;">Zone B — Chilled</td>
+  <td style="text-align:center;"><code>+4.0 °C</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;">Zone C — Deep Freeze</td>
+  <td style="text-align:center;"><code>-25.0 °C</code></td>
+</tr>
+</tbody>
+</table>
+
+<h4>Aturan Alarm Build Aktual</h4>
+
+<p><strong>Alarm aktif jika selisih absolut antara <code>setpoint</code> dan <code>safe_setpoint</code> melebihi <code>5.0 °C</code>.</strong></p>
+
+<blockquote>
+  <p><em>Berbeda dari deskripsi alarm pada SPEC lama. Gunakan perilaku yang diamati saat ini.</em></p>
+</blockquote>
+
+<h4>Demonstrasi Terkontrol</h4>
+
+<p>Dengan persetujuan instruktur, ubah <strong>Zone A</strong> dari <code>-18.0 °C</code> ke <code>+10.0 °C</code> melalui UI terautentikasi.</p>
+
+<p><strong>Yang diharapkan:</strong>
+- <em>Setpoint</em> terupdate ke <code>+10.0 °C</code>.
+- Selisih dari <em>safe setpoint</em>: <code>28.0 °C</code> (&gt; 5 °C → Alarm aktif).
+- Alarm Zone A menjadi aktif.
+- Dashboard menampilkan status alarm / peringatan visual (banner merah, indikator kritis).</p>
+
+<h4>Diskusi Instruktur</h4>
+
+<ul>
+<li>Properti keamanan apa yang dilanggar? → <strong>Integritas</strong> (<em>Integrity</em>).</li>
+<li>Apakah ini bisa memengaruhi keamanan produk atau ketersediaan di fasilitas nyata? → Berpotensi, tergantung <em>safeguard</em> proses independen dan kontrol lapisan fisik.</li>
+<li>Apa yang seharusnya mencegah akun korporat yang dikompromikan mengubah <em>setpoint</em> pendingin?</li>
+<li>Apakah perubahan <em>setpoint</em> harus memerlukan persetujuan kedua (<em>dual authorization</em>) atau konfirmasi operator lokal?</li>
+</ul>
+
+<blockquote>
+  <p><strong>Batasan Simulator:</strong> Lab memodelkan <em>setpoint</em> dan state alarm. <strong>Tidak</strong> mensimulasikan inersia termal ruang pendingin fisik, dinamika kompresor nyata, suhu produk, atau kerugian barang nyata. Jangan mendeskripsikan perubahan <em>setpoint</em> simulasi seolah-olah ruangan benar-benar memanas ke <code>+10 °C</code>.</p>
+</blockquote>
+
+<hr />
+
+<h3>Fase G: Verifikasi Modbus TCP (Read-Only)</h3>
+
+<h4>Peta Register Build Aktual</h4>
+
+<p>Simulator Modbus menggunakan Python standard library. Abaikan detail implementasi <code>pymodbus</code> lama.</p>
+
+<table>
+<thead>
+<tr>
+  <th style="text-align:left;">Area Data</th>
+  <th style="text-align:center;">Offset (0-based)</th>
+  <th style="text-align:left;">Keterangan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left;"><strong>Holding Register</strong></td>
+  <td style="text-align:center;"><code>10</code></td>
+  <td style="text-align:left;">Zone A <em>setpoint</em> ×10</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Holding Register</strong></td>
+  <td style="text-align:center;"><code>11</code></td>
+  <td style="text-align:left;">Zone B <em>setpoint</em> ×10</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Holding Register</strong></td>
+  <td style="text-align:center;"><code>12</code></td>
+  <td style="text-align:left;">Zone C <em>setpoint</em> ×10</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Input Register</strong></td>
+  <td style="text-align:center;"><code>0</code></td>
+  <td style="text-align:left;">Zone A suhu saat ini ×10</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Input Register</strong></td>
+  <td style="text-align:center;"><code>1</code></td>
+  <td style="text-align:left;">Zone B suhu saat ini ×10</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Input Register</strong></td>
+  <td style="text-align:center;"><code>2</code></td>
+  <td style="text-align:left;">Zone C suhu saat ini ×10</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Input Register</strong></td>
+  <td style="text-align:center;"><code>30</code></td>
+  <td style="text-align:left;">Zone A flag alarm</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Input Register</strong></td>
+  <td style="text-align:center;"><code>31</code></td>
+  <td style="text-align:left;">Zone B flag alarm</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Input Register</strong></td>
+  <td style="text-align:center;"><code>32</code></td>
+  <td style="text-align:left;">Zone C flag alarm</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Coil</strong></td>
+  <td style="text-align:center;"><code>0–2</code></td>
+  <td style="text-align:left;">Kompresor Zone A–C</td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Coil</strong></td>
+  <td style="text-align:center;"><code>10–12</code></td>
+  <td style="text-align:left;">Kipas (<em>Fan</em>) Zone A–C</td>
+</tr>
+</tbody>
+</table>
+
+<p>Offset berbasis nol. Referensi Holding Register <code>40011</code> = offset <code>10</code>.</p>
+
+<p><strong>Nilai yang diharapkan (Zone A, offset 10):</strong></p>
+
+<table>
+<thead>
+<tr>
+  <th style="text-align:left;">Kondisi</th>
+  <th style="text-align:center;">Nilai Register (Signed 16-bit)</th>
+  <th style="text-align:left;">Interpretasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left;">Baseline</td>
+  <td style="text-align:center;"><code>-180</code></td>
+  <td style="text-align:left;"><code>-18.0 °C</code></td>
+</tr>
+<tr>
+  <td style="text-align:left;">Setelah demo</td>
+  <td style="text-align:center;"><code>100</code></td>
+  <td style="text-align:left;"><code>+10.0 °C</code></td>
+</tr>
+</tbody>
+</table>
+
+<p><em>Catatan:</em> Representasi signed 16-bit untuk <code>-180</code> bisa muncul sebagai unsigned <code>65356</code> (<code>0xFF4C</code>). Skrip pembacaan harus konversi ke signed sebelum diskalakan.</p>
+
+<h4>Klien Modbus Read-Only (Python Stdlib)</h4>
+
+<p>Jalankan di Kali (tidak menulis ke simulator):</p>
+
+<div class="codehilite">
+<pre><span></span><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">socket</span><span class="o">,</span><span class="w"> </span><span class="nn">struct</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="n">host</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">port</span> <span class="o">=</span> <span class="mi">502</span>
+<span class="n">unit_id</span> <span class="o">=</span> <span class="mi">1</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">recv_exact</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span>
+    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">size</span><span class="p">:</span>
+        <span class="n">chunk</span> <span class="o">=</span> <span class="n">sock</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="n">size</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Connection closed before full response"</span><span class="p">)</span>
+        <span class="n">data</span> <span class="o">+=</span> <span class="n">chunk</span>
+    <span class="k">return</span> <span class="n">data</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_register</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="n">tid</span><span class="p">,</span> <span class="n">function</span><span class="p">,</span> <span class="n">address</span><span class="p">):</span>
+    <span class="n">pdu</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s2">"&gt;BHH"</span><span class="p">,</span> <span class="n">function</span><span class="p">,</span> <span class="n">address</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">packet</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s2">"&gt;HHHB"</span><span class="p">,</span> <span class="n">tid</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">pdu</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">unit_id</span><span class="p">)</span> <span class="o">+</span> <span class="n">pdu</span>
+    <span class="n">sock</span><span class="o">.</span><span class="n">sendall</span><span class="p">(</span><span class="n">packet</span><span class="p">)</span>
+
+    <span class="n">header</span> <span class="o">=</span> <span class="n">recv_exact</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
+    <span class="n">rx_tid</span><span class="p">,</span> <span class="n">proto</span><span class="p">,</span> <span class="n">length</span><span class="p">,</span> <span class="n">rx_unit</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&gt;HHHB"</span><span class="p">,</span> <span class="n">header</span><span class="p">)</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">recv_exact</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="n">length</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">rx_tid</span> <span class="o">!=</span> <span class="n">tid</span> <span class="ow">or</span> <span class="n">proto</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">rx_unit</span> <span class="o">!=</span> <span class="n">unit_id</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Unexpected Modbus response"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">body</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mh">0x80</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Modbus exception code: </span><span class="si">{</span><span class="n">body</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">body</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Unexpected register response length"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&gt;H"</span><span class="p">,</span> <span class="n">body</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="mi">4</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">signed16</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">v</span> <span class="o">-</span> <span class="mi">65536</span> <span class="k">if</span> <span class="n">v</span> <span class="o">&gt;=</span> <span class="mi">32768</span> <span class="k">else</span> <span class="n">v</span>
+
+<span class="k">with</span> <span class="n">socket</span><span class="o">.</span><span class="n">create_connection</span><span class="p">((</span><span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="p">),</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="k">as</span> <span class="n">sock</span><span class="p">:</span>
+    <span class="n">setpoint_raw</span> <span class="o">=</span> <span class="n">read_register</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>  <span class="c1"># FC03 Holding offset 10</span>
+    <span class="n">current_raw</span>  <span class="o">=</span> <span class="n">read_register</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>    <span class="c1"># FC04 Input offset 0</span>
+    <span class="n">alarm_raw</span>    <span class="o">=</span> <span class="n">read_register</span><span class="p">(</span><span class="n">sock</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>   <span class="c1"># FC04 Input offset 30</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Zone A setpoint: </span><span class="si">{</span><span class="n">signed16</span><span class="p">(</span><span class="n">setpoint_raw</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">10</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> C"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Zone A sensor:   </span><span class="si">{</span><span class="n">signed16</span><span class="p">(</span><span class="n">current_raw</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">10</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> C"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Zone A alarm:    </span><span class="si">{</span><span class="n">alarm_raw</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre>
+</div>
+
+<p><strong>Jalankan:</strong></p>
+
+<div class="codehilite">
+<pre><span></span><code>python3<span class="w"> </span>modbus_read.py<span class="w"> </span>&lt;IP_TARGET&gt;
+</code></pre>
+</div>
+
+<p><strong>Output diharapkan setelah simulasi dampak:</strong></p>
+
+<div class="codehilite">
+<pre><span></span><code>Zone A setpoint: 10.0 C
+Zone A sensor:   -18.0 C
+Zone A alarm:    1
+</code></pre>
+</div>
+
+<blockquote>
+  <p><strong>Larangan Default:</strong> Jangan mendemonstrasikan penulisan langsung ke Modbus oleh peserta. Tujuan pelajar adalah memahami bahwa antarmuka Modbus terekspos dapat membocorkan data proses dan fungsi kontrol. Untuk pengiriman pertama, gunakan UI OT terautentikasi untuk perubahan <em>setpoint</em> tunggal dan gunakan Modbus untuk verifikasi <em>read-only</em> saja. Jika penulisan langsung Modbus diperlukan sebagai ekstensi <em>instructor-only</em> lanjutan, dapatkan otorisasi eksplisit, <em>snapshot</em> baseline, gunakan hanya holding offset <code>10</code> pada simulator ini, dan segera kembalikan state-nya.</p>
+</blockquote>
+
+<hr />
+
+<h3>Fase H: Tinjauan Bukti &amp; Forensik</h3>
+
+<p>Setelah demonstrasi, pertahankan log sebelum reset.</p>
+
+<p>Di VM Debian:</p>
+
+<div class="codehilite">
+<pre><span></span><code>sudo<span class="w"> </span>ls<span class="w"> </span>-lah<span class="w"> </span>/var/log/facility/<span class="w">          </span><span class="c1"># Cek nama file log aktual</span>
+sudo<span class="w"> </span>tail<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span><span class="w"> </span>/var/log/facility/port80_access.log
+sudo<span class="w"> </span>tail<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span><span class="w"> </span>/var/log/facility/port80_error.log
+sudo<span class="w"> </span>tail<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span><span class="w"> </span>/var/log/facility/port9092_app.log
+sudo<span class="w"> </span>tail<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span><span class="w"> </span>/var/log/facility/modbus.log
+</code></pre>
+</div>
+
+<blockquote>
+  <p>Tidak semua versi installer menciptakan setiap nama file log historis dari SPEC lama. Jangan melaporkan log yang tidak ada sebagai bukti serangan.</p>
+</blockquote>
+
+<p>Cari indikator:</p>
+
+<div class="codehilite">
+<pre><span></span><code>sudo<span class="w"> </span>grep<span class="w"> </span>-Ei<span class="w"> </span><span class="s2">"UNION|SELECT|OR.*1=1|\.\./|config\.php"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/var/log/facility/port80_access.log
+
+sudo<span class="w"> </span>grep<span class="w"> </span>-Ei<span class="w"> </span><span class="s2">"supervisor|setpoint|zone|alarm"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/var/log/facility/port9092_app.log<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/var/log/facility/modbus.log
+</code></pre>
+</div>
+
+<p>Format pesan log bergantung pada kode yang terdeploy. Korelasikan <em>timestamp</em> dan IP sumber daripada mengharapkan contoh baris <em>hard-coded</em>.</p>
+
+<h4>Pertanyaan Forensik</h4>
+
+<ol>
+<li>Permintaan apa yang pertama kali menunjukkan aktivitas web mencurigakan?</li>
+<li>Dapatkah log akses web mengidentifikasi parameter dan IP sumber?</li>
+<li>Apakah ada bukti login berhasil ke UI kontrol?</li>
+<li>Log mana yang mencatat perubahan <em>setpoint</em>?</li>
+<li>Apakah log Modbus menguatkan log aplikasi?</li>
+<li>Pemantauan tambahan apa yang dibutuhkan untuk mendeteksi perubahan tidak sah?</li>
+</ol>
+
+<hr />
+
+<h2>6. Pemulihan &amp; Reset Lab</h2>
+
+<p>Deployment saat ini menyertakan skrip reset. Setelah pengumpulan bukti selesai dan instruktur menyetujui reset, jalankan di VM Debian:</p>
+
+<div class="codehilite">
+<pre><span></span><code>sudo<span class="w"> </span>bash<span class="w"> </span>/path/to/reset-lab.sh
+</code></pre>
+</div>
+
+<p><em>Gunakan lokasi aktual tempat paket lab diekstrak.</em> Jika skrip reset tidak ada, jangan improvise edit database saat kelas; periksa skema saat ini dan ikuti prosedur pemulihan resmi.</p>
+
+<p>Verifikasi state kembali normal:</p>
+
+<div class="codehilite">
+<pre><span></span><code>sudo<span class="w"> </span>sqlite3<span class="w"> </span>/var/lib/facility/state.db<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"SELECT id,name,current_temp,safe_setpoint,setpoint,alarm FROM zones ORDER BY id;"</span>
+</code></pre>
+</div>
+
+<p>Jalankan skrip validasi deployment jika tersedia:</p>
+
+<div class="codehilite">
+<pre><span></span><code>sudo<span class="w"> </span>bash<span class="w"> </span>/path/to/validate-lab.sh
+</code></pre>
+</div>
+
+<p><strong>Baseline yang diharapkan:</strong>
+- Zone A <em>setpoint</em> = <code>-18.0 °C</code>
+- Zone B <em>setpoint</em> = <code>+4.0 °C</code>
+- Zone C <em>setpoint</em> = <code>-25.0 °C</code>
+- Flag alarm = nonaktif (<code>0</code>)
+- Layanan <code>nginx</code>, <code>php8.2-fpm</code>, <code>facility-port9092</code>, <code>facility-modbus</code> aktif</p>
+
+<p><strong>Penting:</strong> Jangan mengosongkan log hingga instruktur mengekspor atau meninjau bukti. Untuk kelas berulang, simpan salinan bukti sebelumnya sebelum rotasi atau pembersihan log.</p>
+
+<hr />
+
+<h2>7. <em>Debrief</em> &amp; Rekomendasi Remediasi</h2>
+
+<table>
+<thead>
+<tr>
+  <th style="text-align:left;">Temuan</th>
+  <th style="text-align:left;">Dampak Keamanan</th>
+  <th style="text-align:left;">Kontrol Rekomendasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left;">Eksposur berlebihan port layanan</td>
+  <td style="text-align:left;">Perluasan <em>attack surface</em></td>
+  <td style="text-align:left;"><em>Firewall allowlisting</em> dan segmentasi berbasis zona</td>
+</tr>
+<tr>
+  <td style="text-align:left;">Aplikasi korporat &amp; operasional berbagi host/listener</td>
+  <td style="text-align:left;">Meningkatkan peluang <em>pivot</em></td>
+  <td style="text-align:left;">Pisahkan tier DMZ dan aplikasi OT</td>
+</tr>
+<tr>
+  <td style="text-align:left;">SQL Injection (jika terkonfirmasi)</td>
+  <td style="text-align:left;">Kerahasiaan/integritas database</td>
+  <td style="text-align:left;"><em>Parameterized queries</em>, ORM aman, penanganan input</td>
+</tr>
+<tr>
+  <td style="text-align:left;">Arbitrary Local File Read (LFI)</td>
+  <td style="text-align:left;">Kebocoran sumber/konfigurasi aplikasi</td>
+  <td style="text-align:left;">Daftar putih berkas ketat, validasi path kanonik, <em>least privilege</em></td>
+</tr>
+<tr>
+  <td style="text-align:left;">Kredensial digunakan ulang portal &amp; OT</td>
+  <td style="text-align:left;"><em>Lateral movement</em> ke <em>control plane</em></td>
+  <td style="text-align:left;">Kredensial unik, MFA jika sesuai, <em>Privileged Access Management</em></td>
+</tr>
+<tr>
+  <td style="text-align:left;">OT Control dapat dijangkau dari jaringan luas</td>
+  <td style="text-align:left;">Akses kontrol tidak sah</td>
+  <td style="text-align:left;"><em>Industrial DMZ</em>, <em>jump host</em>, ACL, akses terautentikasi</td>
+</tr>
+<tr>
+  <td style="text-align:left;">Modbus TCP terekspos tanpa autentikasi protokol</td>
+  <td style="text-align:left;">Risiko baca/tulis tidak sah</td>
+  <td style="text-align:left;">Batasi host sumber, <em>industrial firewall</em>, <em>secure gateway / protected conduits</em></td>
+</tr>
+<tr>
+  <td style="text-align:left;">Perubahan <em>setpoint</em> tanpa persetujuan independen</td>
+  <td style="text-align:left;">Risiko integritas proses</td>
+  <td style="text-align:left;">Pemisahan peran, <em>bounds checking</em>, otorisasi ganda, pemantauan perubahan</td>
+</tr>
+<tr>
+  <td style="text-align:left;">Pemantauan keamanan tidak memadai</td>
+  <td style="text-align:left;">Deteksi terlambat</td>
+  <td style="text-align:left;">Log terpusat, sinkronisasi waktu, <em>alerting</em> pada penulisan <em>setpoint</em> &amp; Modbus</td>
+</tr>
+</tbody>
+</table>
+
+<h3>Kerangka Referensi untuk Diskusi Instruktur</h3>
+
+<p>Gunakan sebagai kerangka diskusi, <strong>bukan</strong> klaim kepatuhan formal:
+- <strong>NIST SP 800-82</strong> — <em>Guide to Operational Technology (OT) Security</em>.
+- <strong>IEC 62443</strong> — <em>Industrial automation and control system security</em>.
+- Konsep <strong>Purdue / Zone-and-Conduit</strong> — pemisahan antara Enterprise IT, Industrial DMZ, dan zona kendali.</p>
+
+<hr />
+
+<h2>8. Rubrik Penilaian Instruktur</h2>
+
+<table>
+<thead>
+<tr>
+  <th style="text-align:left;">Area</th>
+  <th style="text-align:center;">Bobot (Poin)</th>
+  <th style="text-align:left;">Bukti Penilaian</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left;">Disiplin Ruang Lingkup &amp; Keselamatan</td>
+  <td style="text-align:center;">10</td>
+  <td style="text-align:left;">Target yang benar saja; tanpa aktivitas terlarang</td>
+</tr>
+<tr>
+  <td style="text-align:left;">Corporate OSINT</td>
+  <td style="text-align:center;">10</td>
+  <td style="text-align:left;">Catatan perusahaan &amp; fasilitas yang relevan &amp; akurat</td>
+</tr>
+<tr>
+  <td style="text-align:left;">Pengintaian Jaringan</td>
+  <td style="text-align:center;">15</td>
+  <td style="text-align:left;">Port &amp; interpretasi layanan yang benar</td>
+</tr>
+<tr>
+  <td style="text-align:left;">Enumerasi Web</td>
+  <td style="text-align:center;">10</td>
+  <td style="text-align:left;">Endpoint &amp; parameter terdokumentasi</td>
+</tr>
+<tr>
+  <td style="text-align:left;">Validasi Kerentanan (SQLi/LFI)</td>
+  <td style="text-align:center;">15</td>
+  <td style="text-align:left;">Hasil berbasis bukti; hasil negatif dilaporkan jujur</td>
+</tr>
+<tr>
+  <td style="text-align:left;">Analisis <em>Credential Reuse</em></td>
+  <td style="text-align:center;">10</td>
+  <td style="text-align:left;">Penjelasan benar pivot IT-ke-OT</td>
+</tr>
+<tr>
+  <td style="text-align:left;">Demonstrasi Dampak OT (<em>Setpoint</em>)</td>
+  <td style="text-align:center;">10</td>
+  <td style="text-align:left;">Perubahan Zone A benar dengan persetujuan instruktur</td>
+</tr>
+<tr>
+  <td style="text-align:left;">Interpretasi Modbus</td>
+  <td style="text-align:center;">10</td>
+  <td style="text-align:left;">Offset register, penskalaan, &amp; interpretasi alarm benar</td>
+</tr>
+<tr>
+  <td style="text-align:left;">Bukti &amp; Remediasi</td>
+  <td style="text-align:center;">10</td>
+  <td style="text-align:left;">Bukti berguna &amp; mitigasi yang <em>actionable</em></td>
+</tr>
+<tr>
+  <td style="text-align:left;"><strong>Total</strong></td>
+  <td style="text-align:center;"><strong>100</strong></td>
+  <td style="text-align:left;"></td>
+</tr>
+</tbody>
+</table>
+
+<h3>Kriteria Lulus (<em>Pass Criteria</em>)</h3>
+
+<ul>
+<li>Tidak ada pelanggaran ruang lingkup (<em>scope violation</em>).</li>
+<li>Peserta menjelaskan mengapa perubahan <em>setpoint</em> merupakan dampak integritas.</li>
+<li>Peserta membedakan <em>setpoint</em> simulasi dari perubahan suhu fisik nyata.</li>
+<li>Peserta hanya melaporkan kerentanan yang benar-benar tereproduksi.</li>
+<li>Bukti dipertahankan dan lab dikembalikan ke <em>baseline</em>.</li>
+</ul>
+
+<hr />
+
+<h2>9. Referensi Cepat Instruktur (<em>Quick Reference</em>)</h2>
+
+<h3>URL Aktif Saat Ini</h3>
+
+<div class="codehilite">
+<pre><span></span><code>Corporate Homepage:  http://&lt;IP_TARGET&gt;/
+PHP Portal Login:    http://&lt;IP_TARGET&gt;/index.php
+Equipment Directory: http://&lt;IP_TARGET&gt;/search.php
+LFI Training:        http://&lt;IP_TARGET&gt;/view.php?page=...
+OT Control:          http://&lt;IP_TARGET&gt;:9092/
+Modbus TCP:          &lt;IP_TARGET&gt;:502
+</code></pre>
+</div>
+
+<h3>Kredensial Lab (Hanya Instruktur)</h3>
+
+<div class="codehilite">
+<pre><span></span><code>Portal / OT Control (utama):
+username: supervisor
+password: C0ldCh41n2000
+
+Portal sekunder (jika masih ada di DB aktif):
+username: operator
+password: Op3rator2024!
+</code></pre>
+</div>
+
+<blockquote>
+  <p><strong>JANGAN</strong> mencetak bagian kredensial ini pada handout peserta.</p>
+</blockquote>
+
+<h3><em>Safe Setpoints</em> Aktual</h3>
+
+<div class="codehilite">
+<pre><span></span><code>Zone A: -18.0 °C
+Zone B:   4.0 °C
+Zone C: -25.0 °C
+</code></pre>
+</div>
+
+<h3>Target Dampak Simulasi</h3>
+
+<div class="codehilite">
+<pre><span></span><code>Zone A setpoint: +10.0 °C
+Delta dari safe setpoint: 28.0 °C
+Aturan alarm: |setpoint - safe_setpoint| &gt; 5.0 °C
+</code></pre>
+</div>
+
+<h3>Peta Modbus Aktual</h3>
+
+<div class="codehilite">
+<pre><span></span><code>Holding offsets 10–12: setpoints ×10
+Input offsets  0–2:   current temperature ×10
+Input offsets 30–32:  alarm flags (0/1)
+Coils 0–2:            compressors
+Coils 10–12:          fans
+</code></pre>
+</div>
+
+<h3>Perintah Validasi Cepat</h3>
+
+<div class="codehilite">
+<pre><span></span><code><span class="c1"># Status layanan</span>
+systemctl<span class="w"> </span>is-active<span class="w"> </span>nginx<span class="w"> </span>php8.2-fpm<span class="w"> </span>facility-port9092<span class="w"> </span>facility-modbus
+
+<span class="c1"># HTTP health</span>
+curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>http://&lt;IP_TARGET&gt;/
+curl<span class="w"> </span>-s<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>http://&lt;IP_TARGET&gt;:9092/health
+
+<span class="c1"># DB state</span>
+sqlite3<span class="w"> </span>/var/lib/facility/state.db<span class="w"> </span><span class="s2">"SELECT id,name,current_temp,safe_setpoint,setpoint,alarm FROM zones;"</span>
+
+<span class="c1"># Modbus read (offset 10)</span>
+python3<span class="w"> </span>modbus_read.py<span class="w"> </span>&lt;IP_TARGET&gt;
+</code></pre>
+</div>
+
+<hr />
+
+<h2>10. Pengingat Akhir Instruktur</h2>
+
+<p>Situs web korporat di port 80 ditambahkan <strong>sesudah</strong> dokumen lab asli. Portal <strong>tidak</strong> dipindah ke <code>/portal/</code>; portal tetap tersedia melalui <code>/index.php</code>, <code>/search.php</code>, dan <code>/view.php</code>. Pertahankan keselarasan materi peserta dan panduan instruktur dengan tata letak <em>deployed</em> ini kecuali VM diubah secara sengaja pada revisi mendatang.</p>
+
+</body>
+</html>

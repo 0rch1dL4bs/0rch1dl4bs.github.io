@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale | default "en" }}" data-theme="dark">
+<head>
+  {{ partial "head.html" . }}
+</head>
+<body class="{{ if .IsHome }}ol-is-home{{ else }}ol-is-docs{{ end }}">
+  <a class="ol-skiplink" href="#ol-content">Skip to main content</a>
+
+  {{ partial "navbar.html" . }}
+
+  <div class="ol-app-shell">
+    {{ block "main" . }}{{ end }}
+  </div>
+
+  {{ partial "search-modal.html" . }}
+
+  {{- $mainJS := resources.Get "js/main.js" | minify | fingerprint }}
+  <script src="{{ $mainJS.RelPermalink }}" integrity="{{ $mainJS.Data.Integrity }}" defer></script>
+
+  {{- if .Store.Get "hasMermaid" }}
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: isDark ? 'dark' : 'default',
+      securityLevel: 'loose',
+      fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif'
+    });
+  </script>
+  {{- end }}
+</body>
+</html>

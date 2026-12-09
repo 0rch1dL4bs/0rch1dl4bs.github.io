@@ -1,0 +1,57 @@
+<header class="ol-navbar" role="banner">
+  <div class="ol-navbar-inner">
+    <div class="ol-navbar-left">
+      {{- if not .IsHome }}
+      <button class="ol-icon-btn ol-mobile-menu-btn" type="button" id="ol-sidebar-toggle" aria-label="Open navigation menu" aria-expanded="false">
+        {{ partial "icon.html" "menu" }}
+      </button>
+      {{- end }}
+      <a class="ol-brand" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }} Home">
+        <span class="ol-brand-mark" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" width="28" height="28">
+            <defs>
+              <linearGradient id="ol-nav-grad" x1="18" y1="18" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7dd3fc"/>
+                <stop offset="50%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#4f6ef7"/>
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r="6.5" fill="#7dd3fc"/>
+            <circle cx="43" cy="27" r="9.5" fill="#60c5fb"/>
+            <circle cx="34" cy="48" r="11" fill="#52b4f9"/>
+            <path d="M 65 28 A 38 38 0 1 1 31.5 78.5" stroke="url(#ol-nav-grad)" stroke-width="22" stroke-linecap="round" fill="none"/>
+          </svg>
+        </span>
+        <span class="ol-brand-wordmark">
+          <span class="ol-brand-orchid">Orchid</span><span class="ol-brand-labs">Labs</span>
+        </span>
+        <span class="ol-brand-badge">DOCS</span>
+      </a>
+      <nav class="ol-topnav" aria-label="Primary navigation">
+        {{- range site.Menus.main }}
+        {{- $isActive := or (eq $.RelPermalink .URL) (and (ne .URL "/") (strings.HasPrefix $.RelPermalink .URL)) }}
+        <a class="ol-topnav-link{{ if $isActive }} is-active{{ end }}" href="{{ .URL | relURL }}">{{ .Name }}</a>
+        {{- end }}
+      </nav>
+    </div>
+
+    <div class="ol-navbar-right">
+      <button class="ol-search-trigger" type="button" id="ol-search-open" aria-label="Search documentation">
+        {{ partial "icon.html" "search" }}
+        <span class="ol-search-placeholder">Search docs...</span>
+        <kbd class="ol-kbd">Ctrl K</kbd>
+      </button>
+
+      <button class="ol-icon-btn ol-theme-toggle" type="button" id="ol-theme-toggle" aria-label="Toggle color theme" title="Toggle Dark / Light theme">
+        <span class="ol-theme-icon-dark">{{ partial "icon.html" "sun" }}</span>
+        <span class="ol-theme-icon-light">{{ partial "icon.html" "moon" }}</span>
+      </button>
+
+      {{- with site.Params.githubURL }}
+      <a class="ol-icon-btn" href="{{ . }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="OrchidLabs on GitHub">
+        {{ partial "icon.html" "github" }}
+      </a>
+      {{- end }}
+    </div>
+  </div>
+</header>

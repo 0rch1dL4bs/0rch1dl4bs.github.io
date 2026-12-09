@@ -1,0 +1,16 @@
+<footer class="ol-footer">
+  <div class="ol-footer-inner">
+    <div class="ol-footer-brand">
+      <strong>OrchidLabs</strong>
+      <span class="ol-footer-sep" aria-hidden="true">&middot;</span>
+      <span>Learn. Experiment. Secure.</span>
+    </div>
+    <div class="ol-footer-meta">
+      <span>&copy; 2024&ndash;{{ now.Year }} OrchidLabs</span>
+      <a href="{{ "/about/" | relURL }}">About</a>
+      {{- with site.Params.githubURL }}
+      <a href="{{ . }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      {{- end }}
+    </div>
+  </div>
+</footer>

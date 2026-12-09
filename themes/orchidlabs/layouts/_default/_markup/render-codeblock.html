@@ -1,0 +1,14 @@
+{{- $lang := .Type | default "" -}}
+{{- $result := transform.HighlightCodeBlock . -}}
+<div class="ol-codeblock" data-lang="{{ $lang }}">
+  <div class="ol-codeblock-head">
+    <span class="ol-codeblock-lang">{{ if $lang }}{{ $lang }}{{ else }}text{{ end }}</span>
+    <button class="ol-copy-btn" type="button" aria-label="Copy code" data-copy-btn>
+      {{ partial "icon.html" "copy" }}
+      <span class="ol-copy-label">Copy</span>
+    </button>
+  </div>
+  <div class="ol-codeblock-body">
+    {{ $result.Wrapped }}
+  </div>
+</div>

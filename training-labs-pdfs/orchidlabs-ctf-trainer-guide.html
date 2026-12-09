@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Orchidlabs Ctf — Trainer Guide</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; max-width: 900px; margin: 0 auto; padding: 40px 20px; color: #1a1a1a; }
+        h1 { color: #0d47a1; border-bottom: 2px solid #0d47a1; padding-bottom: 10px; }
+        h2 { color: #1565c0; margin-top: 30px; border-bottom: 1px solid #bbdefb; padding-bottom: 5px; }
+        h3 { color: #1976d2; margin-top: 25px; }
+        h4 { color: #1e88e5; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #e3f2fd; font-weight: 600; }
+        code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+        pre { background: #263238; color: #aed581; padding: 15px; border-radius: 5px; overflow-x: auto; }
+        pre code { background: none; padding: 0; color: inherit; }
+        blockquote { border-left: 4px solid #0d47a1; padding-left: 15px; margin: 20px 0; color: #424242; font-style: italic; }
+        hr { border: none; border-top: 1px solid #bbdefb; margin: 30px 0; }
+        .warning { background: #fff3e0; border: 1px solid #ffb74d; padding: 15px; border-radius: 5px; margin: 15px 0; }
+        .meta-table th { width: 25%; }
+    </style>
+</head>
+<body>
+    <h1>Panduan Instruktur — OrchidLabs CTF Academy (<code>OrchidLabs-CTF.ova</code>)</h1>
+
+<blockquote>
+  <p><strong>KHUSUS INSTRUKTUR</strong> — Dokumen ini berisi arsitektur VM, daftar layanan, referensi jawaban/flag, prosedur reset basis data, dan panduan pemecahan masalah. Jangan dibagikan kepada peserta sebelum sesi selesai.</p>
+</blockquote>
+
+<hr />
+
+<h2>1. Spesifikasi VM &amp; Kredensial Administrasi</h2>
+
+<table>
+<thead>
+<tr>
+  <th>Parameter</th>
+  <th>Nilai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Berkas OVA</td>
+  <td><code>OrchidLabs-CTF.ova</code></td>
+</tr>
+<tr>
+  <td>Sistem Operasi</td>
+  <td>Debian 13 (Trixie)</td>
+</tr>
+<tr>
+  <td>Spesifikasi OVF</td>
+  <td>2 vCPU, 4 GB RAM</td>
+</tr>
+<tr>
+  <td>Akun Administrasi SSH</td>
+  <td><code>debian</code> / <code>debian</code> (memiliki akses <code>sudo</code>)</td>
+</tr>
+<tr>
+  <td>Portal Web Utama</td>
+  <td>Apache2 — <code>/var/www/html/ctf/</code> (<code>http://&lt;IP&gt;/ctf/</code>)</td>
+</tr>
+<tr>
+  <td>Basis Data Portal</td>
+  <td>SQLite — <code>/opt/ctf/data/orchidlabs.db</code></td>
+</tr>
+<tr>
+  <td>Direktori Tantangan</td>
+  <td><code>/opt/ctf/challenges/{web,crypto,forensics,general,reverse}/</code></td>
+</tr>
+<tr>
+  <td>Skrip Audit Bawaan</td>
+  <td><code>/home/debian/audit-orchidlabs.sh</code></td>
+</tr>
+</tbody>
+</table>
+
+<hr />
+
+<h2>2. Arsitektur Layanan</h2>
+
+<p>Portal utama berjalan di <strong>Apache2 (TCP/80)</strong> pada path <code>/ctf/</code> dan memvalidasi flag dengan membandingkan hash <strong>SHA-256</strong> terhadap tabel <code>challenge_flags</code> di <code>/opt/ctf/data/orchidlabs.db</code>.</p>
+
+<p>Sepuluh tantangan aktif dijalankan sebagai layanan PHP built-in server terpisah melalui <code>systemd</code>:</p>
+
+<table>
+<thead>
+<tr>
+  <th>ID Tantangan</th>
+  <th>Unit <code>systemd</code></th>
+  <th style="text-align:right;">Port</th>
+  <th>Direktori Web</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>WEB-01</code></td>
+  <td><code>orchidlabs-web01.service</code></td>
+  <td style="text-align:right;"><code>8081</code></td>
+  <td><code>/opt/ctf/challenges/web/WEB-01/public</code></td>
+</tr>
+<tr>
+  <td><code>WEB-02</code></td>
+  <td><code>orchidlabs-web02.service</code></td>
+  <td style="text-align:right;"><code>8082</code></td>
+  <td><code>/opt/ctf/challenges/web/WEB-02/public</code></td>
+</tr>
+<tr>
+  <td><code>CRYPTO-01</code></td>
+  <td><code>orchidlabs-crypto01.service</code></td>
+  <td style="text-align:right;"><code>8083</code></td>
+  <td><code>/opt/ctf/challenges/crypto/CRYPTO-01/public</code></td>
+</tr>
+<tr>
+  <td><code>CRYPTO-02</code></td>
+  <td><code>orchidlabs-crypto02.service</code></td>
+  <td style="text-align:right;"><code>8084</code></td>
+  <td><code>/opt/ctf/challenges/crypto/CRYPTO-02/public</code></td>
+</tr>
+<tr>
+  <td><code>FORENSIC-01</code></td>
+  <td><code>orchidlabs-forensic01.service</code></td>
+  <td style="text-align:right;"><code>8085</code></td>
+  <td><code>/opt/ctf/challenges/forensics/FORENSIC-01/public</code></td>
+</tr>
+<tr>
+  <td><code>FORENSIC-02</code></td>
+  <td><code>orchidlabs-forensic02.service</code></td>
+  <td style="text-align:right;"><code>8086</code></td>
+  <td><code>/opt/ctf/challenges/forensics/FORENSIC-02/public</code></td>
+</tr>
+<tr>
+  <td><code>GENERAL-01</code></td>
+  <td><code>orchidlabs-general01.service</code></td>
+  <td style="text-align:right;"><code>8087</code></td>
+  <td><code>/opt/ctf/challenges/general/GENERAL-01/public</code></td>
+</tr>
+<tr>
+  <td><code>GENERAL-02</code></td>
+  <td><code>orchidlabs-general02.service</code></td>
+  <td style="text-align:right;"><code>8088</code></td>
+  <td><code>/opt/ctf/challenges/general/GENERAL-02/public</code></td>
+</tr>
+<tr>
+  <td><code>REVERSE-01</code></td>
+  <td><code>orchidlabs-reverse01.service</code></td>
+  <td style="text-align:right;"><code>8089</code></td>
+  <td><code>/opt/ctf/challenges/reverse/REVERSE-01/public</code></td>
+</tr>
+<tr>
+  <td><code>REVERSE-02</code></td>
+  <td><code>orchidlabs-reverse02.service</code></td>
+  <td style="text-align:right;"><code>8090</code></td>
+  <td><code>/opt/ctf/challenges/reverse/REVERSE-02/public</code></td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+  <p><strong>Catatan:</strong> Di dalam <code>/opt/ctf/challenges/</code> terdapat pula artefak rancangan tantangan <code>BE-01</code> (<em>Binary Exploitation</em>), namun tidak didaftarkan maupun diaktifkan pada tabel <code>challenges</code> di SQLite. Fokus pelatihan adalah 10 tantangan aktif di atas.</p>
+</blockquote>
+
+<hr />
+
+<h2>3. Persiapan Sebelum Kelas (Wajib Dilakukan)</h2>
+
+<h3>3.1 Verifikasi Status Layanan &amp; IP</h3>
+
+<p>Masuk ke VM melalui konsol atau SSH (<code>debian</code>/<code>debian</code>), lalu cek alamat IP dan seluruh layanan:</p>
+
+<div class="codehilite">
+<pre><span></span><code>ip<span class="w"> </span>-4<span class="w"> </span>a
+systemctl<span class="w"> </span>is-active<span class="w"> </span>apache2<span class="w"> </span>orchidlabs-web01<span class="w"> </span>orchidlabs-web02<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>orchidlabs-crypto01<span class="w"> </span>orchidlabs-crypto02<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>orchidlabs-forensic01<span class="w"> </span>orchidlabs-forensic02<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>orchidlabs-general01<span class="w"> </span>orchidlabs-general02<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>orchidlabs-reverse01<span class="w"> </span>orchidlabs-reverse02
+</code></pre>
+</div>
+
+<h3>3.2 Bersihkan Catatan <code>solved</code> Bawaan Image OVA</h3>
+
+<p>Image OVA bawaan masih menyimpan 10 baris data uji pada tabel <code>solved</code> (dari pengujian pembuatan image). Sebelum kelas dimulai, bersihkan tabel <code>solved</code> agar papan skor kembali kosong:</p>
+
+<div class="codehilite">
+<pre><span></span><code>sudo<span class="w"> </span>sqlite3<span class="w"> </span>/opt/ctf/data/orchidlabs.db<span class="w"> </span><span class="s2">"DELETE FROM solved;"</span>
+sudo<span class="w"> </span>sqlite3<span class="w"> </span>/opt/ctf/data/orchidlabs.db<span class="w"> </span><span class="s2">"SELECT COUNT(*) FROM solved;"</span>
+</code></pre>
+</div>
+
+<h3>3.3 Menjalankan Skrip Audit Bawaan</h3>
+
+<p>Instruktur dapat memverifikasi kesehatan basis data, hash flag, hint, dan HTTP 200 seluruh port dengan:</p>
+
+<div class="codehilite">
+<pre><span></span><code>sudo<span class="w"> </span>bash<span class="w"> </span>/home/debian/audit-orchidlabs.sh
+</code></pre>
+</div>
+
+<blockquote>
+  <p><strong>Catatan Pemecahan Masalah Audit (Bagian 7):</strong> Pada bawaan image ini, Bagian 7 (<code>FLAG VALIDATION PREFIX</code>) di <code>audit-orchidlabs.sh</code> dapat melaporkan <code>[FAIL] Could not identify challenge ID validation regex</code> terhadap <code>/var/www/html/ctf/submit-flag.php</code>. Hal ini terjadi karena perbedaan pola pencarian regex pada skrip audit; pastikan secara fungsional dengan menguji pengumpulan satu flag (misalnya <code>CRYPTO-01</code>) langsung di portal <code>http://&lt;IP&gt;/ctf/</code>, lalu hapus kembali baris <code>solved</code> sebelum kelas dimulai.</p>
+</blockquote>
+
+<hr />
+
+<h2>4. Ringkasan Solusi &amp; Kunci Jawaban (Referensi Instruktur)</h2>
+
+<table>
+<thead>
+<tr>
+  <th>ID</th>
+  <th style="text-align:right;">Port</th>
+  <th>Mekanisme &amp; Alur Penyelesaian</th>
+  <th>Kunci Jawaban / Flag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>WEB-01</code></td>
+  <td style="text-align:right;"><code>8081</code></td>
+  <td>Formulir login menyusun query SQL secara langsung tanpa <em>prepared statement</em> dan mengecek peran <code>administrator</code>. Peserta membuktikan kelemahan validasi autentikasi untuk masuk sebagai <code>administrator</code> dan membaca flag yang ditampilkan halaman.</td>
+  <td><strong>Dinamis per instalasi</strong> (<code>ORCHID{&lt;32-hex&gt;}</code>) — dibuat oleh <code>/opt/ctf/challenges/web/WEB-01/provision-flag.php</code> dan disimpan di DB target lokal serta hash SHA-256 di <code>orchidlabs.db</code>.</td>
+</tr>
+<tr>
+  <td><code>WEB-02</code></td>
+  <td style="text-align:right;"><code>8082</code></td>
+  <td>Input pengguna dipantulkan ke respons HTML tanpa penyandian (<em>output encoding</em>). Endpoint <code>/secret.php</code> mengembalikan flag apabila menerima header <code>X-Orchid-Request: xss</code> (yang dipicu dari konteks JavaScript di browser atau pengujian permintaan terkontrol).</td>
+  <td><strong>Dinamis per instalasi</strong> (<code>ORCHID{&lt;32-hex&gt;}</code>) — dibuat oleh <code>/opt/ctf/challenges/web/WEB-02/provision-flag.php</code>.</td>
+</tr>
+<tr>
+  <td><code>CRYPTO-01</code></td>
+  <td style="text-align:right;"><code>8083</code></td>
+  <td>Ciphertext <code>IODJ{F4HV4U_FK1SHU_H4VB}</code> dienkripsi dengan Caesar shift +3. Geser mundur 3 huruf alfabet (angka &amp; simbol tetap).</td>
+  <td><code>FLAG{C4ES4R_CH1PER_E4SY}</code></td>
+</tr>
+<tr>
+  <td><code>CRYPTO-02</code></td>
+  <td style="text-align:right;"><code>8084</code></td>
+  <td>Ciphertext HEX <code>656F6264587B13717C68107A7C711060137510717A5E</code> di-XOR dengan kunci tunggal <code>0x23</code>. Konversi hex ke byte lalu XOR setiap byte dengan <code>0x23</code>.</td>
+  <td><code>FLAG{X0R_K3Y_R3C0V3RY}</code></td>
+</tr>
+<tr>
+  <td><code>FORENSIC-01</code></td>
+  <td style="text-align:right;"><code>8085</code></td>
+  <td>Unduh <code>/evidence/evidence.jpg</code> dan inspeksi metadata EXIF menggunakan <code>exiftool evidence.jpg</code>. Flag tersimpan di kolom <code>ImageDescription</code>.</td>
+  <td>Tersimpan pada field EXIF <code>ImageDescription</code> di <code>/opt/ctf/challenges/forensics/FORENSIC-01/public/evidence/evidence.jpg</code>.</td>
+</tr>
+<tr>
+  <td><code>FORENSIC-02</code></td>
+  <td style="text-align:right;"><code>8086</code></td>
+  <td>Unduh <code>/evidence/evidence.png</code>. Di akhir berkas PNG (setelah <em>chunk</em> <code>IEND</code>) disisipkan arsip ZIP. Ekstrak menggunakan <code>binwalk -e evidence.png</code> atau <code>unzip evidence.png</code> untuk membaca berkas teks berisi flag.</td>
+  <td>Tersimpan di dalam arsip ZIP sisipan pada <code>/opt/ctf/challenges/forensics/FORENSIC-02/public/evidence/evidence.png</code>.</td>
+</tr>
+<tr>
+  <td><code>GENERAL-01</code></td>
+  <td style="text-align:right;"><code>8087</code></td>
+  <td>Unduh <code>auth.log</code>, cari entri <code>Accepted password</code> (bukan <code>Failed password</code> atau <code>Accepted publickey</code>). Ditemukan baris: <code>Accepted password for svc-backup from 10.20.30.45</code>. Susun sesuai format <code>ORCHID{account_source_ip}</code>.</td>
+  <td><code>ORCHID{svc-backup_10.20.30.45}</code></td>
+</tr>
+<tr>
+  <td><code>GENERAL-02</code></td>
+  <td style="text-align:right;"><code>8088</code></td>
+  <td>Unduh <code>network-diagnostics.txt</code>. Tabel <em>routing</em> menunjuk <code>default via 192.168.10.254</code> (tidak merespons ping), sedangkan dokumentasi LAN menyatakan <em>Router LAN address (default gateway)</em> adalah <code>192.168.10.1</code> (ping berhasil). Ganti titik dengan garis bawah sesuai format <code>ORCHID{default_gateway_x_x_x_x}</code>.</td>
+  <td><code>ORCHID{default_gateway_192_168_10_1}</code></td>
+</tr>
+<tr>
+  <td><code>REVERSE-01</code></td>
+  <td style="text-align:right;"><code>8089</code></td>
+  <td>Unduh biner ELF <em>stripped</em> <code>downloads/hidden-string</code>. Lakukan analisis statis (<code>objdump</code>, <code>readelf</code>, atau Ghidra) untuk menemukan array byte terenkode dan kunci XOR tunggal <code>0x5A</code>, lalu dekodekan.</td>
+  <td><code>ORCHID{xor_strings_are_not_encryption}</code></td>
+</tr>
+<tr>
+  <td><code>REVERSE-02</code></td>
+  <td style="text-align:right;"><code>8090</code></td>
+  <td>Unduh biner ELF <em>stripped</em> <code>downloads/binary-logic</code>. Analisis fungsi verifikasi sebelum cabang sukses; program membandingkan argumen baris perintah dengan string <code>orchid-rev-2026</code>, lalu mendekode flag dengan XOR <code>0x23</code>. Jalankan <code>./binary-logic orchid-rev-2026</code>.</td>
+  <td><code>ORCHID{reverse_the_control_flow}</code></td>
+</tr>
+</tbody>
+</table>
+
+<h3>Memeriksa Flag Dinamis (<code>WEB-01</code>, <code>WEB-02</code>) atau Forensik Langsung di VM</h3>
+
+<p>Jika instruktur perlu memverifikasi nilai flag aktif pada instance VM saat ini:</p>
+
+<div class="codehilite">
+<pre><span></span><code><span class="c1"># Cek EXIF FORENSIC-01</span>
+exiftool<span class="w"> </span>/opt/ctf/challenges/forensics/FORENSIC-01/public/evidence/evidence.jpg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>Description
+
+<span class="c1"># Cek arsip sisipan FORENSIC-02</span>
+unzip<span class="w"> </span>-p<span class="w"> </span>/opt/ctf/challenges/forensics/FORENSIC-02/public/evidence/evidence.png
+
+<span class="c1"># Cek regenerasi flag WEB-01 / WEB-02 (hanya jika ingin merotasi flag baru)</span>
+<span class="c1"># sudo php /opt/ctf/challenges/web/WEB-01/provision-flag.php</span>
+<span class="c1"># sudo php /opt/ctf/challenges/web/WEB-02/provision-flag.php</span>
+</code></pre>
+</div>
+
+<hr />
+
+<h2>5. Daftar Hint Resmi di Portal</h2>
+
+<p>Seluruh tantangan telah dilengkapi 2 tingkat <em>hint</em> di tabel <code>hints</code> SQLite:</p>
+
+<ul>
+<li><strong><code>WEB-01</code>:</strong> (1) Perhatikan pemrosesan input username/password dalam query SQL; (2) Karakter khusus dapat mengubah struktur query.</li>
+<li><strong><code>WEB-02</code>:</strong> (1) Periksa apakah input dipantulkan kembali pada respons HTML; (2) Pelajari cara browser memproses input dalam konteks HTML.</li>
+<li><strong><code>CRYPTO-01</code>:</strong> (1) Setiap huruf digeser maju 3 posisi; (2) Geser mundur 3 posisi untuk dekripsi.</li>
+<li><strong><code>CRYPTO-02</code>:</strong> (1) Kunci enkripsi dalam bentuk heksadesimal (<code>0x23</code>); (2) Operasi XOR bersifat reversibel (<code>A ^ K ^ K = A</code>).</li>
+<li><strong><code>FORENSIC-01</code>:</strong> (1) Gunakan perkakas inspeksi metadata JPEG; (2) Periksa field EXIF <code>ImageDescription</code>.</li>
+<li><strong><code>FORENSIC-02</code>:</strong> (1) Periksa struktur berkas, bukan hanya gambar visual; (2) Cari arsip ZIP yang ditambahkan setelah data gambar PNG.</li>
+<li><strong><code>GENERAL-01</code>:</strong> (1) Fokus pada catatan autentikasi SSH yang berhasil; (2) Cari <code>Accepted password</code> beserta username dan IP sumber.</li>
+<li><strong><code>GENERAL-02</code>:</strong> (1) <em>Default route</em> memiliki tujuan <code>default</code> atau <code>0.0.0.0/0</code>; (2) Bandingkan gateway di tabel <em>routing</em> dengan dokumentasi alamat LAN router.</li>
+<li><strong><code>REVERSE-01</code>:</strong> (1) Biner berformat ELF, periksa <em>section</em> dan <em>raw bytes</em>; (2) Cari array byte dan uji transformasi XOR 1-byte.</li>
+<li><strong><code>REVERSE-02</code>:</strong> (1) Mulai dari <code>main</code> dan identifikasi fungsi sebelum cabang sukses; (2) Gunakan <em>disassembly</em> atau GDB untuk melihat perbandingan string dan lompatan kondisional.</li>
+</ul>
+
+<hr />
+
+<h2>6. Prosedur Reset Setelah Sesi &amp; Poin Debriefing</h2>
+
+<h3>Reset Progres Antar Sesi</h3>
+
+<div class="codehilite">
+<pre><span></span><code>sudo<span class="w"> </span>sqlite3<span class="w"> </span>/opt/ctf/data/orchidlabs.db<span class="w"> </span><span class="s2">"DELETE FROM solved;"</span>
+</code></pre>
+</div>
+
+<p>Jika diperlukan rotasi flag baru untuk <code>WEB-01</code> dan <code>WEB-02</code>, jalankan ulang skrip <code>provision-flag.php</code> masing-masing dan restart layanan terkait (<code>systemctl restart orchidlabs-web01 orchidlabs-web02</code>).</p>
+
+<h3>Poin Pembelajaran &amp; Remediasi (Debriefing)</h3>
+
+<ol>
+<li><strong>Keamanan Web (<code>WEB-01</code>, <code>WEB-02</code>):</strong> Selalu gunakan <em>prepared statements / parameterized queries</em> untuk interaksi SQL, serta lakukan <em>context-aware output encoding</em> (<code>htmlspecialchars(..., ENT_QUOTES, 'UTF-8')</code>) dan <em>Content Security Policy (CSP)</em> untuk mencegah XSS.</li>
+<li><strong>Kriptografi (<code>CRYPTO-01</code>, <code>CRYPTO-02</code>):</strong> Sandi substitusi klasik dan XOR kunci tunggal hanya berguna untuk memahami konsep dasar, bukan untuk pengamanan produksi. Gunakan algoritma standar teruji (AES-GCM, ChaCha20-Poly1305) dengan manajemen kunci yang baik.</li>
+<li><strong>Forensik (<code>FORENSIC-01</code>, <code>FORENSIC-02</code>):</strong> Metadata EXIF dapat membocorkan informasi sensitif saat berkas dipublikasikan; terapkan pembersihan metadata otomatis dan validasi integritas berkas (<em>magic bytes</em> / re-encoding) saat menerima unggahan gambar.</li>
+<li><strong>Operasional &amp; Log (<code>GENERAL-01</code>, <code>GENERAL-02</code>):</strong> Nonaktifkan autentikasi password SSH untuk akun layanan (<code>PasswordAuthentication no</code>), gunakan autentikasi kunci publik, dan aktifkan pemantauan log autentikasi serta manajemen konfigurasi jaringan terpusat.</li>
+<li><strong>Reverse Engineering (<code>REVERSE-01</code>, <code>REVERSE-02</code>):</strong> Melakukan <code>strip</code> pada biner atau menyamarkan string dengan XOR statis tidak melindungi rahasia di sisi klien; jangan pernah menanamkan kredensial atau kunci rahasia secara langsung di dalam aplikasi klien.</li>
+</ol>
+
+</body>
+</html>
