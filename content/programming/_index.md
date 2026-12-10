@@ -3,7 +3,7 @@ title: "Programming"
 weight: 95
 chapter: false
 icon: "code"
-description: "Structured systems, backend, and automation programming tracks for engineers and security practitioners, starting with modern Go (Golang)."
+description: "Structured systems, backend, and security programming tracks for engineers and security practitioners covering modern Go (Golang) and Python & Applied Cryptography."
 ---
 
 Welcome to the **OrchidLabs Programming Hub** — a practical, code-first technical curriculum focused on building reliable systems software, command-line utilities, concurrent network services, and production-grade APIs.
@@ -14,9 +14,13 @@ Every track in this section emphasizes **runnable code**, **standard-library mas
 
 ## Learning Tracks
 
-{{< cards columns="2" >}}
+{{< cards columns="3" >}}
 {{< card title="Go (Golang)" icon="code" href="/programming/golang/" params=`{"accent":"sky","tags":["Go 1.22+","Concurrency","REST APIs","GNU LGPL 2.1"]}` >}}
 Complete zero-to-production Go curriculum: syntax, slices & maps, interfaces, goroutines & channels, standard library, HTTP/JSON APIs, SQL/NoSQL, testing, and a concurrent CLI/API lab.
+{{< /card >}}
+
+{{< card title="Python & Applied Cryptography" icon="code" href="/programming/python/" params=`{"accent":"amber","tags":["Python 3","Cryptanalysis","RSA","CC BY-NC-SA"]}` >}}
+Learn Python 3 by implementing and breaking classical ciphers (Caesar, Transposition, Affine, Substitution, Vigenère), building RSA from scratch, and bridging to modern AES-GCM cryptography.
 {{< /card >}}
 
 {{< card title="Bash & Automation" icon="terminal" href="/linux/debian-13/" params=`{"accent":"emerald","tags":["Bash","systemd","Ansible"]}` >}}
@@ -53,6 +57,7 @@ flowchart LR
 | Track | Scope | Level | Status |
 | :--- | :--- | :--- | :--- |
 | **[Go (Golang) Programming Track](/programming/golang/)** | 6 Study Areas · 13 Technical Guides · 1 Capstone Lab | Beginner → Intermediate | Available |
+| **[Python & Applied Cryptography Track](/programming/python/)** | 5 Core Modules · 1 Capstone Breaker CLI Lab (CC BY-NC-SA 3.0) | Beginner → Intermediate | Available |
 
 ---
 

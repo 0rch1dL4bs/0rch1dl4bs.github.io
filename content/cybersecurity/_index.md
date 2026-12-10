@@ -188,10 +188,25 @@ Before specializing, understand the core concepts that apply to **all** roles:
 
 ---
 
+## Web Application Security
+
+Structured web threat taxonomy and database-layer security defense:
+
+| Resource | License | Focus |
+|----------|---------|-------|
+| **[WASC Threat Classification v2.0 — Attacks →](/cybersecurity/web-security/01-wasc-threat-classification-attacks/)** | CC BY 3.0 | 34 web attack classes (`WASC-05`–`WASC-46`) mapped to OWASP Top 10 & CWE |
+| **[WASC Threat Classification v2.0 — Weaknesses & Checklist →](/cybersecurity/web-security/02-wasc-threat-classification-weaknesses/)** | CC BY 3.0 | 15 root-cause web weaknesses & pre-deployment audit checklist |
+| **[Advanced SQL Injection & Defense →](/cybersecurity/web-security/03-advanced-sqli-to-os-control-and-defense/)** | GNU FDL | MySQL, PostgreSQL, MSSQL escalation risk models & defense-in-depth hardening |
+
+**Start with**: [Web Application Security Hub →](/cybersecurity/web-security/)
+
+---
+
 ## Related Sections
 
 | Section | Description |
 |---------|-------------|
+| **[Programming →](/programming/)** | Modern Go (Golang) & Python Applied Cryptography tracks |
 | **[Linux →](/linux/)** | OS hardening, Debian/Ubuntu admin, networking, scripting |
 | **[CTF →](/ctf/)** | Competition-focused practice (separate from holistic cybersecurity) |
 | **[Networking →](/linux/debian-13/03-networking-security/)** | Firewalls, VPN, IDS/IPS, network segmentation |

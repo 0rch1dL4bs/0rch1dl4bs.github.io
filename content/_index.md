@@ -89,8 +89,8 @@ Open-source intelligence methodologies, reconnaissance workflows, investigation 
 Capture The Flag solving methodologies across web exploitation, binary pwn, crypto, forensics, and RE.
 {{< /card >}}
 
-{{< card title="Programming" icon="code" href="/programming/" params=`{"accent":"sky","tags":["Go / Golang","Concurrency","REST APIs"]}` >}}
-Systems and backend programming tracks starting with modern Go (Golang): concurrency, standard library, CLI tools, and APIs.
+{{< card title="Programming" icon="code" href="/programming/" params=`{"accent":"sky","tags":["Go / Golang","Python & Crypto","REST APIs"]}` >}}
+Systems, backend, and security programming tracks covering modern Go (Golang) and Python Applied Cryptography.
 {{< /card >}}
 {{< /cards >}}
 
