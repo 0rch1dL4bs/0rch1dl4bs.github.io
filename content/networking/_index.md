@@ -1,54 +1,48 @@
 ---
 title: "Networking"
-weight: 40
-chapter: false
-icon: "network-wired"
-description: "Networking fundamentals, routing and switching, core services, security, and observability across MikroTik, Cisco, pfSense, and FortiGate."
+linkTitle: "Networking"
+weight: 20
+description: "Progressive networking curriculum from Beginner foundations (OSI, IPv4/IPv6, subnetting, VLANs) to Intermediate routing, NAT, DNS/DHCP, firewalls, VPNs, troubleshooting, and Cisco IOS labs."
+level: "Beginner to Intermediate"
+tags: ["networking", "tcp-ip", "subnetting", "vlans", "routing", "security", "labs"]
 ---
 
-Welcome to the OrchidLabs **Networking** knowledge base.
+Networking is the backbone of modern IT infrastructure, cloud computing, and cybersecurity. Whether you are administering Linux servers, diagnosing slow applications, or securing enterprise perimeters, understanding how packets move from source to destination is essential.
 
-This section progresses from **networking fundamentals** to **enterprise routing, security, and data center operations**, combining vendor-neutral concepts with side-by-side configurations for **MikroTik RouterOS (v6 & v7)**, **Cisco IOS**, **pfSense**, and **FortiGate NGFW**, reinforced by hands-on laboratories.
+This domain is structured as a progressive **Beginner to Intermediate** learning track divided into three parts: core fundamentals, intermediate network engineering and security, and hands-on Cisco IOS labs.
 
----
-
-## Knowledge Map (Fundamental → Advanced)
+## Curriculum Roadmap
 
 ```mermaid
-flowchart TD
-    S1["01. NETWORKING FUNDAMENTALS (Beginner)<br/>OSI/TCP-IP · IPv4/CIDR/IPv6 · Switching/VLAN/CSS · RouterOS & IOS<br/>4 Switching Labs: VLAN · Trunking · EtherChannel · CDP/LLDP"]
-    S2["02. ROUTING & SWITCHING (Beginner → Advanced · MTCNA · MTCRE · MTCINE · CCNA)<br/>Static/Policy/Failover · OSPF · EIGRP/HSRP · BGP · MPLS · CLI Reference<br/>1 Routing Lab: Multi-Area OSPF"]
-    S3["03. NETWORK SERVICES (Beginner → Advanced)<br/>DHCP/ARP · DNS/DoH/DDNS · NTP · NAT/PAT · Load Balancing (ECMP/PCC/Nth) & QoS (PCQ/HTB)<br/>5 Services Labs: DHCP Relay · NTP · Static NAT · Dynamic NAT · PAT"]
-    S4["04. NETWORK SECURITY (Beginner → Advanced)<br/>Zero Trust · MikroTik Firewall & Cisco ACLs · pfSense · FortiGate NGFW (VDOM/HA/SD-WAN) · VPN<br/>3 Security Labs: Standard ACL · Extended ACL · pfSense DoS Defense"]
-    S5["05. MONITORING & OBSERVABILITY (Beginner → Intermediate)<br/>Diagnostics & Troubleshooting Workflows (MikroTik · Cisco · FortiGate)"]
+flowchart LR
+    P1["Part 1: Beginner Fundamentals<br/>Models · IPv4/IPv6 · Subnetting · Switching · VLANs"]
+    P2["Part 2: Intermediate Networking<br/>Routing · OSPF · NAT · DNS/DHCP · Firewalls · VPNs · Troubleshooting · Zero Trust"]
+    P3["Part 3: Practical Labs<br/>5 Hands-On Cisco IOS Labs"]
 
-    S1 --> S2 --> S3 --> S4 --> S5
+    P1 --> P2 --> P3
 ```
 
----
+{{< cards columns="3" >}}
+{{< card title="Part 1: Fundamentals" icon="network-wired" href="/networking/01-fundamentals/" params=`{"accent":"indigo","tags":["Beginner","6 Guides"]}` >}}
+Start here to master LAN/WAN basics, OSI and TCP/IP models, IPv4/IPv6 addressing, binary subnetting, Ethernet switching, and 802.1Q VLANs.
+{{< /card >}}
 
-## Study Areas
+{{< card title="Part 2: Intermediate" icon="layers" href="/networking/02-intermediate/" params=`{"accent":"sky","tags":["Intermediate","8 Guides"]}` >}}
+Build operational skills in IP routing, static and OSPF dynamic routing, NAT/PAT, DNS and DHCP, stateful firewalls, VPNs, structured troubleshooting, and Zero Trust segmentation.
+{{< /card >}}
 
-| # | Study Area | Core Topics & Vendors | Level |
-|---|---|---|---|
-| **01** | [Networking Fundamentals](/networking/01-fundamentals/) | OSI/TCP-IP models, IPv4/IPv6 addressing, CIDR/VLSM subnetting, Ethernet switching, VLANs, MikroTik CSS/SwOS, RouterOS & Cisco IOS basics + **4 Switching Labs** | Beginner |
-| **02** | [Routing & Switching](/networking/02-routing-switching/) | Static & policy routing, recursive failover, OSPF (ROSv6/v7 & Cisco), EIGRP, HSRP, route redistribution, BGP path selection, MPLS fundamentals, CLI reference + **OSPF Lab** | Beginner → Advanced |
-| **03** | [Network Services](/networking/03-network-services/) | DHCP & Relay, DNS/DoH & DDNS, NTP, Static/Dynamic NAT & PAT, Multi-WAN Load Balancing (ECMP, PCC, Nth), QoS (Simple Queue, PCQ, HTB) + **5 Services Labs** | Beginner → Advanced |
-| **04** | [Network Security](/networking/04-network-security/) | Zero Trust architecture, MikroTik Firewall & Cisco ACL/Port Security, pfSense DoS mitigation, FortiGate NGFW (Basics, Mini DC Deployment, VDOM/HA/SD-WAN), VPN & Tunneling + **3 Security Labs** | Beginner → Advanced |
-| **05** | [Monitoring & Observability](/networking/05-monitoring-observability/) | Structured troubleshooting workflows, RouterOS Torch/Graphing/Profile, Cisco IOS diagnostics, FortiGate session/routing/`iperf` triage + SNMP/NetFlow/Prometheus/Grafana roadmap | Beginner → Intermediate |
+{{< card title="Part 3: Practical Labs" icon="flask" href="/networking/03-labs/" params=`{"accent":"emerald","tags":["Beginner to Intermediate","5 Labs"]}` >}}
+Apply theory directly on Cisco IOS topologies covering VLANs, 802.1Q trunking, DHCP relay, multi-area OSPF, and Static NAT / PAT Overload.
+{{< /card >}}
+{{< /cards >}}
 
----
+## Recommended Study Sequence
 
-## Learning Materials
+| Stage | Section | Focus Areas | Target Level |
+| :--- | :--- | :--- | :--- |
+| **1** | [01. Fundamentals](/networking/01-fundamentals/) | Core concepts, OSI/TCP-IP, IPv4/IPv6, CIDR subnetting, Ethernet/ARP, VLANs | Beginner |
+| **2** | [03. Labs (01–02)](/networking/03-labs/) | Reinforce Layer 2 concepts with the VLAN and Trunking Cisco IOS labs | Beginner |
+| **3** | [02. Intermediate](/networking/02-intermediate/) | Routing tables, static/OSPF routing, NAT/PAT, DNS/DHCP, firewalls, VPNs, troubleshooting, segmentation | Intermediate |
+| **4** | [03. Labs (03–05)](/networking/03-labs/) | Practice Layer 3 services with DHCP Relay, OSPF, and Static NAT / PAT labs | Intermediate |
 
-- **Network design and architecture guides** with ASCII and Mermaid topologies
-- **Side-by-side multi-vendor configurations** comparing MikroTik RouterOS (v6 vs v7), Cisco IOS, pfSense, and FortiGate
-- **13 hands-on laboratories** covering switching, routing, core services, NAT/PAT, ACLs, and firewall defense
-- **Security hardening practices** from perimeter filtering to Zero Trust and High Availability NGFW deployments
-- **Monitoring and troubleshooting workflows** for rapid layer-by-layer fault isolation
-
-All materials are provided for educational and practical technical development purposes.
-
----
-
-*OrchidLabs — Technical Knowledge Base.*
+Ready to begin? Start with [01. Networking Fundamentals](/networking/01-fundamentals/01-networking-fundamentals/).

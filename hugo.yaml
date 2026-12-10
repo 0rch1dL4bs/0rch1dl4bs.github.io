@@ -39,33 +39,42 @@ markup:
     tabWidth: 2
 
 params:
-  description: "Technical Knowledge Base for Linux, Cybersecurity, Cloud Computing, Networking, OT/ICS, AI/LLM, Web3, OSINT, CTF, and Programming."
+  description: "Beginner-friendly IT, Networking, and Cybersecurity learning platform covering Linux, Networking, Cybersecurity, Programming, OT/ICS, AI & LLM, Web3, and OSINT."
   githubURL: "https://github.com/0rch1dL4bs?tab=repositories"
-  editURL: "https://github.com/0rch1dL4bs/orchidlabs-docs/edit/main/content"
+  editURL: "https://github.com/0rch1dL4bs/0rch1dl4bs.github.io/edit/main/content"
 
 menu:
   main:
+    - name: "Home"
+      url: "/"
+      weight: 5
     - name: "Linux"
       url: "/linux/"
       weight: 10
+    - name: "Networking"
+      url: "/networking/"
+      weight: 20
     - name: "Cybersecurity"
       url: "/cybersecurity/"
-      weight: 20
-    - name: "Cloud"
-      url: "/cloud/"
       weight: 30
     - name: "Programming"
       url: "/programming/"
-      weight: 35
-    - name: "CTF"
-      url: "/ctf/"
       weight: 40
-    - name: "Training Labs"
-      url: "/training-labs/"
-      weight: 45
+    - name: "OT/ICS"
+      url: "/ot-ics/"
+      weight: 50
+    - name: "AI & LLM"
+      url: "/ai-llm/"
+      weight: 60
+    - name: "Web3"
+      url: "/web3/"
+      weight: 70
+    - name: "OSINT"
+      url: "/osint/"
+      weight: 80
     - name: "About"
       url: "/about/"
-      weight: 50
+      weight: 90
 
 taxonomies:
   tag: tags

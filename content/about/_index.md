@@ -1,47 +1,45 @@
 ---
 title: "About OrchidLabs"
 linkTitle: "About"
-weight: 100
-icon: "circle-info"
-description: "Learn about OrchidLabs - a technical knowledge base for hands-on learning in cybersecurity and infrastructure."
+weight: 90
+description: "About OrchidLabs — a simple, beginner-friendly IT, Networking, and Cybersecurity learning platform."
 ---
 
+## Introduction
 
-OrchidLabs is a technical knowledge base dedicated to practical learning through hands-on experimentation. We believe the best way to master technical skills is by doing — building, breaking, and rebuilding systems in controlled environments.
+OrchidLabs is a structured, beginner-friendly knowledge base built to help learners develop reliable foundations in **IT infrastructure, Networking, and Cybersecurity**. Instead of overwhelming newcomers with fragmented advanced references, every module follows a clear progression from core concepts to safe, practical examples.
 
-## Our Focus Areas
+## Approved Learning Scope
 
-OrchidLabs covers nine core knowledge domains:
+OrchidLabs focuses on **eight core domains** with clearly defined difficulty boundaries:
 
-- **Linux** — System administration, Debian 13 labs, networking, and automation
-- **Cybersecurity** — Team-structured offensive/defensive security, hardening, and fundamentals
-- **Cloud Computing** — AWS, cloud infrastructure, automation, and deployment
-- **Networking** — TCP/IP, routing, switching, firewalls, and infrastructure
-- **OT / ICS Security** — Industrial control systems, SCADA, and industrial cybersecurity
-- **AI & LLM Security** — Prompt injection, red-teaming, local deployment, and AI safety
-- **Web3 / Crypto** — Blockchain, smart contracts, and crypto security
-- **OSINT** — Open-source intelligence, investigation, and threat intelligence
-- **CTF** — Capture The Flag challenges across web, pwn, crypto, forensics, and reverse engineering
+| Domain | Learning Level | Focus |
+|---|---|---|
+| [Linux](/linux/) | Beginner | Distributions, setup, filesystem, terminal, commands, users, packages, basic networking, and administration |
+| [Networking](/networking/) | Beginner to Intermediate | OSI/TCP-IP, IPv4/IPv6, subnetting, switching, VLANs, routing, NAT, DNS/DHCP, firewalls, VPNs, troubleshooting, and labs |
+| [Cybersecurity](/cybersecurity/) | Beginner | CIA Triad, threats/risks, controls, authentication, endpoint/network/web security, awareness, vulnerability & incident response basics |
+| [Programming](/programming/) | Beginner | Security-focused Python automation, Bash scripting, basic HTML/CSS/JS, and basic SQL concepts |
+| [OT / ICS](/ot-ics/) | Basic | OT vs. IT, Purdue Model, PLC/RTU/SCADA concepts, industrial networks, risks, segmentation, and IEC 62443 overview |
+| [AI & LLM](/ai-llm/) | Basic | AI & ML overview, LLMs, local vs. cloud AI, Ollama introduction, IT/security uses, and privacy awareness |
+| [Web3](/web3/) | Basic | Cryptocurrency, blockchain, smart contracts, Web3 ecosystem, wallets, basic security, common risks, and impact |
+| [OSINT](/osint/) | Basic | OSINT fundamentals, public sources, search techniques, domain/IP & social media concepts, basic tools, and legal/ethical boundaries |
 
-## Philosophy
+## Instructional Structure
 
-**Learn. Experiment. Secure.**
+Every learning guide on OrchidLabs is organized progressively so you always know where you stand:
 
-We engineer knowledge through hands-on practice. Every article, lab, and tutorial is designed to be reproducible — you can follow along, modify the experiments, and adapt them to your own environment.
+1. **Introduction** — What you will learn, why it matters, and prerequisites.
+2. **Fundamentals** — Plain-language foundations before technical details.
+3. **Core Concepts** — Structured explanations, diagrams, and reference tables.
+4. **Practical Examples** — Safe, verified commands, configurations, or code examples.
+5. **Knowledge Check** — Short self-assessment questions to confirm understanding.
+6. **Further Reading** — Authoritative primary documentation and the next module in sequence.
 
-## Documentation Structure
+## Suggested Starting Path
 
-Our documentation is organized by knowledge domain, with each section containing:
+If you are brand new to IT and cybersecurity, follow this order:
 
-- **Fundamentals** — Core concepts and theory
-- **Hands-on Labs** — Step-by-step practical exercises
-- **Reference Guides** — Configuration examples and command references
-- **Security Research** — Vulnerability analysis and mitigation techniques
-
-## Getting Started
-
-Start exploring at the [Knowledge Base](/docs/) or browse individual domains from the homepage cards.
-
----
-
-*Built for practical learning. No marketing fluff — just technical depth.*
+1. Start with **[Linux](/linux/)** to build comfort in the terminal and operating system basics.
+2. Continue to **[Networking](/networking/)** to understand how computers communicate across local networks and the internet.
+3. Learn **[Cybersecurity](/cybersecurity/)** fundamentals alongside **[Programming](/programming/)** basics.
+4. Explore the introductory hubs in **[OT/ICS](/ot-ics/)**, **[AI & LLM](/ai-llm/)**, **[Web3](/web3/)**, and **[OSINT](/osint/)** based on your interests.

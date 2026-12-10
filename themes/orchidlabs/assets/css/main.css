@@ -226,15 +226,17 @@ a:hover {
 .ol-topnav {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.12rem;
+  flex-wrap: nowrap;
 }
 
 .ol-topnav-link {
-  font-size: 0.875rem;
+  font-size: 0.825rem;
   font-weight: 500;
   color: var(--text-muted);
-  padding: 0.4rem 0.72rem;
+  padding: 0.36rem 0.54rem;
   border-radius: var(--radius-sm);
+  white-space: nowrap;
   transition: color var(--ease), background-color var(--ease);
 }
 
@@ -253,10 +255,10 @@ a:hover {
 .ol-search-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   height: 36px;
-  padding: 0 0.75rem;
-  min-width: 215px;
+  padding: 0 0.7rem;
+  min-width: 165px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -1560,6 +1562,11 @@ a:hover {
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   }
   .ol-toc { display: none; }
+}
+
+@media (max-width: 1120px) {
+  .ol-topnav { display: none; }
+  .ol-mobile-menu-btn { display: inline-flex; }
 }
 
 @media (max-width: 960px) {

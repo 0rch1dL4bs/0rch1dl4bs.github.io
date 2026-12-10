@@ -1,60 +1,21 @@
 ---
 title: "01. Networking Fundamentals"
-linkTitle: "01. Networking Fundamentals"
-description: "Core networking concepts, OSI/TCP-IP models, IPv4/IPv6 subnetting, Ethernet switching, VLANs, and MikroTik/Cisco device basics."
-weight: 1
-category: "Networking Fundamentals"
-tags: ["fundamentals", "networking", "mikrotik", "cisco", "beginner"]
+linkTitle: "01. Fundamentals"
+weight: 10
+description: "Beginner networking foundations covering core terminology, OSI and TCP/IP models, IPv4/IPv6 addressing, CIDR subnetting, Ethernet switching, and 802.1Q VLANs."
+level: "Beginner"
+tags: ["networking", "fundamentals", "beginner", "osi", "subnetting", "vlans"]
 ---
 
-## Overview
+This section builds your networking foundation from the ground up. No prior networking experience is required—each guide introduces one layer of how computers identify each other, package data, and exchange frames and packets across local and wide area networks.
 
-This study area establishes the theoretical and operational foundation required for modern network engineering. It bridges vendor-neutral protocol mechanics (OSI/TCP-IP, IPv4/IPv6 addressing, CIDR/VLSM, Ethernet switching, VLANs, STP, and Link Aggregation) with practical administration across **MikroTik RouterOS / SwOS** and **Cisco IOS**.
+## Learning Path
 
-Whether you are preparing for **MTCNA** / **CCNA** certifications or building production enterprise and data center infrastructure, start here before advancing to dynamic routing, network services, firewalling, and observability.
+1. [01. Networking Fundamentals](/networking/01-fundamentals/01-networking-fundamentals/) — LAN vs. WAN, clients and servers, frames and packets, TCP vs. UDP, and common ports.
+2. [02. OSI and TCP/IP Models](/networking/01-fundamentals/02-osi-and-tcpip-models/) — The 7-layer OSI model, 4-layer TCP/IP stack, and packet encapsulation.
+3. [03. IPv4 and IPv6 Fundamentals](/networking/01-fundamentals/03-ipv4-and-ipv6-fundamentals/) — Binary math, RFC 1918 private addressing, loopback/APIPA, and IPv6 address compression.
+4. [04. Subnetting & CIDR](/networking/01-fundamentals/04-subnetting/) — Step-by-step subnet masks, network/broadcast math, `/24`–`/30` worked examples, and VLSM basics.
+5. [05. Ethernet and Switching](/networking/01-fundamentals/05-ethernet-and-switching/) — Ethernet frames, MAC addressing, ARP resolution, MAC table learning, and broadcast/collision domains.
+6. [06. VLANs & 802.1Q Trunking](/networking/01-fundamentals/06-vlans/) — Virtual LAN segmentation, access vs. trunk ports, native VLANs, and Cisco IOS / MikroTik RouterOS v7 examples.
 
----
-
-## Guides in This Study Area
-
-| # | Guide | Focus Areas | Vendors | Level |
-|---|-------|-------------|---------|-------|
-| 01 | [OSI & TCP/IP Reference Models](/networking/01-fundamentals/01-osi-and-tcpip-models/) | OSI 7-layer vs TCP/IP 4-layer mapping, encapsulation, Ethernet/IP/TCP/UDP headers, TCP 3-way handshake, ICMP, well-known ports | Vendor-Neutral | Beginner |
-| 02 | [IP Addressing, Subnetting & CIDR](/networking/01-fundamentals/02-ip-addressing-subnetting-cidr/) | IPv4 binary & classes, RFC 1918 private vs public space, CIDR & VLSM walkthroughs, ARP, default gateway, DNS, IPv6 essentials | Vendor-Neutral | Beginner–Intermediate |
-| 03 | [Ethernet Switching, VLANs & Link Aggregation](/networking/01-fundamentals/03-ethernet-switching-and-vlans/) | MAC learning, collision vs broadcast domains, 802.1Q trunking, Inter-VLAN routing (RoAS/SVI), RSTP, EtherChannel/LACP, Data Center CSS/SwOS | MikroTik & Cisco | Intermediate |
-| 04 | [Router & Switch Administration Basics](/networking/01-fundamentals/04-router-and-switch-basics/) | Management access (WinBox 3/4, SSH, Console), Safe Mode, initial WAN/LAN setup, backups (`.backup`/`.rsc`, `startup-config`), upgrades, hardening, Netinstall, CDP/LLDP | MikroTik & Cisco | Beginner–Intermediate |
-
----
-
-## Hands-on Switching Labs
-
-Apply Layer 2 concepts directly in GNS3, EVE-NG, CML, or Cisco Packet Tracer through four structured Cisco IOS laboratories:
-
-| # | Lab | Core Skills Practiced | Level |
-|---|-----|-----------------------|-------|
-| 01 | [VLAN Creation & Port Assignment Lab](/networking/01-fundamentals/labs/01-vlan-lab/) | `show vlan brief`, CDP neighbor check, VLAN creation, access port assignment, orphaned port recovery | Beginner |
-| 02 | [IEEE 802.1Q Trunking & DTP Lab](/networking/01-fundamentals/labs/02-trunking-lab/) | Interface ranges, 802.1Q encapsulation, DTP `dynamic desirable` / `dynamic auto` vs static `trunk` | Beginner–Intermediate |
-| 03 | [EtherChannel Link Aggregation Lab](/networking/01-fundamentals/labs/03-etherchannel-lab/) | Static speed/duplex matching, PAgP (`desirable`/`auto`), `Port-channel1` trunking, LACP 802.3ad comparison | Intermediate |
-| 04 | [CDP & LLDP Neighbor Discovery Lab](/networking/01-fundamentals/labs/04-cdp-and-lldp-lab/) | `show cdp neighbors detail`, enabling LLDP globally, disabling LLDP per-interface, inspecting LLDP TLVs | Beginner |
-
-→ Browse the [Hands-on Switching Labs Index](/networking/01-fundamentals/labs/) for emulator prerequisites and topology conventions.
-
----
-
-## Recommended Learning Path
-
-```mermaid
-flowchart LR
-    A["01. OSI & TCP/IP"] --> B["02. IP & Subnetting"]
-    B --> C["03. Switching & VLANs"]
-    B --> D["04. Device Basics"]
-    C --> E["Hands-on Labs (01-04)"]
-    D --> E
-```
-
-| Goal | Recommended Sequence |
-|------|----------------------|
-| **First-time Network Engineer** | Read Guides **01 → 02 → 04 → 03**, then complete **Labs 01 → 04** in order. |
-| **MikroTik (MTCNA) Focus** | Read Guides **01 → 02**, focus on the **MikroTik RouterOS** sections in Guides **04** and **03** (including RouterOS v6 vs v7 and SwOS/CRS). |
-| **Cisco (CCNA) Focus** | Read Guides **01 → 02**, focus on the **Cisco IOS** sections in Guides **04** and **03**, then complete all four [Hands-on Switching Labs](/networking/01-fundamentals/labs/). |
-| **Data Center & Linux Admin** | Review **02** (CIDR/VLSM & IPv6) and **03** (802.1Q, LACP, RSTP, ToR CSS/CRS switching architecture). |
+After finishing these six guides, solidify your Layer 2 skills with [Lab 01: VLAN Creation & Port Assignment](/networking/03-labs/01-vlan-lab/) and [Lab 02: IEEE 802.1Q Trunking & DTP](/networking/03-labs/02-trunking-lab/), or continue directly to [Part 2: Intermediate Networking](/networking/02-intermediate/).

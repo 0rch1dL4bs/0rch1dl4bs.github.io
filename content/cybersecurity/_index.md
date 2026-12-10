@@ -1,229 +1,54 @@
 ---
-title: "Cybersecurity"
-weight: 20
-icon: "shield-halved"
-description: "Comprehensive cybersecurity documentation organized by team function: Fundamentals, Red Team, Blue Team, Purple Team, and Security Distros. Covers theory, tooling, methodologies, and hands-on practices."
+title: "Cybersecurity Fundamentals"
+linkTitle: "Cybersecurity"
+weight: 30
+description: "A structured, beginner-friendly introduction to cybersecurity principles, risk concepts, security controls, endpoint and network defense, web awareness, and incident response."
+level: "Beginner"
+tags:
+  - cybersecurity
+  - beginner
+  - fundamentals
+  - security-controls
 ---
 
-Learn. Practice. Investigate. Defend.
+## Welcome to Cybersecurity Fundamentals
 
-Welcome to the OrchidLabs Cybersecurity knowledge base — structured by **team function** to support specialized learning paths while maintaining a shared theoretical foundation.
+Cybersecurity is the practice of protecting computers, networks, applications, and data from unauthorized access, damage, disruption, or theft. You do not need to be a specialist to build strong security habits — every modern IT role benefits from understanding how systems fail and how defenders protect them.
 
----
+This track is designed strictly for **beginners**. Each module builds progressively on the previous one, focusing on defensive principles, clear mental models, and safe, hands-on verification exercises you can run on your own machine.
 
-## Section Overview
+### What You Will Build
 
-```mermaid
-flowchart TD
-    F["FUNDAMENTALS (Shared Theory)<br/>CIA Triad · Threat Modeling · Risk Management<br/>Security Architecture · Cryptography · MITRE ATT&CK · NIST CSF"]
+- A clear vocabulary for assets, threats, vulnerabilities, risks, and security controls
+- Practical habits for authentication, endpoint hygiene, network defense, and web safety
+- The ability to recognize social engineering attempts and respond calmly to suspected incidents
+- Foundational awareness aligned with widely recognized standards from **NIST**, **CISA**, and **OWASP**
 
-    R["RED TEAM (Offense)<br/>C2 Frameworks · Initial Access<br/>Post-Exploit · Evasion · Infra · Tool Dev"]
-    B["BLUE TEAM (Defense)<br/>SIEM/EDR/NDR · Detection Eng<br/>Threat Hunting · IR/DFIR · SOC Ops"]
-    P["PURPLE TEAM (Validation)<br/>ATT&CK Validation · Purple Exercises<br/>Continuous Purple Teaming"]
-    W["WEB SECURITY (AppSec)<br/>WASC-TC v2.0 Attacks & Weaknesses<br/>Advanced SQLi · Defense-in-Depth"]
-    D["DISTROS (Platforms)<br/>Kali · Parrot · BlackArch · REMnux<br/>Security Onion · DetectionLab"]
+### Recommended Prerequisites
 
-    F --> R
-    F --> B
-    F --> P
-    F --> W
-    F --> D
-```
+You can start this track with no prior security experience. Familiarity with basic computing concepts is helpful, and pairing these lessons with our [Linux](/linux/) and [Networking](/networking/) fundamentals will deepen your understanding of the hands-on examples.
 
----
+## Curriculum Overview
 
-## Start Here: Fundamentals
+Work through the 11 modules below in order for the smoothest learning progression:
 
-Before specializing, understand the core concepts that apply to **all** roles:
+| # | Module | Key Topics | Level |
+| :-: | :--- | :--- | :---: |
+| 01 | [Cybersecurity Fundamentals](/cybersecurity/01-cybersecurity-fundamentals/) | What cybersecurity is, digital assets, security domains, defensive mindset, ethics | Beginner |
+| 02 | [The CIA Triad](/cybersecurity/02-cia-triad/) | Confidentiality, Integrity, Availability, non-repudiation, file permissions & hashing | Beginner |
+| 03 | [Threats, Vulnerabilities, and Risks](/cybersecurity/03-threats-vulnerabilities-and-risks/) | Assets, threats, vulnerabilities, likelihood, impact, qualitative risk matrix | Beginner |
+| 04 | [Basic Security Controls](/cybersecurity/04-basic-security-controls/) | Administrative, technical, and physical controls; defense in depth; least privilege | Beginner |
+| 05 | [Authentication and Authorization](/cybersecurity/05-authentication-and-authorization/) | AAA framework, MFA & FIDO2, password managers, RBAC, hashing vs. encryption | Beginner |
+| 06 | [Endpoint Security Fundamentals](/cybersecurity/06-endpoint-security-fundamentals/) | Patching, host firewalls, AV/EDR concepts, full-disk encryption, 3-2-1 backups | Beginner |
+| 07 | [Network Security Fundamentals](/cybersecurity/07-network-security-fundamentals/) | Firewalls, segmentation, WPA3 Wi-Fi, TLS/HTTPS, VPNs, IDS vs. IPS | Beginner |
+| 08 | [Web Security Fundamentals](/cybersecurity/08-web-security-fundamentals/) | HTTP/HTTPS, cookies & sessions, OWASP Top 10 awareness, defensive coding basics | Beginner |
+| 09 | [Security Awareness](/cybersecurity/09-security-awareness/) | Phishing, spear-phishing, smishing/vishing, pretexting, spotting lures, reporting | Beginner |
+| 10 | [Introduction to Vulnerability Assessment](/cybersecurity/10-introduction-to-vulnerability-assessment/) | Vulnerability assessment vs. pentesting, CVEs, CVSS basics, patch prioritization | Beginner |
+| 11 | [Introduction to Incident Response](/cybersecurity/11-introduction-to-incident-response/) | NIST SP 800-61 Rev. 3 lifecycle, evidence preservation, containment, lessons learned | Beginner |
 
-| Topic | Description | Start With |
-|-------|-------------|------------|
-| **[CIA Triad →](/cybersecurity/fundamentals/cia-triad/)** | Confidentiality, Integrity, Availability — the foundation | Required |
-| **[Threat Modeling →](/cybersecurity/fundamentals/threat-modeling/)** | STRIDE, PASTA, Attack Trees — systematic risk identification | Required |
-| **[Risk Management →](/cybersecurity/fundamentals/risk-management/)** | Risk equation, NIST RMF, FAIR, ISO 27005 | Required |
-| **[Security Architecture →](/cybersecurity/fundamentals/architecture/)** | Defense in Depth, Zero Trust, Least Privilege | Required |
-| **[Cryptography →](/cybersecurity/fundamentals/cryptography/)** | Symmetric/Asymmetric, PKI, Key Management, TLS | Required |
+## How to Study This Track
 
----
-
-## Specialized Tracks
-
-### 🔴 Red Team — Adversary Emulation
-**Goal**: Simulate real-world threat actors to test detection and response.
-
-| Content | Description |
-|---------|-------------|
-| **[Tools & Frameworks →](/cybersecurity/red-team/tools/)** | C2 (Sliver, Havoc, Cobalt Strike), Recon, Initial Access, Post-Exploit, Evasion |
-| **[Methodologies →](/cybersecurity/red-team/methodologies/)** | ATT&CK-based emulation, TIBER-EU, CBEST, custom scenarios |
-| **[Infrastructure →](/cybersecurity/red-team/infrastructure/)** | Redirectors, domain fronting, OpSec, automation |
-| **[Tool Development →](/cybersecurity/red-team/development/)** | BOFs, custom implants, evasion techniques, cross-compilation |
-| **[Reporting →](/cybersecurity/red-team/reporting/)** | ATT&CK mapping, detection gaps, executive summaries |
-
-**Start with**: [Red Team Index →](/cybersecurity/red-team/) → [Tools →](/cybersecurity/red-team/tools/)
-
----
-
-### 🔵 Blue Team — Defensive Operations
-**Goal**: Detect, investigate, and respond to threats in production environments.
-
-| Content | Description |
-|---------|-------------|
-| **[Tools & Platforms →](/cybersecurity/blue-team/tools/)** | SIEM, EDR, NDR, TIP, Vuln Mgmt, SOAR, DFIR tooling |
-| **[Detection Engineering →](/cybersecurity/blue-team/detection-engineering/)** | Sigma rules, CI/CD pipeline, unit testing, coverage mapping, tuning |
-| **[Threat Hunting →](/cybersecurity/blue-team/threat-hunting/)** | PEAK framework, hypothesis-driven hunting, Jupyter notebooks |
-| **[Incident Response →](/cybersecurity/blue-team/incident-response/)** | NIST 800-61, playbooks, forensics, communications |
-| **[SOC Operations →](/cybersecurity/blue-team/soc-operations/)** | Tiered model, shift schedules, metrics, automation |
-
-**Start with**: [Blue Team Index →](/cybersecurity/blue-team/) → [Tools →](/cybersecurity/blue-team/tools/)
-
----
-
-### 🟣 Purple Team — Collaborative Validation
-**Goal**: Red and Blue work together to validate detections and close gaps.
-
-| Content | Description |
-|---------|-------------|
-| **[Methodology →](/cybersecurity/purple-team/)** | ATT&CK-based validation, TIBER-EU, continuous automated purple teaming |
-| **[Exercise Framework →](/cybersecurity/purple-team/#purple-team-exercise-framework)** | Planning, execution, analysis, remediation templates |
-| **[Validation Techniques →](/cybersecurity/purple-team/#detection-validation-techniques)** | Atomic Red Team, Caldera, Stratus, custom scripts |
-| **[Continuous Purple Teaming →](/cybersecurity/purple-team/#continuous-purple-teaming-cptp)** | CI/CD integration, automated validation gates |
-| **[Metrics →](/cybersecurity/purple-team/#purple-team-metrics)** | Detection rate, coverage improvement, MTTR |
-
-**Start with**: [Purple Team Index →](/cybersecurity/purple-team/)
-
----
-
-### 💻 Security Distros — Specialized Platforms
-**Goal**: Pre-configured environments for specific security domains.
-
-| Distribution | Base | Best For |
-|--------------|------|----------|
-| **[Kali Linux →](/cybersecurity/distros/#kali-linux-the-standard)** | Debian | General pentest, red team |
-| **[Parrot OS →](/cybersecurity/distros/#parrot-os-lightweight-alternative)** | Debian | Lightweight, privacy, development |
-| **[BlackArch →](/cybersecurity/distros/#blackarch-arch-based-massive-repo)** | Arch | Maximum tool variety |
-| **[CAINE →](/cybersecurity/distros/#caine-computer-aided-investigative-environment)** | Ubuntu | DFIR, forensics |
-| **[REMnux →](/cybersecurity/distros/#remnux-malware-analysis)** | Ubuntu | Malware analysis |
-| **[FLARE VM →](/cybersecurity/distros/#flare-vm-windows-malware-analysis)** | Windows | Windows malware analysis |
-| **[Commando VM →](/cybersecurity/distros/#commando-vm-active-directory--windows-pentest)** | Windows | AD pentest, Windows red team |
-| **[Security Onion →](/cybersecurity/distros/#security-onion-enterprise-nsm-soc)** | Ubuntu | NSM, SOC, IDS |
-| **[DetectionLab →](/cybersecurity/distros/#detectionlab-ad--attack-simulation)** | IaC | Detection engineering, AD lab |
-
-**Start with**: [Distros Index →](/cybersecurity/distros/) → [Choosing the Right Distro →](/cybersecurity/distros/#choosing-the-right-distro)
-
----
-
-## Learning Paths by Role
-
-### Aspiring Red Teamer
-```
-1. Fundamentals: CIA, Threat Modeling, Architecture, Crypto
-2. Networking: TCP/IP, DNS, HTTP, Kerberos, LDAP, SMB
-3. Windows/Linux Internals: Processes, Memory, Registry, Filesystems
-4. Scripting: PowerShell, Python, Go, C#, Bash
-5. AD Security: Kerberos, Delegation, GPO, Trusts, Azure AD
-6. Red Team Tools: Sliver/Havoc, Impacket, BloodHound, Nuclei
-7. C2 Operations: Infrastructure, OpSec, Malleable Profiles
-8. Evasion: AV/EDR bypass, AMSI/ETW, direct syscalls
-9. Practice: HTB Pro Labs, TryHackMe Red Teaming, RangeForce
-10. Certs: CRTO, OSEP, CRTP, eCPTX
-```
-
-### Aspiring Blue Teamer
-```
-1. Fundamentals: CIA, Threat Modeling, Risk Mgmt, Architecture
-2. Networking: TCP/IP, DNS, HTTP, TLS, Zeek, Suricata
-3. OS Internals: Windows Event Logs, Sysmon, Linux Auditd
-4. Scripting: KQL, SPL, Python, PowerShell, Sigma
-5. SIEM/EDR: Splunk/Elastic/Sentinel, Defender/CrowdStrike
-6. Detection: Sigma rules, ATT&CK mapping, unit tests, CI/CD
-7. Hunting: PEAK framework, hypotheses, notebooks
-8. IR: NIST 800-61, playbooks, forensics (Volatility, Velociraptor)
-9. Practice: BTLO, TryHackMe SOC, RangeForce, DetectionLab
-10. Certs: GCIA, GCFA, GNFA, Blue Team Level 1, SCYBER
-```
-
-### Aspiring Detection Engineer
-```
-1. Blue Teamer path (steps 1-5)
-2. Sigma rule language, converters, testing
-3. Detection as Code: Git, CI/CD, automated validation
-4. ATT&CK coverage mapping, gap analysis
-5. False positive analysis, tuning methodology
-6. Purple team validation (Atomic, Caldera)
-7. Data onboarding: parsers, ECS/OTEL, normalization
-8. Metrics: coverage, FP rate, deployment velocity
-9. Practice: Build detection pipeline, contribute to Sigma
-10. Certs: GNFA, custom portfolio
-```
-
----
-
-## Quick Reference: ATT&CK Coverage by Section
-
-| ATT&CK Tactic | Red Team | Blue Team | Purple Team |
-|---------------|----------|-----------|-------------|
-| **Reconnaissance** | Tools, OSINT | NDR, TIP | Validate visibility |
-| **Resource Development** | Infrastructure, payloads | Threat intel feeds | Test infra detection |
-| **Initial Access** | Phishing, exploit, supply chain | Email security, WAF, EDR | Simulate + detect |
-| **Execution** | C2, scripts, LOLBAS | EDR, Sysmon, Sigma | Atomic test validation |
-| **Persistence** | Scheduled tasks, services, WMI | Registry monitoring, EDR | Persistence simulation |
-| **Privilege Escalation** | Kernel exploits, token manip | UAC monitoring, EDR | Escalation paths |
-| **Defense Evasion** | Unhooking, direct syscalls | EDR telemetry, tamper protection | Evasion testing |
-| **Credential Access** | LSASS, Kerberoast, DPAPI | Credential Guard, honeytokens | Credential theft sim |
-| **Discovery** | BloodHound, AD enum, net scan | Network monitoring, EDR | Discovery simulation |
-| **Lateral Movement** | SMB, WMI, RDP, SSH, Pass-the-Hash | NDR, EDR, authentication logs | Lateral movement sim |
-| **Collection** | Staging, compression, encryption | DLP, EDR, network monitoring | Exfil simulation |
-| **Command & Control** | HTTPS, DNS, WebSocket, gRPC | NDR, DNS analytics, proxy logs | C2 beacon detection |
-| **Exfiltration** | Cloud, DNS, physical | DLP, network monitoring | Exfil detection |
-| **Impact** | Ransomware, wiper, encrypt | Backup validation, EDR rollback | Impact simulation |
-
----
-
-## Web Application Security
-
-Structured web threat taxonomy and database-layer security defense:
-
-| Resource | License | Focus |
-|----------|---------|-------|
-| **[WASC Threat Classification v2.0 — Attacks →](/cybersecurity/web-security/01-wasc-threat-classification-attacks/)** | CC BY 3.0 | 34 web attack classes (`WASC-05`–`WASC-46`) mapped to OWASP Top 10 & CWE |
-| **[WASC Threat Classification v2.0 — Weaknesses & Checklist →](/cybersecurity/web-security/02-wasc-threat-classification-weaknesses/)** | CC BY 3.0 | 15 root-cause web weaknesses & pre-deployment audit checklist |
-| **[Advanced SQL Injection & Defense →](/cybersecurity/web-security/03-advanced-sqli-to-os-control-and-defense/)** | GNU FDL | MySQL, PostgreSQL, MSSQL escalation risk models & defense-in-depth hardening |
-
-**Start with**: [Web Application Security Hub →](/cybersecurity/web-security/)
-
----
-
-## Related Sections
-
-| Section | Description |
-|---------|-------------|
-| **[Programming →](/programming/)** | Modern Go (Golang) & Python Applied Cryptography tracks |
-| **[Linux →](/linux/)** | OS hardening, Debian/Ubuntu admin, networking, scripting |
-| **[CTF →](/ctf/)** | Competition-focused practice (separate from holistic cybersecurity) |
-| **[Networking →](/linux/debian-13/03-networking-security/)** | Firewalls, VPN, IDS/IPS, network segmentation |
-
----
-
-## Contributing
-
-This knowledge base follows **Detection as Code** principles:
-- All detection rules in Sigma format (`.yml`)
-- Unit tests required for new rules
-- CI/CD validation via Purple Team pipeline
-- Documentation co-located with code
-
-See [CONTRIBUTING.md](/contributing/) for guidelines.
-
----
-
-## Disclaimer
-
-> All materials are for **educational purposes** and **authorized security testing only**.
-> 
-> Unauthorized access to computer systems is illegal. Always obtain written permission before testing.
-> 
-> OrchidLabs does not condone or support malicious activity.
-
----
-
-*OrchidLabs — Technical Knowledge Base for Security Professionals*
+1. **Read for concepts first**: Focus on *why* a control exists before memorizing terminology.
+2. **Practice safely**: Only run commands and inspections on systems you own or have explicit written permission to test.
+3. **Check your understanding**: Complete the **Knowledge Check** at the end of every module before moving on.
+4. **Cross-connect your skills**: Revisit [Linux](/linux/) permissions when studying endpoint security and [Networking](/networking/) fundamentals when studying firewalls and TLS.

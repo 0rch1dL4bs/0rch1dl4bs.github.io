@@ -1,120 +1,45 @@
 ---
-title: "Linux"
-description: "Fundamental Linux and administration guides, hands-on server laboratories, networking and security exercises, bash scripting and automation examples, and troubleshooting scenarios with technical references."
+title: "Linux Fundamentals"
+linkTitle: "Linux"
 weight: 10
-chapter: false
-icon: "terminal"
+description: "A structured, beginner-friendly path through Linux distributions, safe VM setup, the filesystem, terminal basics, essential commands, permissions, APT packages, basic networking, and everyday system administration."
+level: "Beginner"
+tags:
+  - linux
+  - beginner
+  - debian
+  - ubuntu
+  - cli
 ---
 
----
+Welcome to the **Linux Fundamentals** track on OrchidLabs. Linux powers most of the world's web servers, cloud platforms, containers, and networking appliances—and it is also one of the best environments for learning how operating systems actually work.
 
-## Learning Materials
+This track is designed strictly for **beginners**. Every lesson uses safe, hands-on commands tested on **Debian 13 (Trixie)** and **Ubuntu 24.04 LTS**, moving step by step from understanding what Linux is to confidently navigating the terminal and managing everyday system tasks.
 
-This section contains five interconnected learning pillars. Each builds on the previous — start at **01** if you're new, or jump to the pillar matching your immediate need.
+## Who This Track Is For
 
-### 01. Fundamental Linux and Administration Guides
-Core concepts every Linux practitioner must master.
-- Linux architecture, kernel, boot process
-- Filesystem Hierarchy Standard (FHS)
-- Shell environment (Bash/Zsh), variables, redirection, job control
-- Users, groups, permissions (UID/GID, ACLs, sudo)
-- Package management (APT/dpkg, repositories, pinning)
-- Process management, systemd basics, storage fundamentals
-- Logging (journald), scheduled tasks (cron/timers)
+- Students and newcomers with little or no prior Linux experience.
+- IT, networking, and cybersecurity learners who need a solid command-line foundation.
+- Windows or macOS users setting up their first Linux virtual machine for practice.
 
-→ [Start Fundamentals](/linux/debian-13/01-fundamentals/)
+## Learning Roadmap
 
----
+Work through the nine lessons in order—each module builds naturally on the previous one.
 
-### 02. Hands-on Debian and Ubuntu Server Laboratories
-Production-style deployment labs for real services.
-- Web stacks: Nginx + PHP-FPM, Apache + mod_php, reverse proxy/load balancing
-- Databases: PostgreSQL replication, MariaDB Galera, Redis HA
-- Identity: OpenLDAP + SSSD, FreeIPA (Kerberos/LDAP/DNS/CA)
-- Infrastructure: BIND9 DNSSEC, Kea DHCP, Chrony NTP/PTP
-- Containers: Docker Compose, Podman Quadlet, kubeadm single-node
-- Observability: Prometheus + Grafana, Loki + Promtail
+| # | Lesson | Key Topics | Level |
+| :-: | :--- | :--- | :---: |
+| 01 | [Linux Introduction and Distributions](/linux/01-linux-introduction-and-distributions/) | What Linux is, open-source model, Ubuntu, Debian, Fedora, Linux Mint | Beginner |
+| 02 | [Installation and Basic System Setup](/linux/02-installation-and-basic-setup/) | VirtualBox VM setup, non-root user, first updates, `hostnamectl`, `timedatectl` | Beginner |
+| 03 | [Filesystem and Directory Structure](/linux/03-filesystem-and-directory-structure/) | FHS layout (`/`, `/home`, `/etc`, `/var`, `/usr`, `/tmp`), absolute vs. relative paths | Beginner |
+| 04 | [Basic Terminal Usage](/linux/04-basic-terminal-usage/) | Shell prompt, command syntax, tab completion, history, `man`, pipes, redirects | Beginner |
+| 05 | [Essential Commands](/linux/05-essential-commands/) | Navigation, file operations, viewing text, searching with `grep` and `find`, `nano` | Beginner |
+| 06 | [Users and Permissions](/linux/06-users-and-permissions/) | Standard users vs. `root`, `sudo`, `rwx` permissions, `chmod`, `chown`, user creation | Beginner |
+| 07 | [Package Management](/linux/07-package-management/) | Debian/Ubuntu APT workflow (`update`, `upgrade`, `search`, `install`, `remove`, `dpkg`) | Beginner |
+| 08 | [Basic Networking](/linux/08-basic-networking/) | Modern `ip`, `ping`, `ss`, `dig`, `getent`, `curl`, `/etc/hosts`, `/etc/resolv.conf` | Beginner |
+| 09 | [Basic System Administration](/linux/09-basic-system-administration/) | Processes, memory and disk checks, `systemctl` services, `journalctl`, `/var/log/` | Beginner |
 
-→ [Start Server Labs](/linux/debian-13/02-server-labs/)
+## Recommended Practice Environment
 
----
+You do not need to replace your main operating system to learn Linux. The safest way to follow along is inside a free **VirtualBox** virtual machine running **Debian 13** or **Ubuntu 24.04 LTS**. You can take snapshots before trying anything new and reset anytime.
 
-### 03. Networking and Security Exercises
-Network configuration and defensive security — inseparable in practice.
-- Network config: NetworkManager, systemd-networkd, netplan, VLAN/bond/VXLAN
-- Firewall: nftables (tables, chains, sets, stateful rulesets, service rules)
-- SSH hardening: sshd_config, keys, 2FA, CA certificates, ProxyJump
-- TLS/PKI: Private CA (step-ca), service certs, HSTS, mTLS, monitoring
-- VPN: WireGuard (site-to-site/road-warrior), OpenVPN 2.6 + Easy-RSA
-- Host security: auditd, fail2ban/CrowdSec, AppArmor, AIDE integrity
-
-→ [Start Networking & Security](/linux/debian-13/03-networking-security/)
-
----
-
-### 04. Bash Scripting and Automation Examples
-From robust shell scripts to infrastructure-as-code pipelines.
-- Bash: safety (`set -euo pipefail`), patterns (traps, retries, locks), data (jq/awk), parallel (xargs/GNU parallel), TUI (gum/fzf)
-- systemd: service units, timers, path/socket activation, transient units
-- Ansible: core concepts, roles/collections, Debian/Ubuntu modules, Vault, Molecule testing
-- GitOps: Git for ops, GitHub Actions (self-hosted/OIDC), GitLab CI, Terraform basics
-- Observability as code: PrometheusRule CRDs, Grafana dashboards (jsonnet/grafonnet)
-
-→ [Start Scripting & Automation](/linux/debian-13/04-scripting-automation/)
-
----
-
-### 05. Troubleshooting Scenarios and Technical References
-Systematic debugging methodology plus scenario playbooks and cheat sheets.
-- Methodology: USE/RED/4 Golden Signals, generic debug loop
-- Boot/startup: GRUB recovery, systemd emergency, kernel panic, fs corruption
-- Performance: CPU/load, memory/OOM, disk I/O, network, containers
-- Service failures: systemd, databases, web servers, SSH
-- Network: connectivity, DNS, firewall, VPN
-- Security incidents: suspicious processes, auth analysis, TLS/cert issues
-- Quick-reference cards: systemd, network, storage, performance, packages, users, logs, kernel, containers, crypto
-
-→ [Start Troubleshooting & References](/linux/debian-13/05-troubleshooting-references/)
-
----
-
-## Quick Start
-
-```bash
-# Fresh Debian 13 / Ubuntu 24.04 VM setup
-sudo apt update && sudo apt full-upgrade -y
-sudo apt install -y vim git curl wget htop tree jq \
-  net-tools iproute2 dnsutils \
-  systemd-timesyncd chrony openssh-server \
-  nftables auditd fail2ban apparmor-utils \
-  shellcheck ansible python3-passlib
-```
-
----
-
-## Recommended Learning Paths
-
-| Role | Start Here | Then Continue |
-|------|------------|---------------|
-| **Junior Sysadmin** | 01 Fundamentals | 02 Server Labs → 05 Troubleshooting |
-| **DevOps Engineer** | 01 Fundamentals | 04 Scripting/Automation → 02 Server Labs |
-| **Security Practitioner** | 01 Fundamentals | 03 Networking/Security → 05 Troubleshooting |
-| **SRE / Platform Engineer** | 01 Fundamentals | 02 Server Labs → 04 Automation → 05 Troubleshooting |
-| **Student / Certification Prep** | 01 Fundamentals (complete) | 02 Server Labs (selective) → 05 References |
-
----
-
-## Conventions
-
-| Symbol | Meaning |
-|--------|---------|
-| `sudo` | Command requires root privileges |
-| `#` | Root shell prompt |
-| `$` | User shell prompt |
-| `/etc/service/conf.d/` | Configuration file paths |
-| `systemctl` | systemd service management |
-| `{{VARIABLE}}` | Replace with your values |
-
----
-
-*Last updated: 2025-08-11 | Debian 13 (Trixie) / Ubuntu 24.04 LTS | OrchidLabs*
+Ready to begin? Start with [01. Linux Introduction and Distributions](/linux/01-linux-introduction-and-distributions/). Once you complete all nine modules, continue building your skills in [Networking Fundamentals](/networking/).
