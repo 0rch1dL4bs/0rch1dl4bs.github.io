@@ -27,27 +27,18 @@ Packet filtering and stateful firewalls form the operational core of perimeter a
 
 ## 2. Perimeter & Packet Flow Architecture
 
-```text
-                                 [ Internet / WAN ]
-                                         |
-                                 ether1 / Gig0/0 (Untrusted)
-                                         |
-                     +-------------------+-------------------+
-                     |      Edge Router / Firewall           |
-                     |  - INPUT chain  : To router itself    |
-                     |  - OUTPUT chain : From router itself  |
-                     |  - FORWARD chain: Passing through     |
-                     +-------------------+-------------------+
-                                         |
-                                 ether2 / Gig0/1 (Trusted LAN)
-                                         |
-                     +-------------------+-------------------+
-                     |         Access Switch (L2)            |
-                     |  Port Security | BPDU Guard | Snooping|
-                     +----------+-----------------+----------+
-                                |                 |
-                         [ Admin PC ]       [ User LAN ]
-                        192.168.10.2      192.168.10.0/24
+```mermaid
+flowchart TD
+    WAN["Internet / WAN"]
+    FW["Edge Router / Firewall<br/>INPUT: To router itself<br/>OUTPUT: From router itself<br/>FORWARD: Passing through"]
+    SW["Access Switch (L2)<br/>Port Security · BPDU Guard · DHCP Snooping"]
+    ADM["Admin PC<br/>192.168.10.2"]
+    LAN["User LAN<br/>192.168.10.0/24"]
+
+    WAN ---|"ether1 / Gig0/0 (Untrusted)"| FW
+    FW ---|"ether2 / Gig0/1 (Trusted LAN)"| SW
+    SW --- ADM
+    SW --- LAN
 ```
 
 ### Stateless vs. Stateful Filtering

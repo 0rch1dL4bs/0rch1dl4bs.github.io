@@ -56,14 +56,14 @@ sequenceDiagram
 
 Routers do not forward Layer 3 limited broadcasts (`255.255.255.255`) by default. When a DHCP server resides in a centralized server VLAN or remote subnet, the client's default gateway router must act as a **DHCP Relay Agent**.
 
-```text
-+--------------------+            +----------------------------+            +----------------------+
-|    DHCP Client     |            |    R2 (DHCP Relay Agent)   |            |     DHCP Server      |
-|  VLAN 10 / LAN     |            |                            |            |  Central Server LAN  |
-|  Needs: 192.168.   |  Broadcast |  Gi0/1 / ether2            |  Unicast   |                      |
-|         1.x/24     +----------->+  192.168.1.1/24            +----------->+  192.0.2.1/24        |
-|  UDP 68 -> 67      |  DISCOVER  |  (Sets giaddr=192.168.1.1) |  UDP 67    |  Pool: 192.168.1.0/24|
-+--------------------+            +----------------------------+            +----------------------+
+```mermaid
+flowchart LR
+    CLI["DHCP Client<br/>VLAN 10 / LAN<br/>Needs: 192.168.1.x/24<br/>UDP 68 → 67"]
+    RLY["R2 (DHCP Relay Agent)<br/>Gi0/1 / ether2: 192.168.1.1/24<br/>Sets giaddr=192.168.1.1"]
+    SRV["DHCP Server<br/>Central Server LAN: 192.0.2.1/24<br/>Pool: 192.168.1.0/24"]
+
+    CLI -->|"Broadcast DISCOVER"| RLY
+    RLY -->|"Unicast UDP 67"| SRV
 ```
 
 **How DHCP Relay Works Step-by-Step:**

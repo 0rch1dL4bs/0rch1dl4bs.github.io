@@ -22,18 +22,18 @@ In this beginner Cisco IOS security lab, you will verify baseline OSPF connectiv
 
 ## 2. Lab Topology & IP Plan
 
-```text
-+--------------------+
-|        PC1         |
-| eth0: 10.1.1.2/24  |----+
-| GW:   10.1.1.1     |    |
-+--------------------+    |    +---------+                 +--------------------+                 +----------------------+
-                          +--->|   SW1   |---(Gig0/1)----->|         R1         |---(Gig0/2)----->|        SERVER        |
-+--------------------+    |    |  (L2)   |  10.1.1.1/24    |  OSPF Area 0       |  192.0.2.2/24   | Gig0/1: 192.0.2.1/24 |
-|        PC2         |----+    +---------+  [ACL 1 IN]     |  RIPng: ROUTE      |                 | Lo0: 203.0.113.1/24  |
-| eth0: 10.1.1.3/24  |                                     +--------------------+                 | HTTP / HTTPS / Telnet|
-| GW:   10.1.1.1     |                                                                            +----------------------+
-+--------------------+
+```mermaid
+flowchart LR
+    PC1["PC1<br/>eth0: 10.1.1.2/24<br/>GW: 10.1.1.1"]
+    PC2["PC2<br/>eth0: 10.1.1.3/24<br/>GW: 10.1.1.1"]
+    SW1["SW1 (L2)"]
+    R1["R1<br/>Gig0/1: 10.1.1.1/24 (ACL 1 IN)<br/>Gig0/2: 192.0.2.2/24<br/>OSPF Area 0 · RIPng: ROUTE"]
+    SRV["SERVER<br/>Gig0/1: 192.0.2.1/24<br/>Lo0: 203.0.113.1/24<br/>HTTP · HTTPS · Telnet"]
+
+    PC1 --- SW1
+    PC2 --- SW1
+    SW1 -->|"Gig0/1 (ACL 1 IN)"| R1
+    R1 -->|"Gig0/2"| SRV
 ```
 
 | Device | Interface | IPv4 Address | IPv6 Address | Role / Gateway |

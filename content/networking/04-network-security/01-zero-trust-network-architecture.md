@@ -25,37 +25,37 @@ Modern enterprise environments—defined by hybrid cloud workloads, SaaS platfor
 
 ### Architectural Comparison
 
-```text
-LEGACY PERIMETER MODEL ("Castle and Moat")
-==========================================
-[ Untrusted WAN ] ---> [ Edge Firewall / VPN ] ===> [ IMPLICITLY TRUSTED LAN ]
-                                                    |  - User PC              |
-                                                    |  - File Server          |
-                                                    |  - Database Server      |
-                                                    |  (Unrestricted Lateral  |
-                                                    |   Movement if Breached) |
-                                                    +-------------------------+
+#### Legacy Perimeter Model ("Castle and Moat")
 
+```mermaid
+flowchart LR
+    WAN["Untrusted WAN"]
+    FW["Edge Firewall / VPN"]
+    LAN["Implicitly Trusted LAN<br/>User PC · File Server · Database Server<br/>(Unrestricted Lateral Movement if Breached)"]
 
-ZERO TRUST ARCHITECTURE ("Never Trust, Always Verify")
-======================================================
-                                  +-----------------------------------+
-                                  |     Control Plane (Policy Engine) |
-                                  |  - Identity & MFA Verification    |
-                                  |  - Device Posture & Trust Score   |
-                                  |  - SIEM / UEBA Behavioral Risk    |
-                                  |  - SOAR Automated Enforcement     |
-                                  +-----------------+-----------------+
-                                                    | Dynamic Per-Session Decision
-                                                    v
-[ On-Site User ] ----\                 +------------+------------+          +------------------+
-[ Remote / Home ] ----+---> [ Policy Enforcement Point (PEP) ] --(mTLS)--> | Micro-Segment A  |
-[ Mobile / Cloud ] --/                 +------------+------------+          | (App / API)      |
-                                                    |                       +------------------+
-                                                    +--(Explicit Policy)--> +------------------+
-                                                                            | Micro-Segment B  |
-                                                                            | (Sensitive DB)   |
-                                                                            +------------------+
+    WAN --> FW ==> LAN
+```
+
+#### Zero Trust Architecture ("Never Trust, Always Verify")
+
+```mermaid
+flowchart TD
+    CP["Control Plane (Policy Engine)<br/>Identity & MFA · Device Posture & Trust Score<br/>SIEM/UEBA Behavioral Risk · SOAR Enforcement"]
+
+    U1["On-Site User"]
+    U2["Remote / Home"]
+    U3["Mobile / Cloud"]
+
+    PEP["Policy Enforcement Point (PEP)"]
+    MA["Micro-Segment A<br/>(App / API)"]
+    MB["Micro-Segment B<br/>(Sensitive DB)"]
+
+    CP -->|"Dynamic Per-Session Decision"| PEP
+    U1 --> PEP
+    U2 --> PEP
+    U3 --> PEP
+    PEP -->|"mTLS"| MA
+    PEP -->|"Explicit Policy"| MB
 ```
 
 ### Legacy vs. Modern Security Shift

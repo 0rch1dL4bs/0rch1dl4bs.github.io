@@ -32,32 +32,17 @@ This study area follows a structured progression from **Beginner** to **Advanced
 
 ## Security Architecture Layers
 
-```text
-                       [ Untrusted Internet / WAN ]
-                                    |
-                     +--------------+--------------+
-                     |   Edge NGFW / Firewall      |  <- FortiGate / pfSense / MikroTik
-                     |  (Stateful Filter, IPS,     |     DoS Defense, VIP/DNAT, VPN
-                     |   App Control, Web Filter)  |
-                     +--------------+--------------+
-                                    |  802.3ad LACP / 802.1Q Trunk
-                     +--------------+--------------+
-                     |  Distribution Router / L3   |  <- Cisco IOS / MikroTik
-                     |  (Extended ACLs, Policy     |     Inter-VLAN Segmentation
-                     |   Routing, Micro-Segment)   |
-                     +--------------+--------------+
-                                    |
-                     +--------------+--------------+
-                     |  Access Switch (Layer 2)    |  <- Cisco Catalyst / Bridge VLAN
-                     |  (Port Security, BPDU Guard,|     DHCP Snooping, Static ARP
-                     |   VLAN Isolation)           |
-                     +--------------+--------------+
-                                    |
-                     +--------------+--------------+
-                     |  Servers & Endpoints        |  <- Linux nftables, Zero Trust
-                     |  (Host Firewall, Identity,  |     Continuous Verification
-                     |   Encrypted Tunnels)        |
-                     +-----------------------------+
+```mermaid
+flowchart TD
+    WAN["Untrusted Internet / WAN"]
+    NGFW["Edge NGFW / Firewall (FortiGate · pfSense · MikroTik)<br/>Stateful Filter · IPS · App Control · Web Filter · DoS Defense · VIP/DNAT · VPN"]
+    DIST["Distribution Router / L3 (Cisco IOS · MikroTik)<br/>Extended ACLs · Policy Routing · Inter-VLAN Micro-Segmentation"]
+    SW["Access Switch L2 (Cisco Catalyst · Bridge VLAN)<br/>Port Security · BPDU Guard · DHCP Snooping · Static ARP · VLAN Isolation"]
+    HOST["Servers & Endpoints (Linux nftables · Zero Trust)<br/>Host Firewall · Identity · Continuous Verification · Encrypted Tunnels"]
+
+    WAN --> NGFW
+    NGFW -->|"802.3ad LACP / 802.1Q Trunk"| DIST
+    DIST --> SW --> HOST
 ```
 
 ---

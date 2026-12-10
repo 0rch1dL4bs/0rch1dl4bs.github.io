@@ -24,20 +24,22 @@ Accurate time synchronization across infrastructure is operationally non-negotia
 
 NTP organizes time sources into a hierarchical tree called **Strata** (`0` to `15`). The stratum number represents the hop distance from an authoritative reference clock, **not** an absolute measure of quality — though lower stratum values are closer to the physical source.
 
-```text
-  Stratum 0   [ Atomic Clock / GPS Receiver / GNSS Radio ]   (Physical Reference — not on IP network)
-                                   |
-                                   v  (Directly attached via PPS/Serial)
-  Stratum 1   [ Primary Time Server (e.g., time.nist.gov) ]  (Authoritative Stratum 1)
-                       /                         \
-                      v (UDP 123)                 v (UDP 123)
-  Stratum 2   [ ISP / Core NTP Server ]    [ Enterprise Core Router ]
-                      |                           |
-                      v (UDP 123)                 v (UDP 123)
-  Stratum 3   [ Edge / Branch Router ]     [ Distribution Switch ]
-                      |
-                      v (UDP 123)
-  Stratum 4   [ Access Switches / Workstations / IoT Clients ]
+```mermaid
+flowchart TD
+    S0["Stratum 0 — Physical Reference (Not on IP Network)<br/>Atomic Clock · GPS Receiver · GNSS Radio"]
+    S1["Stratum 1 — Primary Time Server<br/>e.g., time.nist.gov (Authoritative)"]
+    S2A["Stratum 2<br/>ISP / Core NTP Server"]
+    S2B["Stratum 2<br/>Enterprise Core Router"]
+    S3A["Stratum 3<br/>Edge / Branch Router"]
+    S3B["Stratum 3<br/>Distribution Switch"]
+    S4["Stratum 4<br/>Access Switches · Workstations · IoT Clients"]
+
+    S0 -->|"PPS / Serial"| S1
+    S1 -->|"UDP 123"| S2A
+    S1 -->|"UDP 123"| S2B
+    S2A -->|"UDP 123"| S3A
+    S2B -->|"UDP 123"| S3B
+    S3A -->|"UDP 123"| S4
 ```
 
 ### Stratum Values at a Glance

@@ -25,14 +25,13 @@ Because routers on the public Internet drop RFC 1918 prefixes, edge routers and 
 
 Cisco and RFC documentation classify every translated connection using four address perspectives:
 
-```text
-          INSIDE NETWORK (Private)                     OUTSIDE NETWORK (Public)
-  +------------------+          +----------------+          +------------------+
-  |    PC1 (Host)    |          |   Edge Router  |          |    Web Server    |
-  |   10.1.1.100     +--------->+  (NAT Engine)  +--------->+     3.3.3.3      |
-  +------------------+          +----------------+          +------------------+
-    Inside Local: 10.1.1.100      Translates Src:             Outside Global: 3.3.3.3
-    Outside Local: 3.3.3.3        10.1.1.100 -> 4.4.4.2       Inside Global:  4.4.4.2
+```mermaid
+flowchart LR
+    PC["PC1 (Inside Private)<br/>Inside Local: 10.1.1.100<br/>Outside Local: 3.3.3.3"]
+    NAT["Edge Router (NAT Engine)<br/>Translates Src: 10.1.1.100 → 4.4.4.2"]
+    WEB["Web Server (Outside Public)<br/>Outside Global: 3.3.3.3<br/>Inside Global: 4.4.4.2"]
+
+    PC --> NAT --> WEB
 ```
 
 | Term | Definition | Example |
@@ -46,15 +45,12 @@ Cisco and RFC documentation classify every translated connection using four addr
 
 ## 3. NAT Translation Types & Topologies
 
-```text
-  1. STATIC NAT (1:1)              2. DYNAMIC NAT (Pool N:M)         3. PAT / OVERLOAD (Many:1)
-  10.1.1.100 <==> 4.4.4.2          10.1.1.101 <==> 4.4.4.2           10.1.1.101:41348 \
-                                   10.1.1.102 <==> 4.4.4.3           10.1.1.102:60718 -+-> 4.4.4.4:<port>
-                                   (3rd host waits until IP frees)   (Thousands of flows per 1 public IP)
-
-  4. DESTINATION NAT / PORT FORWARDING (Inbound Public -> Private Server)
-  Internet Client ---> Public WAN 203.99.88.100:80 ---> [Router/FW] ---> Internal Web Server 172.16.0.10:80
-```
+| # | NAT Type | Mapping Pattern | Example |
+| :---: | :--- | :--- | :--- |
+| **1** | **Static NAT** | 1 : 1 permanent mapping | `10.1.1.100` ↔ `4.4.4.2` |
+| **2** | **Dynamic NAT** | Pool N : M (first-come, first-served; 3rd host waits until an IP frees) | `10.1.1.101` ↔ `4.4.4.2`, `10.1.1.102` ↔ `4.4.4.3` |
+| **3** | **PAT / Overload** | Many : 1 using unique TCP/UDP source ports (thousands of flows per 1 public IP) | `10.1.1.101:41348`, `10.1.1.102:60718` → `4.4.4.4:<port>` |
+| **4** | **Destination NAT / Port Forwarding** | Inbound Public WAN → Private Internal Server | `Internet` → `203.99.88.100:80` → `[Router/FW]` → `172.16.0.10:80` |
 
 | Type | Mapping Ratio | Direction | Typical Use Case |
 | :--- | :---: | :--- | :--- |
@@ -199,8 +195,13 @@ debug ip nat
 
 On **FortiGate (FortiOS)** firewalls, NAT is integrated directly into **Firewall Policies** (for outbound SNAT) and **Virtual IP (VIP) objects** (for inbound DNAT/Port Forwarding). Consider a mini-datacenter edge where FortiGate WAN is `203.99.88.100/24`, Service VLAN 10 is `172.16.0.1/24`, and an internal Web Server sits at `172.16.0.10/24`:
 
-```text
-  [ Public Internet ] ---> port2 (WAN: 203.99.88.100) [ FortiGate 200F ] LACP VLAN 10 (172.16.0.1) ---> [ Web Server 172.16.0.10 ]
+```mermaid
+flowchart LR
+    INET["Public Internet"]
+    FG["FortiGate 200F<br/>port2 (WAN): 203.99.88.100<br/>LACP VLAN 10: 172.16.0.1"]
+    WEB["Internal Web Server<br/>172.16.0.10"]
+
+    INET -->|"VIP DNAT"| FG --> WEB
 ```
 
 #### 1. Outbound LAN-to-WAN NAT Policy

@@ -25,42 +25,26 @@ In this intermediate virtualized security lab, you will stand up a **two-zone pf
 
 ## 2. Lab Topology & IP Plan
 
-```text
-                       [ Physical Home Router / Gateway ]
-                                 192.168.0.1/24
-                                       |
-          +----------------------------+----------------------------+
-          |      Home LAN / External WAN Segment (192.168.0.0/24)   |
-          |                    (VirtualBox Bridged)                 |
-          |                                                         |
-+---------+--------------------+                    +---------------+---------------+
-|    Kali Linux (Attacker)     |                    |        pfSense Firewall       |
-|  Adapter 1: Bridged (eth0)   |                    | Adapter 1: Bridged (vtnet0)   |
-|  IP: e.g., 192.168.0.200/24  |                    |   WAN IP: 192.168.0.254/24*   |
-|  Static Route:               |                    |   GW:     192.168.0.1         |
-|   192.168.1.0/24             |                    |                               |
-|   via <PFSENSE_WAN_IP>       |                    | Adapter 2: Internal (vtnet1)  |
-+------------------------------+                    |   Network: LabNet             |
-                                                    |   LAN IP:  192.168.1.1/24     |
-                                                    |   DHCP:    .100 - .199        |
-                                                    +---------------+---------------+
-                                                                    |
-                                                    +---------------+---------------+
-                                                    |  Internal Segment (`LabNet`)  |
-                                                    |        192.168.1.0/24         |
-                                                    +---------------+---------------+
-                                                                    |
-                                                    +---------------+---------------+
-                                                    |    Ubuntu Desktop (Victim)    |
-                                                    |  Adapter 1: LabNet (eth0)     |
-                                                    |  IP: 192.168.1.100/24 (DHCP)  |
-                                                    |  GW/DNS: 192.168.1.1          |
-                                                    |  Monitor: Wireshark on eth0   |
-                                                    +-------------------------------+
+```mermaid
+flowchart TD
+    GW["Physical Home Router / Gateway<br/>192.168.0.1/24"]
 
-* Note: pfSense WAN receives a DHCP IP from your home router (e.g., 192.168.0.58 or 192.168.0.254).
-  Substitute your actual observed pfSense WAN IP in Kali's static route and firewall rules.
+    subgraph WAN["Home LAN / External WAN Segment (192.168.0.0/24 · VirtualBox Bridged)"]
+        direction LR
+        KALI["Kali Linux (Attacker)<br/>eth0 Bridged: 192.168.0.200/24<br/>Static Route: 192.168.1.0/24 via pfSense WAN"]
+        PF["pfSense Firewall<br/>vtnet0 (WAN Bridged): 192.168.0.254/24* · GW: 192.168.0.1<br/>vtnet1 (LAN LabNet): 192.168.1.1/24 · DHCP .100–.199"]
+    end
+
+    subgraph LAN["Internal Segment (LabNet · 192.168.1.0/24)"]
+        VIC["Ubuntu Desktop (Victim)<br/>eth0 (LabNet): 192.168.1.100/24 (DHCP)<br/>GW/DNS: 192.168.1.1 · Monitor: Wireshark"]
+    end
+
+    GW --- WAN
+    KALI -.->|"DoS / SYN Flood"| PF
+    PF -->|"vtnet1 (LabNet)"| VIC
 ```
+
+> **Note:** pfSense WAN receives a DHCP IP from your home router (e.g., `192.168.0.58` or `192.168.0.254`). Substitute your actual observed pfSense WAN IP in Kali's static route and firewall rules.
 
 ### VirtualBox Interface & IP Table
 

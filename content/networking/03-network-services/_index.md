@@ -13,18 +13,24 @@ Core network services bridge raw Layer 2/Layer 3 connectivity with usable, resil
 
 This study area provides structured engineering guides and hands-on laboratories spanning **MikroTik RouterOS (v6 and v7)**, **Cisco IOS**, and **FortiGate** edge appliances. Every vendor configuration is cleanly separated so you can compare syntax, architecture, and operational trade-offs side by side.
 
-```text
-                        CORE NETWORK SERVICES STACK
-  +----------------------------------------------------------------------+
-  |  CLIENT ACCESS & NAMING                                              |
-  |  [ DHCP / Relay / Static ARP ]  <--->  [ DNS / DoH / DDNS ]          |
-  +----------------------------------------------------------------------+
-  |  SYNCHRONIZATION & EDGE TRANSLATION                                  |
-  |  [ NTP Stratum Hierarchy ]      <--->  [ Static NAT / Dynamic / PAT ]|
-  +----------------------------------------------------------------------+
-  |  TRAFFIC ENGINEERING & RESILIENCE                                    |
-  |  [ ECMP / PCC / Nth Multi-WAN ] <--->  [ Mangle / PCQ / HTB QoS ]    |
-  +----------------------------------------------------------------------+
+```mermaid
+flowchart TD
+    subgraph L1["1. Client Access & Naming"]
+        direction LR
+        DHCP["DHCP · Relay · Static ARP"] <--> DNS["DNS · DoH · DDNS"]
+    end
+
+    subgraph L2["2. Synchronization & Edge Translation"]
+        direction LR
+        NTP["NTP Stratum Hierarchy"] <--> NAT["Static NAT · Dynamic NAT · PAT"]
+    end
+
+    subgraph L3["3. Traffic Engineering & Resilience"]
+        direction LR
+        LB["ECMP · PCC · Nth Multi-WAN"] <--> QOS["Mangle · PCQ · HTB QoS"]
+    end
+
+    L1 --> L2 --> L3
 ```
 
 ---

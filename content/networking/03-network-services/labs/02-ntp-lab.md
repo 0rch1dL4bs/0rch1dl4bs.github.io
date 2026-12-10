@@ -17,16 +17,12 @@ In this lab, you will configure the `INTERNET` router as an authoritative **Stra
 
 ## 2. Lab Topology
 
-```text
-                       192.0.2.0/24
-  +------------------------+      +-----------------------------+
-  |           R1           |      |          INTERNET           |
-  |     (NTP Client)       |      |     (NTP Master Stratum 3)  |
-  |  TZ: EST (-5) + EDT    |      |  TZ: UTC (0)                |
-  |                   Gi0/1+------+Gi0/1                        |
-  |           192.0.2.100  |      |192.0.2.1    Lo0: 1.1.1.1/32 |
-  +------------------------+      +-----------------------------+
-                   OSPF Area 0 (Pre-configured)
+```mermaid
+flowchart LR
+    R1["R1 (NTP Client)<br/>TZ: EST (-5) + EDT<br/>Gi0/1: 192.0.2.100"]
+    INET["INTERNET (NTP Master Stratum 3)<br/>TZ: UTC (0)<br/>Gi0/1: 192.0.2.1 · Lo0: 1.1.1.1/32"]
+
+    R1 <-->|"192.0.2.0/24 (OSPF Area 0)"| INET
 ```
 
 ### Addressing Table

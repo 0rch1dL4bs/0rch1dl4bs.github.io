@@ -17,15 +17,23 @@ This guide presents a structured **5-step troubleshooting workflow** followed by
 
 ## 2. Diagnostic Topology & Layer-by-Layer Workflow
 
-```text
-  [Client Host] ──► [Access Switch] ──► [Edge Router / NGFW] ──► [ISP / Upstream] ──► [Remote Server]
-   10.10.10.10        Cisco IOS            MikroTik / FortiGate      203.0.113.1         8.8.8.8 / DNS
-        │                 │                        │                      │                   │
-        ├─ L1/L2: Link UP, VLAN, MAC, ARP          │                      │                   │
-        ├─ L3:    IP/Mask, Default GW, Route Table ┴──────────────────────┤                   │
-        ├─ L4:    NAT/PAT, Firewall/ACL, Session Table, Port State ───────┴───────────────────┤
-        └─ L7:    DNS Resolution, NTP Sync, Application Response ─────────────────────────────┘
+```mermaid
+flowchart LR
+    C["Client Host<br/>10.10.10.10"]
+    SW["Access Switch<br/>Cisco IOS"]
+    FW["Edge Router / NGFW<br/>MikroTik / FortiGate"]
+    ISP["ISP / Upstream<br/>203.0.113.1"]
+    SRV["Remote Server<br/>8.8.8.8 / DNS"]
+
+    C --> SW --> FW --> ISP --> SRV
 ```
+
+| Layer | Diagnostic Scope | Devices Checked |
+| :---: | :--- | :--- |
+| **L1 / L2** | Link UP, VLAN tagging, MAC table, ARP resolution | Client Host ↔ Access Switch |
+| **L3** | IP/Mask, Default Gateway, Routing Table, ICMP path | Client Host → Edge Router → ISP |
+| **L4** | NAT/PAT translations, Firewall/ACL hits, Session Table, TCP/UDP port state | Edge Router / NGFW ↔ Remote Server |
+| **L7** | DNS resolution, NTP sync, TLS handshake, Application response | End-to-End (Client Host ↔ Remote Server) |
 
 ### The 5-Step Connectivity Triage Checklist
 

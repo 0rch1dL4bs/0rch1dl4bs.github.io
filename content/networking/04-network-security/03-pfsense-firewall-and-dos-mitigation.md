@@ -25,34 +25,23 @@ This guide covers pfSense's segmented perimeter architecture, initial interface 
 
 A standard two-zone pfSense deployment isolates internal workloads (`LAN`) from external untrusted networks (`WAN`):
 
-```text
-                    [ Upstream Home / ISP Router ]
-                          192.168.0.1/24
-                                 |
-         +-----------------------+-----------------------+
-         |  External / WAN Segment (192.168.0.0/24)      |
-         |                                               |
-   [ External Host / Attacker ]                   vtnet0 (WAN - Bridged)
-      192.168.0.200/24                            e.g., 192.168.0.254/24
-                                                          |
-                                             +------------+------------+
-                                             |     pfSense Firewall    |
-                                             |  - Stateful PF Engine   |
-                                             |  - Default Deny on WAN  |
-                                             |  - NAT + DHCP + Logging |
-                                             +------------+------------+
-                                                          |
-                                                  vtnet1 (LAN - Internal)
-                                                      192.168.1.1/24
-                                                DHCP: .100 - .199 / DNS Relay
-                                                          |
-                                             +------------+------------+
-                                             |  Internal LabNet / LAN  |
-                                             |     192.168.1.0/24      |
-                                             +------------+------------+
-                                                          |
-                                                 [ Internal Workload ]
-                                                    192.168.1.100/24
+```mermaid
+flowchart TD
+    UP["Upstream Home / ISP Router<br/>192.168.0.1/24"]
+
+    subgraph WAN["External / WAN Segment (192.168.0.0/24)"]
+        direction LR
+        ATK["External Host / Attacker<br/>192.168.0.200/24"]
+        PF["pfSense Firewall<br/>vtnet0 (WAN Bridged): 192.168.0.254/24<br/>Stateful PF · Default Deny on WAN · NAT/DHCP<br/>vtnet1 (LAN Internal): 192.168.1.1/24"]
+    end
+
+    subgraph LAN["Internal LabNet / LAN (192.168.1.0/24)"]
+        WK["Internal Workload<br/>192.168.1.100/24 (DHCP .100–.199)"]
+    end
+
+    UP --- WAN
+    ATK -.->|"Attack / Probe"| PF
+    PF -->|"vtnet1 (LAN)"| WK
 ```
 
 ### Default Interface Posture

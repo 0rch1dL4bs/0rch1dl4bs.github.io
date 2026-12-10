@@ -27,14 +27,19 @@ Once a network scales beyond a single ISP uplink or serves dozens of competing u
 
 **Core Principle:** Multi-WAN load balancing distributes **multiple independent connections** across ISPs (like opening two checkout lanes at a supermarket). A single-threaded TCP download remains bound to the speed of whichever ISP handles that connection, whereas multi-threaded transfers and concurrent LAN users utilize the combined capacity of all uplinks.
 
-```text
-                                 +--> ether1 (192.168.100.2/24) ---> Modem ISP-1 (192.168.100.1) ---> [ Internet ]
-  [ LAN Clients ]                |
-  192.168.88.0/24 ---> ether3 ---+  [ MikroTik Edge Router ]
-  (or Multi-VLAN)                |
-                                 +--> ether2 (192.168.200.2/24) ---> Modem ISP-2 (192.168.200.1) ---> [ Internet ]
-                                 |
-                                 +--> ether3/WAN3 (Optional ISP-3 for 3-WAN Nth setups)
+```mermaid
+flowchart LR
+    LAN["LAN Clients<br/>192.168.88.0/24 (or Multi-VLAN)"]
+    EDGE["MikroTik Edge Router<br/>LAN: ether3"]
+    M1["Modem ISP-1<br/>192.168.100.1"]
+    M2["Modem ISP-2<br/>192.168.200.1"]
+    M3["Optional ISP-3<br/>(3-WAN Nth Setup)"]
+    INET["Internet"]
+
+    LAN --> EDGE
+    EDGE -->|"ether1 (192.168.100.2/24)"| M1 --> INET
+    EDGE -->|"ether2 (192.168.200.2/24)"| M2 --> INET
+    EDGE -.->|"WAN3 (Optional)"| M3 -.-> INET
 ```
 
 *(Prerequisites: Configure NAT `masquerade` on every WAN interface and set `add-default-route=no` on WAN DHCP/PPPoE clients so your custom load-balancing routes control traffic.)*
@@ -226,26 +231,15 @@ add chain=output connection-mark=ISP3 action=mark-routing new-routing-mark=To-IS
 
 Traffic control only becomes necessary when demand approaches or saturates your link capacity, and **a router can only effectively queue packets exiting an interface** (outbound on WAN for uploads; outbound on LAN for downloads). Always inform the router of your true available link speed (`max-limit` set to ~90–95% of ISP speed so your router owns the bottleneck rather than the ISP's bloated buffer).
 
-```text
-  [ Incoming Packet ]
-          |
-          v
-  +-------------------------+
-  | 1. CLASSIFY (Mangle)    |  Inspect headers/ports/DSCP -> apply connection-mark -> packet-mark
-  +-------------------------+
-          |
-          v
-  +-------------------------+
-  | 2. SCHEDULE (Queue Type)|  Enqueue into temporary buffer ordered by FIFO / SFQ / PCQ / RED
-  +-------------------------+
-          |
-          v
-  +-------------------------+
-  | 3. SHAPE (HTB Engine)   |  Dequeue packets escorted by tokens according to limit-at, priority & max-limit
-  +-------------------------+
-          |
-          v
-  [ Egress Interface ]
+```mermaid
+flowchart TD
+    IN["Incoming Packet"]
+    P1["1. CLASSIFY (Mangle)<br/>Inspect headers/ports/DSCP → connection-mark → packet-mark"]
+    P2["2. SCHEDULE (Queue Type)<br/>Enqueue into buffer ordered by FIFO / SFQ / PCQ / RED"]
+    P3["3. SHAPE (HTB Engine)<br/>Dequeue with tokens per limit-at, priority & max-limit"]
+    OUT["Egress Interface"]
+
+    IN --> P1 --> P2 --> P3 --> OUT
 ```
 
 ### Four Operational Stages of Production Traffic Management
@@ -311,18 +305,16 @@ RouterOS color-codes active Simple Queues and Queue Tree items by utilization ag
 
 RouterOS implements shaping using **HTB (Hierarchical Token Bucket)**, which organizes queues into a strict **Parent → Child (Leaf)** tree:
 
-```text
-                      [ ROOT PARENT: Download-Total ]
-                      parent=ether2-LAN  max-limit=10M
-                      (Generates tokens at 10 Mbps; priority ignored on parent)
-                                     |
-          +--------------------------+--------------------------+
-          |                          |                          |
-  [ Leaf 1: VoIP / DNS ]    [ Leaf 2: Web / HTTPS ]    [ Leaf 3: Bulk / Other ]
-  packet-mark=prio-high     packet-mark=prio-med       packet-mark=prio-low
-  limit-at=2M (CIR)         limit-at=2M (CIR)          limit-at=2M (CIR)
-  max-limit=6M (MIR)        max-limit=8M (MIR)         max-limit=6M (MIR)
-  priority=1 (HIGHEST)      priority=3                 priority=8 (LOWEST)
+```mermaid
+flowchart TD
+    ROOT["ROOT PARENT: Download-Total<br/>parent=ether2-LAN · max-limit=10M<br/>(Generates tokens at 10 Mbps; priority ignored on parent)"]
+    L1["Leaf 1: VoIP / DNS<br/>packet-mark=prio-high<br/>limit-at=2M (CIR) · max-limit=6M (MIR)<br/>priority=1 (HIGHEST)"]
+    L2["Leaf 2: Web / HTTPS<br/>packet-mark=prio-med<br/>limit-at=2M (CIR) · max-limit=8M (MIR)<br/>priority=3"]
+    L3["Leaf 3: Bulk / Other<br/>packet-mark=prio-low<br/>limit-at=2M (CIR) · max-limit=6M (MIR)<br/>priority=8 (LOWEST)"]
+
+    ROOT --> L1
+    ROOT --> L2
+    ROOT --> L3
 ```
 
 ### Golden Rules of HTB Bandwidth Distribution

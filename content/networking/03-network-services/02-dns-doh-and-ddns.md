@@ -23,20 +23,23 @@ In modern edge networks, network engineers manage three distinct DNS capabilitie
 
 When a LAN client resolves a domain name, its stub resolver delegates recursive traversal to a caching resolver (often the edge router or an internal DNS server), which walks the global DNS hierarchy if the record is not cached.
 
-```text
-  [ LAN Client ]
-        |  1. Query: www.example.com? (UDP 53)
-        v
-  [ Edge Router / Caching Resolver ]  <-- Checks local static & cache first
-        |
-        +---> [ Root Server (.) ]          2. Referral to .com NS
-        |
-        +---> [ TLD Server (.com) ]        3. Referral to example.com NS
-        |
-        +---> [ Authoritative NS ]         4. Answer: 93.184.216.34 (TTL)
-        |
-        v  5. Cached & returned to LAN Client
-  [ LAN Client ]
+```mermaid
+sequenceDiagram
+    participant C as LAN Client
+    participant R as Edge Router / Caching Resolver
+    participant Root as Root Server (.)
+    participant TLD as TLD Server (.com)
+    participant Auth as Authoritative NS
+
+    C->>R: 1. Query: www.example.com? (UDP 53)
+    Note over R: Checks local static & cache first
+    R->>Root: Iterative query
+    Root-->>R: 2. Referral to .com NS
+    R->>TLD: Iterative query
+    TLD-->>R: 3. Referral to example.com NS
+    R->>Auth: Iterative query
+    Auth-->>R: 4. Answer: 93.184.216.34 (TTL)
+    R-->>C: 5. Cached & returned to LAN Client
 ```
 
 ### Common DNS Record Types
@@ -86,15 +89,14 @@ sequenceDiagram
 
 Residential broadband and many business PPPoE/DHCP links receive **dynamic public IPv4 addresses** that change after modem reboots or ISP lease renewals. **DDNS** bridges this gap so VPN peers, remote admins, and self-hosted services can always reach the router via a stable FQDN.
 
-```text
-  [ ISP Dynamic WAN ] ---> [ Edge Router ]
-                             |  1. Detects WAN IP change (e.g. 203.0.113.45)
-                             |  2. Sends authenticated update (IP Cloud / dns-update / HTTPS webhook)
-                             v
-                       [ DDNS Provider ]
-                             |  3. Updates A record: branch1.ddns.example -> 203.0.113.45
-                             v
-                       [ Remote Admin / VPN Peer ] resolves branch1.ddns.example
+```mermaid
+flowchart TD
+    ISP["ISP Dynamic WAN"]
+    EDGE["Edge Router<br/>1. Detects WAN IP change (e.g. 203.0.113.45)<br/>2. Sends authenticated update (IP Cloud / dns-update / HTTPS webhook)"]
+    DDNS["DDNS Provider<br/>3. Updates A record: branch1.ddns.example → 203.0.113.45"]
+    ADM["Remote Admin / VPN Peer<br/>Resolves branch1.ddns.example"]
+
+    ISP --> EDGE --> DDNS --> ADM
 ```
 
 ---

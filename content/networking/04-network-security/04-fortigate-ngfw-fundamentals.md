@@ -72,29 +72,22 @@ FortiGate supports two primary **system/VDOM operation modes** (**NAT/Route** an
 
 ### ASCII Mode Comparison
 
-```text
-1. NAT / ROUTE MODE (Default — Layer 3 Gateway)
-===============================================
-  [ LAN 172.16.0.0/24 ] ---> (port2: 172.16.0.1) [ FortiGate L3 ] (port1: 203.99.88.100) ---> [ Internet ]
-                              - Distinct subnets per interface
-                              - Performs L3 routing + SNAT (outbound) / DNAT (VIP inbound)
-                              - Visible as a hop in traceroute
+```mermaid
+flowchart LR
+    subgraph M1["1. NAT / Route Mode (Default — L3 Gateway)"]
+        direction LR
+        L1["LAN<br/>172.16.0.0/24"] -->|"port2: 172.16.0.1"| FG1["FortiGate L3<br/>SNAT / VIP DNAT<br/>Visible L3 Hop"] -->|"port1: 203.99.88.100"| I1["Internet"]
+    end
 
+    subgraph M2["2. Transparent Mode (L2 Bridge VDOM)"]
+        direction LR
+        CR["Core Router"] -->|"port2: No IP"| FG2["FortiGate L2 VDOM<br/>L2 Bridge · Policy Inspection<br/>Invisible to L3 Routing"] -->|"port1: No IP"| SWI["Internal Switch"]
+    end
 
-2. TRANSPARENT MODE (Layer 2 Forwarding Bridge)
-===============================================
-  [ Core Router ] ---> (port2: No IP) [ FortiGate L2 VDOM ] (port1: No IP) ---> [ Internal Switch ]
-                        - Operates as an L2 bridge (management IP only)
-                        - Invisible to L3 routing topology; inspects frames via security policies
-                        - Note: In transparent mode a VDOM acts as a forwarding bridge subject to policies
-
-
-3. VIRTUAL WIRE PAIR (Inline L2 Bump-in-the-Wire inside NAT Mode)
-=================================================================
-  [ Switch A ] <===> (port5: No IP) ====[ VWP Inspection ]==== (port6: No IP) <===> [ Switch B ]
-                      - Pairs exactly 2 IP-less interfaces inside a NAT-mode FortiGate
-                      - Forwards L2 traffic (including VLAN tags) solely between the paired ports
-                      - Ideal for inserting IPS/UTM inspection without re-addressing existing subnets
+    subgraph M3["3. Virtual Wire Pair (Inline L2 inside NAT Mode)"]
+        direction LR
+        SWA["Switch A"] <==>|"port5 (No IP)"| VWP["VWP Inspection<br/>Pairs 2 IP-less Ports<br/>Preserves VLAN Tags"] <==>|"port6 (No IP)"| SWB["Switch B"]
+    end
 ```
 
 ### NAT/Route vs. Transparent vs. Virtual Wire Pair

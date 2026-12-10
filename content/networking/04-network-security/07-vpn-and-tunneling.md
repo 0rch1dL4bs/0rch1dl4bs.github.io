@@ -28,36 +28,31 @@ A **Tunnel** encapsulates an original network packet inside an outer transport h
 
 ### Site-to-Site vs. Remote-Access VPN Topology
 
-```text
-SITE-TO-SITE VPN (Branch <-> HQ)
-================================
-[ LAN A: 192.168.10.0/24 ]                Encrypted Tunnel                 [ LAN B: 192.168.20.0/24 ]
-           |                           (10.255.0.1 <-> 10.255.0.2)                    |
-   +-------+--------+     Public WAN     +---------------------+     Public WAN     +-------+--------+
-   | HQ Router (R1) |====================|   Untrusted WAN /   |====================| Branch (R2)    |
-   | 203.0.113.10   |  (IPsec/WireGuard) |      Internet       |  (IPsec/WireGuard) | 198.51.100.20  |
-   +----------------+                    +----------+----------+                    +----------------+
-                                                    ^
-                                                    | Remote-Access Tunnel
-                                                    | (10.20.20.7 -> 10.20.20.1)
-                                            +-------+--------+
-                                            | Road Warrior   |
-                                            | Laptop / Mobile|
-                                            +----------------+
+```mermaid
+flowchart LR
+    LANA["LAN A<br/>192.168.10.0/24"]
+    R1["HQ Router (R1)<br/>WAN: 203.0.113.10<br/>Tunnel: 10.255.0.1"]
+    WAN["Untrusted WAN / Internet"]
+    R2["Branch Router (R2)<br/>WAN: 198.51.100.20<br/>Tunnel: 10.255.0.2"]
+    LANB["LAN B<br/>192.168.20.0/24"]
+    RW["Road Warrior (Laptop / Mobile)<br/>Remote-Access Tunnel: 10.20.20.7 → 10.20.20.1"]
+
+    LANA --- R1
+    R1 <==>|"IPsec / WireGuard Site-to-Site"| WAN
+    WAN <==>|"IPsec / WireGuard Site-to-Site"| R2
+    R2 --- LANB
+    RW -.->|"Remote-Access VPN"| WAN
 ```
 
 ### Packet Encapsulation Flow
 
-```text
-Original LAN Packet:    [ Inner IP Header | TCP/UDP Payload ]
-                                      |
-                           Tunnel Encapsulation
-                                      v
-Transmitted WAN Packet: [ Outer Public IP | Tunnel/Crypto Header | Encrypted Inner Packet ]
-                                      |
-                           Remote Decapsulation
-                                      v
-Delivered LAN Packet:   [ Inner IP Header | TCP/UDP Payload ]
+```mermaid
+flowchart TD
+    O["Original LAN Packet<br/>[ Inner IP Header | TCP/UDP Payload ]"]
+    T["Transmitted WAN Packet<br/>[ Outer Public IP | Tunnel/Crypto Header | Encrypted Inner Packet ]"]
+    D["Delivered LAN Packet<br/>[ Inner IP Header | TCP/UDP Payload ]"]
+
+    O -->|"Tunnel Encapsulation"| T -->|"Remote Decapsulation"| D
 ```
 
 ### Point-to-Point Tunnel Addressing (`/32` vs. `/30`)

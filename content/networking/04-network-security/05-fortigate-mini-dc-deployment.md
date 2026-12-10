@@ -33,44 +33,20 @@ This engineering deployment guide walks through a complete **Mini Data Center** 
 
 ### Physical & Logical Architecture
 
-```text
-                                 [ Internet / Public Users ]
-                                              |
-                                       ISP Gateway
-                                       203.99.88.2/24
-                                              |
-                                      port2 (WAN Zone)
-                                     203.99.88.100/24
-                                              |
-[ Mgmt PC ]                       +-----------+-----------+
-192.168.1.100/24 -----(port1)-----|    FortiGate 200F     |
-                    192.168.1.99  |   (NAT/Route Mode)    |
-                     (Mgmt Zone)  |  - SNAT: LAN -> WAN   |
-                                  |  - VIP:  203.99.88.100|
-                                  |          -> 172.16.0.10
-                                  +-----+-----------+-----+
-                                  port3 |           | port4
-                                        +=== LACP ==+
-                                    Aggregate: AGG-TO-CS
-                                  Sub-int: VLAN 10 (SERVICE)
-                                       GW: 172.16.0.1/24
-                                        +=== LACP ==+
-                                  Et0/0 |           | Et0/1
-                                  +-----+-----------+-----+
-                                  | Cisco Catalyst Switch |
-                                  |  Hostname: CS         |
-                                  |  Port-channel 10 (SU) |
-                                  |  802.1Q Trunk: VLAN 10|
-                                  +-----------+-----------+
-                                              |
-                                       Et0/2 (Access VLAN 10)
-                                              |
-                                  +-----------+-----------+
-                                  | Dell Server / Web App |
-                                  |  IP: 172.16.0.10/24   |
-                                  |  GW: 172.16.0.1       |
-                                  |  TCP 80 / 443         |
-                                  +-----------------------+
+```mermaid
+flowchart TD
+    INET["Internet / Public Users"]
+    ISP["ISP Gateway<br/>203.99.88.2/24"]
+    MGMT["Mgmt PC<br/>192.168.1.100/24"]
+    FG["FortiGate 200F (NAT/Route Mode)<br/>port2 (WAN): 203.99.88.100/24 · port1 (Mgmt): 192.168.1.99<br/>SNAT: LAN → WAN · VIP: 203.99.88.100 → 172.16.0.10<br/>AGG-TO-CS (port3+port4 LACP) · VLAN 10 GW: 172.16.0.1/24"]
+    CS["Cisco Catalyst Switch (CS)<br/>Port-channel 10 (Et0/0 + Et0/1 LACP)<br/>802.1Q Trunk: VLAN 10"]
+    SRV["Dell Server / Web App<br/>IP: 172.16.0.10/24 · GW: 172.16.0.1<br/>TCP 80 / 443"]
+
+    INET <--> ISP
+    ISP <-->|"port2 (WAN Zone)"| FG
+    MGMT ---|"port1 (Mgmt Zone)"| FG
+    FG <==>|"802.3ad LACP (VLAN 10 SERVICE)"| CS
+    CS ---|"Et0/2 (Access VLAN 10)"| SRV
 ```
 
 ### IP Address Allocation Table

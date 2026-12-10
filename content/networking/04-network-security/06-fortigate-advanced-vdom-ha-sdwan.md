@@ -34,19 +34,14 @@ A **Virtual Domain (VDOM)** partitions a single physical FortiGate appliance int
 
 ### Multi-Tenant VDOM Architecture
 
-```text
-                       +-------------------------------------------------------+
-                       |         Physical FortiGate Appliance (Global)         |
-                       |   [ Management / Root VDOM ]  (FortiGuard, DNS, HA)   |
-                       +-------------+---------------------------+-------------+
-                                     |                           |
-                    +----------------+-------+           +-------+----------------+
-                    |   VDOM-CORP (NAT Mode) |           | VDOM-DMZ (Transparent) |
-                    |  - port1 (WAN-A)       |           |  - port3 (Core Trunk)  |
-                    |  - port2 (Corp LAN)    |           |  - port4 (Server Farm) |
-                    |  - Independent OSPF    |           |  - L2 Bridge Inspection|
-                    |  - Corp IPsec VPNs     |           |  - Dedicated IPS/WAF   |
-                    +------------------------+           +------------------------+
+```mermaid
+flowchart TD
+    GLOB["Physical FortiGate Appliance (Global)<br/>Management / Root VDOM (FortiGuard · DNS · HA)"]
+    V1["VDOM-CORP (NAT Mode)<br/>port1 (WAN-A) · port2 (Corp LAN)<br/>Independent OSPF · Corp IPsec VPNs"]
+    V2["VDOM-DMZ (Transparent Mode)<br/>port3 (Core Trunk) · port4 (Server Farm)<br/>L2 Bridge Inspection · Dedicated IPS/WAF"]
+
+    GLOB --> V1
+    GLOB --> V2
 ```
 
 ### Operational Benefits of VDOMs
@@ -65,22 +60,18 @@ A **Virtual Domain (VDOM)** partitions a single physical FortiGate appliance int
 
 ### FGCP Active-Passive Architecture
 
-```text
-                           [ Upstream WAN Switch / Routers ]
-                             |                           |
-                       port1 (WAN)                 port1 (WAN)
-                             |                           |
-                 +-----------+-----------+   +-----------+-----------+
-                 |  FortiGate-A (Primary)|   | FortiGate-B (Standby) |
-                 |  Priority: 200        |   | Priority: 100         |
-                 |                       |   |                       |
-                 |  HA1 (Heartbeat) <=========> HA1 (Heartbeat)      |
-                 |  HA2 (Session Sync) <======> HA2 (Session Sync)   |
-                 +-----------+-----------+   +-----------+-----------+
-                             |                           |
-                       port2 (LAN)                 port2 (LAN)
-                             |                           |
-                           [ Downstream Core Switch (L2/LACP) ]
+```mermaid
+flowchart TD
+    WAN["Upstream WAN Switch / Routers"]
+    FGA["FortiGate-A (Primary)<br/>Priority: 200"]
+    FGB["FortiGate-B (Standby)<br/>Priority: 100"]
+    LAN["Downstream Core Switch (L2 / LACP)"]
+
+    WAN ---|"port1 (WAN)"| FGA
+    WAN -.-|"port1 (WAN)"| FGB
+    FGA <==>|"HA1 (Heartbeat) + HA2 (Session Sync)"| FGB
+    FGA ---|"port2 (LAN)"| LAN
+    FGB -.-|"port2 (LAN)"| LAN
 ```
 
 ### Mandatory HA Prerequisites

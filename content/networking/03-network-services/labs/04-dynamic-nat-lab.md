@@ -17,19 +17,24 @@ In this lab, you will configure **Dynamic NAT** on `R1` using a standard Access 
 
 ## 2. Lab Topology
 
-```text
-             INSIDE (10.1.1.0/24)                          OUTSIDE (4.4.4.0/24)
-  +--------------+
-  |     PC1      |
-  | 10.1.1.101   +---+
-  +--------------+   |   +-------+     +--------------------+     +--------------------------+
-                     +---+  SW1  +-----+Gi0/0          Gi0/1+-----+Gi0/0                     |
-  +--------------+   |   | (L2)  |     |10.1.1.1     4.4.4.4|     |4.4.4.1   Lo0: 3.3.3.3/24 |
-  |     PC2      +---+   +-------+     |(inside)   (outside)|     |    INTERNET (Web Srv)    |
-  | 10.1.1.102   |                     +--------------------+     +--------------------------+
-  +--------------+                               R1
-                                     Dynamic NAT Pool "POOL":
-                                        4.4.4.2 - 4.4.4.3
+```mermaid
+flowchart LR
+    subgraph IN["INSIDE (10.1.1.0/24)"]
+        direction LR
+        PC1["PC1<br/>10.1.1.101"]
+        PC2["PC2<br/>10.1.1.102"]
+        SW1["SW1 (L2)"]
+        PC1 --- SW1
+        PC2 --- SW1
+    end
+
+    R1["R1 (Dynamic NAT)<br/>Gi0/0 (inside): 10.1.1.1<br/>Gi0/1 (outside): 4.4.4.4<br/>Pool POOL: 4.4.4.2 – 4.4.4.3"]
+
+    subgraph OUT["OUTSIDE (4.4.4.0/24)"]
+        INET["INTERNET (Web Server)<br/>Gi0/0: 4.4.4.1 · Lo0: 3.3.3.3/24"]
+    end
+
+    SW1 --- R1 --- INET
 ```
 
 ### Addressing Table

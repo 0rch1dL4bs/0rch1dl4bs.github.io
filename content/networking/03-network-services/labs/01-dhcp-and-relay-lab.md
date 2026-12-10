@@ -17,17 +17,14 @@ In this lab, you will configure a centralized Cisco IOS router (`DHCP_SERVER`) t
 
 ## 2. Lab Topology
 
-```text
-          192.168.1.0/24                         192.0.2.0/24
-  +-------------+      +---------------------+      +-------------------+
-  |     R1      |      |         R2          |      |    DHCP_SERVER    |
-  | (DHCP       |      |  (DHCP Relay Agent) |      |                   |
-  |   Client)   |      |                     |      |  Pool: DEMO       |
-  |        Gi0/1+------+Gi0/1           Gi0/2+------+Gi0/1              |
-  |   (DHCP)    |      |192.168.1.1  192.0.2.|      |192.0.2.1          |
-  +-------------+      |               100   |      +-------------------+
-                       +---------------------+
-                             OSPF Area 0 (Pre-configured)
+```mermaid
+flowchart LR
+    R1["R1 (DHCP Client)<br/>Gi0/1: DHCP"]
+    R2["R2 (DHCP Relay Agent)<br/>Gi0/1: 192.168.1.1<br/>Gi0/2: 192.0.2.100<br/>(OSPF Area 0 Pre-configured)"]
+    SRV["DHCP_SERVER<br/>Gi0/1: 192.0.2.1<br/>Pool: DEMO"]
+
+    R1 <-->|"192.168.1.0/24"| R2
+    R2 <-->|"192.0.2.0/24"| SRV
 ```
 
 ### Addressing Table
