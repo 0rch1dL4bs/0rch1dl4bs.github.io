@@ -17,24 +17,14 @@ This guide presents side-by-side operational fundamentals for **MikroTik RouterO
 
 ## 2. Standard Out-of-Band & In-Band Management Topology
 
-```text
-                       +-----------------------------+
-                       |      Admin Workstation      |
-                       |  IP: 192.168.10.10/24       |
-                       |  Tools: WinBox 4, SSH,      |
-                       |         Serial Terminal     |
-                       +------+---------------+------+
-                              |               |
-         +--------------------+               +--------------------+
-         | Ethernet (IP/MAC-WinBox/SSH)       | RS-232/USB Console |
-         |                                    | or SSH (TCP/22)    |
-         v                                    v                    |
-  +------+--------------------+        +------+--------------------+
-  |   MikroTik RouterBOARD    |        |   Cisco Router / Switch   |
-  |   ether1 (WAN): DHCP      |        |   Con0: 9600 8N1          |
-  |   ether2 (LAN):           |        |   Gi0/1 / SVI VLAN 10:    |
-  |     192.168.10.1/24       |        |     192.168.10.2/24       |
-  +---------------------------+        +---------------------------+
+```mermaid
+flowchart TD
+    ADM["Admin Workstation<br/>IP: 192.168.10.10/24<br/>Tools: WinBox 4 · SSH · Serial Terminal"]
+    MT["MikroTik RouterBOARD<br/>ether1 (WAN): DHCP<br/>ether2 (LAN): 192.168.10.1/24"]
+    CS["Cisco Router / Switch<br/>Con0: 9600 8N1<br/>Gi0/1 / SVI VLAN 10: 192.168.10.2/24"]
+
+    ADM -->|"Ethernet (IP / MAC-WinBox / SSH)"| MT
+    ADM -->|"RS-232/USB Console or SSH (TCP/22)"| CS
 ```
 
 ---
@@ -197,17 +187,16 @@ RouterOS offers two distinct backup formats—understand when to use each:
 
 #### 3.10 Cisco IOS CLI Modes & Navigation Shortcuts
 
-```text
-  Switch>                       User EXEC Mode (limited monitoring)
-    |  enable
-    v
-  Switch#                       Privileged EXEC Mode (full show, debug, save, reload)
-    |  configure terminal
-    v
-  Switch(config)#               Global Configuration Mode (hostname, VLANs, routing, SSH)
-    |  interface Gi0/1   (or: line vty 0 15)
-    v
-  Switch(config-if)#            Sub-Configuration Mode (per-interface / per-line settings)
+```mermaid
+flowchart TD
+    U["Switch> — User EXEC Mode<br/>(Limited monitoring)"]
+    P["Switch# — Privileged EXEC Mode<br/>(Full show · debug · save · reload)"]
+    G["Switch(config)# — Global Configuration Mode<br/>(Hostname · VLANs · routing · SSH)"]
+    S["Switch(config-if)# — Sub-Configuration Mode<br/>(Per-interface / per-line settings)"]
+
+    U -->|"enable"| P
+    P -->|"configure terminal"| G
+    G -->|"interface Gi0/1 (or line vty 0 15)"| S
 ```
 
 **Essential IOS CLI Shortcuts:**

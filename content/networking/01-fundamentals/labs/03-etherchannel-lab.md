@@ -15,26 +15,15 @@ When two switches are connected by parallel Ethernet links, Spanning Tree Protoc
 
 ## 2. Lab Topology
 
-```text
-                       +---------------------+
-                       |         SW1         |
-                       | (Gi0/0, Gi0/3 shut) |
-                       +----+-----------+----+
-                            |           |
-                       Gi0/1|           |Gi0/2
-                            |           |
-                       Gi0/1|           |Gi0/1
-             +--------------+--+     +--+--------------+
-             |       SW2       |     |       SW3       |
-             |  (Gi0/0 shut)   |     |  (Gi0/0 shut)   |
-             |                 |     |                 |
-             |     Gi0/2 ======+=====+====== Gi0/2     |
-             |     Gi0/3 ======+=====+====== Gi0/3     |
-             |  [Port-channel1]|     |[Port-channel1]  |
-             |  PAgP desirable |     |   PAgP auto     |
-             |  802.1Q Trunk   |     |  802.1Q Trunk   |
-             +-----------------+     +-----------------+
-                    |<------ 2 Gbps Logical ------>|
+```mermaid
+flowchart TD
+    SW1["SW1<br/>(Gi0/0, Gi0/3 shut)"]
+    SW2["SW2<br/>(Gi0/0 shut)<br/>Port-channel1 · PAgP desirable<br/>802.1Q Trunk"]
+    SW3["SW3<br/>(Gi0/0 shut)<br/>Port-channel1 · PAgP auto<br/>802.1Q Trunk"]
+
+    SW1 ---|"Gi0/1 ↔ Gi0/1"| SW2
+    SW1 ---|"Gi0/2 ↔ Gi0/1"| SW3
+    SW2 <==>|"Gi0/2 + Gi0/3 Bundled<br/>Port-channel1 (2 Gbps Logical)"| SW3
 ```
 
 | Device | Active Interfaces | Shut Interfaces | EtherChannel Role |

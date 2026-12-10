@@ -15,17 +15,12 @@ Layer 2 neighbor discovery protocols let engineers map physical cabling, interfa
 
 ## 2. Lab Topology
 
-```text
-  +--------------------+                       +-----------------------------+
-  |        SW1         |                       |             R1              |
-  |   (Gi0/0 shut)     |                       |   LLDP: Enabled globally    |
-  |                    | Gi0/1           Gi0/1 |   Gi0/1: 10.1.1.1/24        |
-  |                    +-----------------------+                             |
-  |                    |                       |   Gi0/0: no shutdown        |
-  +--------------------+                       |          (External/Untrusted|
-                                               |           port — suppress   |
-                                               |           LLDP tx & rx)     |
-                                               +-----------------------------+
+```mermaid
+flowchart LR
+    SW1["SW1<br/>(Gi0/0 shut)"]
+    R1["R1<br/>LLDP: Enabled globally<br/>Gi0/1: 10.1.1.1/24<br/>Gi0/0: External/Untrusted (suppress LLDP tx & rx)"]
+
+    SW1 <-->|"Gi0/1 ↔ Gi0/1"| R1
 ```
 
 | Device | Interface | IP Address / State | Role |

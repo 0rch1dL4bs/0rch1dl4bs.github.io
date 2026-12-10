@@ -57,14 +57,12 @@ $$\text{Metric (Classic)} = 256 \times \left( \frac{10^7}{\text{Min Bandwidth (k
 
 ### EIGRP Topology
 
-```text
-                       [ R1 (AS 100) ]
-                   LAN: 10.10.40.1/24 (Gi0/1)
-                          | Gi0/0: 172.16.10.1/30
-                          |
-                          | Gi0/0: 172.16.10.2/30
-                       [ R2 (AS 100) ]
-                   LAN: 10.10.50.1/24 (Gi0/1)
+```mermaid
+flowchart TD
+    R1["R1 (EIGRP AS 100)<br/>LAN Gi0/1: 10.10.40.1/24"]
+    R2["R2 (EIGRP AS 100)<br/>LAN Gi0/1: 10.10.50.1/24"]
+
+    R1 <-->|"Gi0/0 (172.16.10.1/30) ↔ Gi0/0 (172.16.10.2/30)"| R2
 ```
 
 ### Cisco IOS Configuration
@@ -106,23 +104,20 @@ End hosts typically hold a single static or DHCP-assigned **Default Gateway**. I
 
 ### Active / Standby Gateway Topology
 
-```text
-                        [ Upstream Core / WAN ]
-                             /           \
-                            /             \
-             [ R1: Active (Pri 120) ]   [ R2: Standby (Pri 100) ]
-             Gi0/1: 172.16.10.2/24      Gi0/1: 172.16.10.3/24
-                       \                     /
-                        \   Virtual Gateway /
-                         \  VIP: 172.16.10.1
-                          \ (HSRP Group 10 / VRRP VRID 10)
-                           v               v
-                     +---------------------------+
-                     |       Access Switch       |
-                     +-------------+-------------+
-                                   |
-                         [ LAN Hosts: 172.16.10.0/24 ]
-                         Default GW: 172.16.10.1
+```mermaid
+flowchart TD
+    WAN["Upstream Core / WAN"]
+    R1["R1: Active (Priority 120)<br/>Gi0/1: 172.16.10.2/24"]
+    R2["R2: Standby (Priority 100)<br/>Gi0/1: 172.16.10.3/24"]
+    VIP["Virtual Gateway VIP: 172.16.10.1<br/>(HSRP Group 10 / VRRP VRID 10)"]
+    SW["Access Switch"]
+    LAN["LAN Hosts (172.16.10.0/24)<br/>Default GW: 172.16.10.1"]
+
+    WAN <--> R1
+    WAN <--> R2
+    R1 --- VIP
+    R2 -.- VIP
+    VIP --> SW --> LAN
 ```
 
 ### HSRP Mechanics (Cisco)
@@ -198,10 +193,14 @@ Verify with `/interface vrrp print detail` — the active router shows flag **`R
 
 ### Multi-Protocol Redistribution Topology
 
-```text
-  [ OSPF Domain (Area 0) ]             [ Redistribution Router (ASBR) ]             [ EIGRP Domain (AS 100) ]
-    192.168.10.0/24  <--------------->  Gi0/0 (OSPF)  |  Gi0/1 (EIGRP)  <------->   10.20.0.0/24
-                                        172.16.1.1/30 |  172.16.2.1/30
+```mermaid
+flowchart LR
+    OSPF["OSPF Domain (Area 0)<br/>192.168.10.0/24"]
+    ASBR["Redistribution Router (ASBR)<br/>Gi0/0 OSPF: 172.16.1.1/30<br/>Gi0/1 EIGRP: 172.16.2.1/30"]
+    EIGRP["EIGRP Domain (AS 100)<br/>10.20.0.0/24"]
+
+    OSPF <-->|"Gi0/0 (OSPF)"| ASBR
+    ASBR <-->|"Gi0/1 (EIGRP)"| EIGRP
 ```
 
 ### Seed Metrics & Protocol Requirements

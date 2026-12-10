@@ -43,12 +43,15 @@ BGP treats each Autonomous System as a single hop. Every advertised prefix — c
 
 If an eBGP speaker receives an update whose `AS_PATH` **already contains its own ASN**, it immediately discards the route to guarantee loop-free inter-AS routing.
 
-```text
-  [ AS 100 ] ---(10.10.10.0/24, AS_PATH: 100)---> [ AS 200 ]
-       ^                                               |
-       |                                    (AS_PATH: 200, 100)
-   DROPPED! (AS 100 already in path)                   v
-       +-------(AS_PATH: 300, 200, 100)----------- [ AS 300 ]
+```mermaid
+flowchart LR
+    AS100["AS 100<br/>Origin: 10.10.10.0/24"]
+    AS200["AS 200"]
+    AS300["AS 300"]
+
+    AS100 -->|"AS_PATH: 100"| AS200
+    AS200 -->|"AS_PATH: 200 100"| AS300
+    AS300 -.-x|"AS_PATH: 300 200 100<br/>DROPPED! (AS 100 already in path)"| AS100
 ```
 
 ### Transport & Message Types
@@ -83,17 +86,24 @@ stateDiagram-v2
 
 ## 3. eBGP vs iBGP Design & Topologies
 
-```text
-                             +---------------------------+
-                             |        AS 200 (ISP)       |
-                             |                           |
-  [ AS 100 ] ==== eBGP ====> | [ R1 ] <-- iBGP --> [ R2 ]| ==== eBGP ====> [ AS 300 ]
-  192.0.2.0/24               |   ^                   ^   |                 198.51.100.0/24
-                             |    \                 /    |
-                             |     iBGP (Full Mesh)      |
-                             |      v             v      |
-                             |         [ R3 ]            |
-                             +---------------------------+
+```mermaid
+flowchart LR
+    AS100["AS 100<br/>192.0.2.0/24"]
+
+    subgraph ISP["AS 200 (ISP — iBGP Full Mesh)"]
+        direction LR
+        R1["R1"]
+        R2["R2"]
+        R3["R3"]
+        R1 <-->|"iBGP"| R2
+        R1 <-->|"iBGP"| R3
+        R2 <-->|"iBGP"| R3
+    end
+
+    AS300["AS 300<br/>198.51.100.0/24"]
+
+    AS100 <==>|"eBGP"| R1
+    R2 <==>|"eBGP"| AS300
 ```
 
 | Characteristic | External BGP (eBGP) | Internal BGP (iBGP) |
@@ -176,16 +186,20 @@ A full mesh of $N$ iBGP routers requires $\frac{N(N-1)}{2}$ peering sessions (fo
 
 #### 1. Route Reflection (RFC 4456)
 
-```text
-          [ RR Client 1 ]                  [ RR Client 3 ]
-                 \                                /
-                  +--> [ Route Reflector 1 ] <---+
-                              ^
-                              | (iBGP Full Mesh between RRs)
-                              v
-                  +--> [ Route Reflector 2 ] <---+
-                 /                                \
-          [ RR Client 2 ]                  [ RR Client 4 ]
+```mermaid
+flowchart TD
+    C1["RR Client 1"]
+    C3["RR Client 3"]
+    RR1["Route Reflector 1"]
+    RR2["Route Reflector 2"]
+    C2["RR Client 2"]
+    C4["RR Client 4"]
+
+    C1 --> RR1
+    C3 --> RR1
+    RR1 <-->|"iBGP Full Mesh between RRs"| RR2
+    C2 --> RR2
+    C4 --> RR2
 ```
 
 - **Reflection Rules:**
@@ -196,15 +210,24 @@ A full mesh of $N$ iBGP routers requires $\frac{N(N-1)}{2}$ peering sessions (fo
 
 #### 2. BGP Confederations (RFC 5065)
 
-```text
-                +-------------------------------------------+
-                |          Public AS 100 (External)         |
-                |                                           |
-  [ AS 200 ] == | [ Sub-AS 65001 ] <---eBGP---> [ Sub-AS 65002 ] | == [ AS 300 ]
-                |    (R1 - R2)                   (R3 - R4)  |
-                +-------------------------------------------+
-                  Internal AS-Path: (65001 65002) -> Stripped to "100" externally!
+```mermaid
+flowchart LR
+    AS200["AS 200"]
+
+    subgraph PUB["Public AS 100 (External View)"]
+        direction LR
+        S1["Sub-AS 65001<br/>(R1 – R2)"]
+        S2["Sub-AS 65002<br/>(R3 – R4)"]
+        S1 <-->|"Confed eBGP"| S2
+    end
+
+    AS300["AS 300"]
+
+    AS200 <==>|"eBGP"| S1
+    S2 <==>|"eBGP"| AS300
 ```
+
+> **Note:** Internal Confederation AS-Path `(65001 65002)` is automatically stripped and advertised externally simply as **`AS 100`**.
 
 - Splits one large public AS into multiple private **Sub-AS (Mini-AS)** domains peered using Confederation eBGP.
 - External peers only see the main public AS (`100`); internal sub-AS paths appear in parentheses `(65001 65002)` and are stripped on exit.

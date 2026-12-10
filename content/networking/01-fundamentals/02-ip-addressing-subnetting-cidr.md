@@ -21,14 +21,13 @@ Every IPv4 address consists of two parts separated by the **subnet mask** (or **
 - **Network Portion**: Identifies the subnet (all `1` bits in the subnet mask).
 - **Host Portion**: Identifies an individual interface within that subnet (all `0` bits in the subnet mask).
 
-```text
-  IPv4 Address :   192     .   168     .    10     .    25
-  Binary       : 11000000  . 10101000  . 00001010  . 00011001
-  Subnet Mask  : 11111111  . 11111111  . 11111111  . 00000000   (255.255.255.0 = /24)
-                 |<--------- Network (24 bits) ------>|<Host>|
-  Network ID   :   192     .   168     .    10     .     0      (Host bits = all 0s)
-  Broadcast IP :   192     .   168     .    10     .   255      (Host bits = all 1s)
-```
+| Component | Octet 1 (Network) | Octet 2 (Network) | Octet 3 (Network) | Octet 4 (Host) | Notes |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **IPv4 Address** | `192` | `168` | `10` | `25` | Dotted decimal |
+| **Binary** | `11000000` | `10101000` | `00001010` | `00011001` | 32 bits total (4 × 8 bits) |
+| **Subnet Mask** | `11111111` | `11111111` | `11111111` | `00000000` | `255.255.255.0` (`/24` = 24 network bits, 8 host bits) |
+| **Network ID** | `192` | `168` | `10` | `0` | Host bits = all `0`s |
+| **Broadcast IP** | `192` | `168` | `10` | `255` | Host bits = all `1`s |
 
 ### Binary Positional Weights (Single Octet)
 
@@ -160,17 +159,14 @@ When `Host A` (`192.168.10.10/24`) sends a packet to a destination IP:
 
 **ARP** (EtherType `0x0806`) dynamically maps a known IPv4 address to an unknown Layer 2 MAC address within the local broadcast domain:
 
-```text
-  Host A (192.168.10.10)                              Gateway R1 (192.168.10.1)
-  MAC: AA:AA:AA:AA:AA:AA                              MAC: BB:BB:BB:BB:BB:BB
-         |                                                       |
-         |--- 1. ARP Request (Broadcast FF:FF:FF:FF:FF:FF) ----->|
-         |       "Who has 192.168.10.1? Tell 192.168.10.10"      |
-         |                                                       |
-         |<-- 2. ARP Reply (Unicast to AA:AA:AA:AA:AA:AA) -------|
-         |       "192.168.10.1 is at BB:BB:BB:BB:BB:BB"          |
-         |                                                       |
-         |   [Host A caches 192.168.10.1 -> BB:BB:BB:BB:BB:BB]   |
+```mermaid
+sequenceDiagram
+    participant HostA as Host A (192.168.10.10)<br/>MAC: AA:AA:AA:AA:AA:AA
+    participant GW as Gateway R1 (192.168.10.1)<br/>MAC: BB:BB:BB:BB:BB:BB
+
+    HostA->>GW: 1. ARP Request (Broadcast FF:FF:FF:FF:FF:FF)<br/>"Who has 192.168.10.1? Tell 192.168.10.10"
+    GW->>HostA: 2. ARP Reply (Unicast to AA:AA:AA:AA:AA:AA)<br/>"192.168.10.1 is at BB:BB:BB:BB:BB:BB"
+    Note over HostA: Caches 192.168.10.1 -> BB:BB:BB:BB:BB:BB in ARP table
 ```
 
 > **ARP Security Note:** On MikroTik RouterOS, setting an interface to `arp=reply-only` combined with DHCP static leases (`add-arp=yes`) restricts Layer 2 access solely to IP/MAC pairs explicitly registered in the router's ARP table.

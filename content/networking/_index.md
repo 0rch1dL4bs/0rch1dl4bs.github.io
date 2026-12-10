@@ -14,35 +14,15 @@ This section progresses from **networking fundamentals** to **enterprise routing
 
 ## Knowledge Map (Fundamental → Advanced)
 
-```text
-┌──────────────────────────────────────────────────────────────────────────────┐
-│                     ORCHIDLABS NETWORKING TRACK                              │
-├──────────────────────────────────────────────────────────────────────────────┤
-│  01. NETWORKING FUNDAMENTALS  (Beginner)                                     │
-│      OSI/TCP-IP · IPv4/CIDR/IPv6 · Switching/VLAN/CSS · RouterOS & IOS       │
-│      └─ 4 Switching Labs: VLAN, Trunking, EtherChannel, CDP/LLDP             │
-│                                   │                                          │
-│                                   ▼                                          │
-│  02. ROUTING & SWITCHING      (Beginner → Advanced / MTCNA·MTCRE·MTCINE·CCNA)│
-│      Static/Policy/Failover · OSPF · EIGRP/HSRP · BGP · MPLS · CLI Reference │
-│      └─ 1 Routing Lab: Single-Area OSPF                                      │
-│                                   │                                          │
-│                                   ▼                                          │
-│  03. NETWORK SERVICES         (Beginner → Advanced)                          │
-│      DHCP/ARP · DNS/DoH/DDNS · NTP · NAT/PAT · Load Balancing (ECMP/PCC/Nth) │
-│      & QoS (Simple Queue, PCQ, HTB Queue Tree)                               │
-│      └─ 5 Services Labs: DHCP Relay, NTP, Static NAT, Dynamic NAT, PAT       │
-│                                   │                                          │
-│                                   ▼                                          │
-│  04. NETWORK SECURITY         (Beginner → Advanced)                          │
-│      Zero Trust · MikroTik Firewall & Cisco ACLs · pfSense · FortiGate NGFW  │
-│      (Modes, Mini DC LACP/VIP, VDOM/HA/SD-WAN) · VPN & Tunneling             │
-│      └─ 3 Security Labs: Standard ACL, Extended ACL, pfSense DoS Defense     │
-│                                   │                                          │
-│                                   ▼                                          │
-│  05. MONITORING & OBSERVABILITY (Beginner → Intermediate)                    │
-│      Diagnostics & Troubleshooting Workflows (MikroTik · Cisco · FortiGate)  │
-└──────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    S1["01. NETWORKING FUNDAMENTALS (Beginner)<br/>OSI/TCP-IP · IPv4/CIDR/IPv6 · Switching/VLAN/CSS · RouterOS & IOS<br/>4 Switching Labs: VLAN · Trunking · EtherChannel · CDP/LLDP"]
+    S2["02. ROUTING & SWITCHING (Beginner → Advanced · MTCNA · MTCRE · MTCINE · CCNA)<br/>Static/Policy/Failover · OSPF · EIGRP/HSRP · BGP · MPLS · CLI Reference<br/>1 Routing Lab: Multi-Area OSPF"]
+    S3["03. NETWORK SERVICES (Beginner → Advanced)<br/>DHCP/ARP · DNS/DoH/DDNS · NTP · NAT/PAT · Load Balancing (ECMP/PCC/Nth) & QoS (PCQ/HTB)<br/>5 Services Labs: DHCP Relay · NTP · Static NAT · Dynamic NAT · PAT"]
+    S4["04. NETWORK SECURITY (Beginner → Advanced)<br/>Zero Trust · MikroTik Firewall & Cisco ACLs · pfSense · FortiGate NGFW (VDOM/HA/SD-WAN) · VPN<br/>3 Security Labs: Standard ACL · Extended ACL · pfSense DoS Defense"]
+    S5["05. MONITORING & OBSERVABILITY (Beginner → Intermediate)<br/>Diagnostics & Troubleshooting Workflows (MikroTik · Cisco · FortiGate)"]
+
+    S1 --> S2 --> S3 --> S4 --> S5
 ```
 
 ---

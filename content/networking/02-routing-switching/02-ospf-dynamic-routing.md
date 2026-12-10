@@ -60,25 +60,29 @@ stateDiagram-v2
 
 Dividing large OSPF domains into **Areas** (32-bit IDs like `0.0.0.0` or integer `0`) limits LSA flooding and SPF recalculation scope.
 
-```text
-                      +--------------------+
-                      |    External AS     |
-                      | (Internet / BGP)   |
-                      +---------+----------+
-                                |
-                           [  ASBR  ]  (Redistributes external/default routes)
-                                |
-           +--------------------+--------------------+
-           |              Area 0 (Backbone)          |
-           |             [ Backbone Router ]         |
-           +--------+-----------------------+--------+
-                    |                       |
-                [  ABR  ]               [  ABR  ]
-                    |                       |
-          +---------+---------+   +---------+---------+
-          |      Area 1       |   |      Area 2       |
-          |  [ Internal Rtr ] |   |  [ Internal Rtr ] |
-          +-------------------+   +-------------------+
+```mermaid
+flowchart TD
+    EXT["External AS<br/>(Internet / BGP)"]
+    ASBR["ASBR<br/>(Redistributes External / Default Routes)"]
+
+    subgraph A0["Area 0 (Backbone)"]
+        BB["Backbone Router"]
+    end
+
+    ABR1["ABR 1"]
+    ABR2["ABR 2"]
+
+    subgraph A1["Area 1"]
+        IR1["Internal Router"]
+    end
+
+    subgraph A2["Area 2"]
+        IR2["Internal Router"]
+    end
+
+    EXT <--> ASBR <--> BB
+    BB <--> ABR1 <--> IR1
+    BB <--> ABR2 <--> IR2
 ```
 
 **Router Roles:**
@@ -133,20 +137,15 @@ OSPF selects the path with the **lowest cumulative Cost**:
 
 All three routers operate in Backbone **Area `0.0.0.0`**, using `/30` transit links configured as **Point-to-Point** (eliminating DR/BDR wait timers) and **Passive Interfaces** on user LANs so end hosts cannot inject rogue OSPF Hellos.
 
-```text
-                             [ Router 1 (R1) ]
-                     Lo0: 1.1.1.1/32  |  LAN: 192.168.1.1/24
-                            /                 \
-           ether1 / Gi0/0                         ether2 / Gi0/1
-           10.12.12.1/30                          10.13.13.1/30
-               (Cost 10)                             (Cost 10)
-                  /                                     \
-           10.12.12.2/30                          10.13.13.2/30
-           ether1 / Gi0/0                         ether1 / Gi0/0
-      [ Router 2 (R2) ] -------------------------- [ Router 3 (R3) ]
-      Lo0: 2.2.2.2/32    ether2/Gi0/1    ether2/Gi0/1  Lo0: 3.3.3.3/32
-      LAN: 192.168.2.1/24  10.23.23.1/30  10.23.23.2/30  LAN: 192.168.3.1/24
-                                 (Cost 10)
+```mermaid
+flowchart TD
+    R1["Router 1 (R1)<br/>Lo0: 1.1.1.1/32 · LAN: 192.168.1.1/24"]
+    R2["Router 2 (R2)<br/>Lo0: 2.2.2.2/32 · LAN: 192.168.2.1/24"]
+    R3["Router 3 (R3)<br/>Lo0: 3.3.3.3/32 · LAN: 192.168.3.1/24"]
+
+    R1 <-->|"ether1/Gi0/0 (.1) ↔ ether1/Gi0/0 (.2)<br/>10.12.12.0/30 · Cost 10"| R2
+    R1 <-->|"ether2/Gi0/1 (.1) ↔ ether1/Gi0/0 (.2)<br/>10.13.13.0/30 · Cost 10"| R3
+    R2 <-->|"ether2/Gi0/1 (.1) ↔ ether2/Gi0/1 (.2)<br/>10.23.23.0/30 · Cost 10"| R3
 ```
 
 ---

@@ -43,31 +43,33 @@ Each layer provides a well-defined service to the layer directly above it and re
 
 When an application sends data, each layer adds its own protocol header (and at Layer 2, a trailer) as the payload moves **down** the stack (**encapsulation**). As the receiving host moves the data **up** the stack from Layer 1 to Layer 7, each layer inspects and **strips** its corresponding header (**decapsulation**).
 
-```text
-  SENDER (Encapsulation: L7 -> L1)                        RECEIVER (Decapsulation: L1 -> L7)
-  ================================                        ==================================
+```mermaid
+flowchart LR
+    subgraph SND["Sender — Encapsulation (L7 → L1)"]
+        direction TB
+        S7["L7–L5: Application Data"]
+        S4["L4 Segment / Datagram<br/>[ TCP/UDP | Data ]"]
+        S3["L3 Packet<br/>[ IP | TCP/UDP | Data ]"]
+        S2["L2 Frame<br/>[ Eth | IP | TCP/UDP | Data | FCS ]"]
+        S7 -->|"Add L4 Header"| S4
+        S4 -->|"Add L3 Header"| S3
+        S3 -->|"Add L2 Header + FCS"| S2
+    end
 
-  +-----------------------------+                         +-----------------------------+
-  | L7-L5: Application Data     |                         | L7-L5: Application Data     |
-  +-----------------------------+                         +-----------------------------+
-                 |  Add L4 Header                                        ^  Strip L4 Header
-                 v                                                       |
-  +--------+--------------------+                         +--------+--------------------+
-  | TCP/UDP| Application Data   |  <-- Segment/Datagram   | TCP/UDP| Application Data   |
-  +--------+--------------------+                         +--------+--------------------+
-                 |  Add L3 Header                                        ^  Strip L3 Header
-                 v                                                       |
-  +----+--------+---------------+                         +----+--------+---------------+
-  | IP | TCP/UDP| Data          |  <-- Packet             | IP | TCP/UDP| Data          |
-  +----+--------+---------------+                         +----+--------+---------------+
-                 |  Add L2 Header + FCS                                  ^  Verify FCS & Strip L2
-                 v                                                       |
-  +-----+----+--------+----+----+                         +-----+----+--------+----+----+
-  | Eth | IP | TCP/UDP|Data|FCS |  <-- Frame              | Eth | IP | TCP/UDP|Data|FCS |
-  +-----+----+--------+----+----+                         +-----+----+--------+----+----+
-                 |  Serialize to Bits                                    ^  Receive Bits
-                 v                                                       |
-  ========[ 010110100110... Physical Medium (Copper / Fiber / RF) ]======+
+    PHY["L1 Physical Medium<br/>01011010... (Copper · Fiber · RF)"]
+
+    subgraph RCV["Receiver — Decapsulation (L1 → L7)"]
+        direction BT
+        R2["L2 Frame<br/>[ Eth | IP | TCP/UDP | Data | FCS ]"]
+        R3["L3 Packet<br/>[ IP | TCP/UDP | Data ]"]
+        R4["L4 Segment / Datagram<br/>[ TCP/UDP | Data ]"]
+        R7["L7–L5: Application Data"]
+        R2 -->|"Verify FCS & Strip L2"| R3
+        R3 -->|"Strip L3 Header"| R4
+        R4 -->|"Strip L4 Header"| R7
+    end
+
+    S2 -->|"Serialize to Bits"| PHY -->|"Receive Bits"| R2
 ```
 
 > **What Happens at Intermediate Devices?**
@@ -80,12 +82,10 @@ When an application sends data, each layer adds its own protocol header (and at 
 
 ### 4.1 Ethernet II Frame Header (Layer 2)
 
-```text
-+----------+-----+----------------+----------------+-----------+------------------+-------+
-| Preamble | SFD | Dest MAC       | Src MAC        | EtherType | Payload (Data)   |  FCS  |
-| 7 Bytes  | 1 B | 6 Bytes        | 6 Bytes        | 2 Bytes   | 46 - 1500 Bytes  | 4 B   |
-+----------+-----+----------------+----------------+-----------+------------------+-------+
-```
+| Field | Preamble | SFD | Dest MAC | Src MAC | EtherType | Payload (Data) | FCS (CRC-32) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Size** | 7 Bytes | 1 Byte | 6 Bytes | 6 Bytes | 2 Bytes | 46 – 1500 Bytes | 4 Bytes |
+| **Role** | Clock sync | Frame start (`10101011`) | Target L2 address | Sender L2 address | L3 protocol (`0x0800` IPv4, `0x86DD` IPv6, `0x8100` 802.1Q) | Encapsulated L3 packet | Frame integrity check |
 
 - **Preamble (7 B) & SFD (1 B):** Alternating `10101010` bits followed by `10101011` to synchronize receiver clocks and mark frame start.
 - **Destination / Source MAC (6 B each):** 48-bit hexadecimal hardware addresses (e.g., `00:11:22:DD:EE:FF`). The first 24 bits are the vendor OUI; the broadcast MAC is `FF:FF:FF:FF:FF:FF`.
@@ -97,23 +97,14 @@ When an application sends data, each layer adds its own protocol header (and at 
 
 Standard IPv4 headers are **20 bytes** (without optional fields).
 
-```text
- 0                   1                   2                   3
- 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|Version|  IHL  |  DSCP / ECN   |          Total Length         |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|         Identification        |Flags|     Fragment Offset     |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|  Time to Live |   Protocol    |        Header Checksum        |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                       Source IP Address                       |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                    Destination IP Address                     |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                    Options (if IHL > 5)                       |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-```
+| Word (32-bit) | Bits 0–3 | Bits 4–7 | Bits 8–15 | Bits 16–18 | Bits 19–31 |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **Row 1** | **Version** (4b) | **IHL** (4b) | **DSCP / ECN** (8b) | **Total Length** (16b — bits 16–31) | *(cont.)* |
+| **Row 2** | **Identification** (16b — bits 0–15) | *(cont.)* | *(cont.)* | **Flags** (3b) | **Fragment Offset** (13b) |
+| **Row 3** | **Time to Live (TTL)** (8b — bits 0–7) | *(cont.)* | **Protocol** (8b) | **Header Checksum** (16b — bits 16–31) | *(cont.)* |
+| **Row 4** | **Source IP Address** (32 bits) | *(cont.)* | *(cont.)* | *(cont.)* | *(cont.)* |
+| **Row 5** | **Destination IP Address** (32 bits) | *(cont.)* | *(cont.)* | *(cont.)* | *(cont.)* |
+| **Row 6+** | **Options** (0–40 bytes, present only if `IHL > 5`) | *(cont.)* | *(cont.)* | *(cont.)* | *(cont.)* |
 
 | Field | Size | Engineering Role |
 |-------|------|------------------|
@@ -138,33 +129,20 @@ Standard IPv4 headers are **20 bytes** (without optional fields).
 
 **TCP Header (20 bytes minimum)** carries sequence numbers, acknowledgment numbers, control flags (`SYN`, `ACK`, `FIN`, `RST`, `PSH`, `URG`), and a receive window size for reliable delivery:
 
-```text
- 0                   1                   2                   3
- 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|          Source Port          |       Destination Port        |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                        Sequence Number                        |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                    Acknowledgment Number                      |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-| Offset| Res |C|E|U|A|P|R|S|F|            Window Size          |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|           Checksum            |         Urgent Pointer        |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-```
+| Word (32-bit) | Bits 0–15 | Bits 16–31 |
+| :---: | :--- | :--- |
+| **Row 1** | **Source Port** (16 bits) | **Destination Port** (16 bits) |
+| **Row 2** | **Sequence Number** (32 bits) | *(spans bits 0–31)* |
+| **Row 3** | **Acknowledgment Number** (32 bits) | *(spans bits 0–31)* |
+| **Row 4** | **Data Offset** (4b) · **Reserved** (4b) · **Flags** (`C E U A P R S F`, 8b) | **Window Size** (16 bits) |
+| **Row 5** | **Checksum** (16 bits) | **Urgent Pointer** (16 bits) |
 
 **UDP Header (8 bytes fixed)** omits state tracking, sequencing, and flow control for minimal overhead and low latency:
 
-```text
- 0                   1                   2                   3
- 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|          Source Port          |       Destination Port        |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|            Length             |           Checksum            |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-```
+| Word (32-bit) | Bits 0–15 | Bits 16–31 |
+| :---: | :--- | :--- |
+| **Row 1** | **Source Port** (16 bits) | **Destination Port** (16 bits) |
+| **Row 2** | **Length** (16 bits — header + payload) | **Checksum** (16 bits) |
 
 ---
 

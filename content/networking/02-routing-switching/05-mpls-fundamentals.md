@@ -29,14 +29,10 @@ Because MPLS inserts a **32-bit (4-byte) shim header** between Layer 2 (Ethernet
 
 ### 32-Bit MPLS Shim Header Format
 
-```text
- 0                   1                   2                   3
- 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                Label (20 bits)                |EXP/TC|S| TTL  |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-| <--- 20-bit Label Value ---> | 3b QoS | 1b BoS | 8-bit TTL   |
-```
+| Bit Range | 0 – 19 (20 bits) | 20 – 22 (3 bits) | 23 (1 bit) | 24 – 31 (8 bits) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Field** | **Label** | **TC / EXP** | **S (BoS)** | **TTL** |
+| **Purpose** | 20-bit MPLS label value | QoS / Traffic Class (CoS) | Bottom of Stack flag (`1` = last label) | Time to Live (loop prevention) |
 
 - **Label (20 bits):** Identifies the FEC / next-hop forwarding entry (values `0–1,048,575`). Values **`0–15`** are reserved:
   - **`0`**: IPv4 Explicit Null
@@ -64,13 +60,23 @@ Every MPLS label adds **4 bytes** to the frame. If transit interfaces keep a str
 
 ### MPLS Backbone Topology & Label Operations
 
-```text
-                |<====================== MPLS Domain (LSP) ======================>|
+```mermaid
+flowchart LR
+    CEA["CE-A<br/>IP Packet → 192.168.2.0/24"]
 
-[ CE-A ] -----> [ PE-1 (Ingress LER) ] ---> [ P-1 (LSR) ] ---> [ P-2 (LSR) ] ---> [ PE-2 (Egress LER) ] -----> [ CE-B ]
-IP Packet       1. Lookup IP FIB            2. Label SWAP      3. PHP POP!        4. Lookup IP FIB             IP Packet
-192.168.2.0/24  PUSH Label 21               In: 21 -> Out: 22  In: 22 -> Impl-Null (Receives pure IP)          192.168.2.0/24
-                Lo0: 1.1.1.1/32             Lo0: 2.2.2.2/32    Lo0: 3.3.3.3/32    Lo0: 4.4.4.4/32
+    subgraph MPLS["MPLS Domain (Label Switched Path / LSP)"]
+        direction LR
+        PE1["PE-1 (Ingress LER)<br/>Lo0: 1.1.1.1/32<br/>1. Lookup IP FIB<br/>PUSH Label 21"]
+        P1["P-1 (LSR)<br/>Lo0: 2.2.2.2/32<br/>2. Label SWAP<br/>In: 21 → Out: 22"]
+        P2["P-2 (LSR)<br/>Lo0: 3.3.3.3/32<br/>3. PHP POP!<br/>In: 22 → Impl-Null"]
+        PE2["PE-2 (Egress LER)<br/>Lo0: 4.4.4.4/32<br/>4. Lookup IP FIB<br/>(Receives Pure IP)"]
+        PE1 --> P1 --> P2 --> PE2
+    end
+
+    CEB["CE-B<br/>IP Packet → 192.168.2.0/24"]
+
+    CEA --> PE1
+    PE2 --> CEB
 ```
 
 **Router Roles:**

@@ -15,19 +15,14 @@ In this lab, you inspect the default VLAN database on a Cisco IOS switch, discov
 
 ## 2. Lab Topology
 
-```text
-                       +---------------------+
-                       |         SW1         |
-       (Unused) Gi0/0 -|  Default VLAN 1:    |- Gi0/3  (Target access port
-                       |  Gi0/0 - Gi0/3      |          for VLAN 100 test)
-                       +----+-----------+----+
-                            |           |
-                       Gi0/1|           |Gi0/2
-                            |           |
-                       Gi0/1|           |Gi0/1
-                   +--------+---+   +---+--------+
-                   |    SW2     |   |    SW3     |
-                   +------------+   +------------+
+```mermaid
+flowchart TD
+    SW1["SW1<br/>Default VLAN 1: Gi0/0 – Gi0/3<br/>Gi0/0: Unused · Gi0/3: Target Access Port (VLAN 100 test)"]
+    SW2["SW2"]
+    SW3["SW3"]
+
+    SW1 ---|"Gi0/1 ↔ Gi0/1"| SW2
+    SW1 ---|"Gi0/2 ↔ Gi0/1"| SW3
 ```
 
 | Device | Interface | Connected To / Role |

@@ -25,14 +25,26 @@ To master Cisco IOS's multiple OSPF interface-matching techniques, each router i
 
 ## 2. Topology
 
-```text
-|<=============== OSPF Area 1 ===============>|           |<=============== OSPF Area 0 (Backbone) ===============>|
+```mermaid
+flowchart LR
+    subgraph A1["OSPF Area 1"]
+        direction LR
+        LAN1["Stub LAN<br/>192.0.2.0/24"]
+        R1["R1<br/>Gi0/1: 192.0.2.1/24<br/>Gi0/0: 10.1.1.1/24"]
+    end
 
- 192.0.2.0/24           10.1.1.0/24                           172.16.1.0/24                 192.168.1.0/24
-   (Stub LAN)          (Transit Link)                        (Transit Link)                   (Stub LAN)
-      |            .1                  .2               .1                    .2                   |
-      +--- Gi0/1 [ R1 ] Gi0/0 ---- Gi0/0 [ R2 (ABR) ] Gi0/1 ---- Gi0/0 [ R3 ] Gi0/1 ---------------+
-         192.0.2.1/24  10.1.1.1/24  10.1.1.2/24  172.16.1.1/24  172.16.1.2/24  192.168.1.1/24
+    R2["R2 (ABR)<br/>Gi0/0 (Area 1): 10.1.1.2/24<br/>Gi0/1 (Area 0): 172.16.1.1/24"]
+
+    subgraph A0["OSPF Area 0 (Backbone)"]
+        direction LR
+        R3["R3<br/>Gi0/0: 172.16.1.2/24<br/>Gi0/1: 192.168.1.1/24"]
+        LAN3["Stub LAN<br/>192.168.1.0/24"]
+    end
+
+    LAN1 --- R1
+    R1 <-->|"10.1.1.0/24 Transit"| R2
+    R2 <-->|"172.16.1.0/24 Transit"| R3
+    R3 --- LAN3
 ```
 
 | Router | Role | Interface | IP Address / Mask | OSPF Area |

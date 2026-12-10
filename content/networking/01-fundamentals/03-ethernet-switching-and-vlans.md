@@ -43,21 +43,19 @@ A switch maintains a **MAC Address Table** (also called the Forwarding Database 
 
 When a frame traverses an **802.1Q Trunk** link between switches or to a router, a **4-byte 802.1Q tag** is inserted between the Source MAC and EtherType:
 
-```text
-Standard Ethernet Frame:
-+-----------+-----------+-----------+--------------------+-------+
-| Dest MAC  |  Src MAC  | EtherType |      Payload       |  FCS  |
-|  6 Bytes  |  6 Bytes  |  2 Bytes  |   46 - 1500 Bytes  |  4 B  |
-+-----------+-----------+-----------+--------------------+-------+
+| Frame Type | Dest MAC | Src MAC | 802.1Q Tag | EtherType | Payload | FCS |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Standard Ethernet** | 6 Bytes | 6 Bytes | *—* | 2 Bytes | 46 – 1500 Bytes | 4 Bytes |
+| **IEEE 802.1Q Tagged (+4 B)** | 6 Bytes | 6 Bytes | **4 Bytes** *(inserted)* | 2 Bytes | 46 – 1500 Bytes | 4 Bytes |
 
-IEEE 802.1Q Tagged Frame (+4 Bytes):
-+-----------+-----------+-------------------+-----------+--------------------+-------+
-| Dest MAC  |  Src MAC  |  802.1Q Tag (4B)  | EtherType |      Payload       |  FCS  |
-+-----------+-----------+-------------------+-----------+--------------------+-------+
-                         |                  |
-                         +--- TPID: 0x8100 (2B)
-                         +--- PCP (3b) | DEI (1b) | VID: 1-4094 (12b)
-```
+**4-Byte 802.1Q Tag Breakdown:**
+
+| Sub-Field | Size | Value / Purpose |
+| :--- | :---: | :--- |
+| **TPID** (Tag Protocol Identifier) | 16 bits (2 B) | Fixed `0x8100` (signals an 802.1Q-tagged frame) |
+| **PCP** (Priority Code Point) | 3 bits | IEEE 802.1p Class of Service / QoS priority (`0`–`7`) |
+| **DEI** (Drop Eligible Indicator) | 1 bit | Marks frames eligible to drop under congestion |
+| **VID** (VLAN Identifier) | 12 bits | VLAN ID (`1`–`4094`; `0` and `4095` reserved) |
 
 - **Access Port (Untagged):** Connects to end devices (PCs, servers, printers). Strips the 802.1Q tag on egress and assigns the port's **PVID (Port VLAN ID)** on ingress.
 - **Trunk Port (Tagged):** Carries traffic for multiple VLANs between switches, routers, hypervisors, or multi-SSID APs.
@@ -69,27 +67,18 @@ Because each VLAN is an independent Layer 3 subnet, hosts in different VLANs can
 - **Router-on-a-Stick (RoAS):** A single physical trunk connects an L2 switch to a router configured with one logical 802.1Q subinterface/VLAN interface per VLAN.
 - **Layer 3 Switch SVI (Switch Virtual Interface):** Routing occurs inside the switch ASIC via virtual `interface vlan <id>` gateways—far faster than RoAS for heavy east-west traffic.
 
-```text
-                        +-----------------------------------+
-                        |     Core Router / L3 Gateway      |
-                        |  VLAN 10 (MGMT): 192.168.10.1/24  |
-                        |  VLAN 20 (PROD): 192.168.20.1/24  |
-                        |  VLAN 30 (DB)  : 192.168.30.1/24  |
-                        +-----------------+-----------------+
-                                          |
-                              802.1Q Trunk (Tagged 10, 20, 30)
-                                          |
-                        +-----------------+-----------------+
-                        |      Access / Distribution SW     |
-                        +-----+-----------+-----------+-----+
-                              |           |           |
-                      Access VLAN 10  Access VLAN 20  Access VLAN 30
-                      (Untagged)      (Untagged)      (Untagged)
-                              |           |           |
-                         +----+----+ +----+----+ +----+----+
-                         | Admin   | | App Srv | | DB Srv  |
-                         | .10.10  | | .20.10  | | .30.10  |
-                         +---------+ +---------+ +---------+
+```mermaid
+flowchart TD
+    R["Core Router / L3 Gateway<br/>VLAN 10 (MGMT): 192.168.10.1/24<br/>VLAN 20 (PROD): 192.168.20.1/24<br/>VLAN 30 (DB): 192.168.30.1/24"]
+    SW["Access / Distribution Switch"]
+    H1["Admin Workstation<br/>192.168.10.10"]
+    H2["App Server<br/>192.168.20.10"]
+    H3["DB Server<br/>192.168.30.10"]
+
+    R <-->|"802.1Q Trunk (Tagged 10, 20, 30)"| SW
+    SW ---|"Access VLAN 10 (Untagged)"| H1
+    SW ---|"Access VLAN 20 (Untagged)"| H2
+    SW ---|"Access VLAN 30 (Untagged)"| H3
 ```
 
 ---
@@ -219,18 +208,20 @@ set ether3 vlan-mode=secure vlan-header=always-strip default-vlan-id=20
 
 In co-location racks and small-to-medium data centers, MikroTik divides routing and switching cleanly across three hardware families in a **Top-of-Rack (ToR)** or **End-of-Row (EoR)** architecture:
 
-```text
-  [ Internet / Upstream ]
-             |
-   +---------+---------+
-   |   MikroTik CCR    |  <-- Core/Edge Router (BGP, Firewall, NAT, Inter-VLAN L3)
-   +---------+---------+
-             |  802.3ad LACP Trunk (VLAN 10 Mgmt, VLAN 20 Prod, VLAN 30 Storage/DB)
-   +---------+---------+
-   | MikroTik CRS/CSS  |  <-- ToR L2 Switch (Wire-speed Switching, VLANs, RSTP, Port Isolation)
-   +----+----+----+----+
-        |    |    |
-     [Node1][Node2][Node3]  (Bare Metal / Hypervisors / Containers)
+```mermaid
+flowchart TD
+    INET["Internet / Upstream ISP"]
+    CCR["MikroTik CCR<br/>Core/Edge Router (BGP · Firewall · NAT · Inter-VLAN L3)"]
+    CRS["MikroTik CRS / CSS<br/>ToR L2 Switch (Wire-Speed Switching · VLANs · RSTP · Port Isolation)"]
+    N1["Node 1<br/>(Bare Metal / Hypervisor)"]
+    N2["Node 2<br/>(Hypervisor)"]
+    N3["Node 3<br/>(Containers / Storage)"]
+
+    INET <--> CCR
+    CCR <-->|"802.3ad LACP Trunk (VLAN 10 Mgmt · 20 Prod · 30 Storage/DB)"| CRS
+    CRS --- N1
+    CRS --- N2
+    CRS --- N3
 ```
 
 | Feature | CSS Series (Cloud Smart Switch) | CRS3xx / CRS5xx (Cloud Router Switch) | CCR Series (Cloud Core Router) |

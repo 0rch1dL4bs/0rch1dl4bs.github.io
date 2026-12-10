@@ -15,23 +15,14 @@ In this lab, you configure **IEEE 802.1Q** inter-switch trunk links across three
 
 ## 2. Lab Topology
 
-```text
-                       +-----------------------------+
-                       |             SW1             |
-                       |   Gi0/1-2: dot1q            |
-                       |   mode dynamic desirable    |
-                       +------+---------------+------+
-                              |               |
-                         Gi0/1|               |Gi0/2
-                              | 802.1Q Trunk  | 802.1Q Trunk
-                              | (DTP Active)  | (DTP -> Static)
-                         Gi0/1|               |Gi0/1
-                 +------------+---+       +---+------------+
-                 |      SW2       |       |      SW3       |
-                 | Gi0/1: dot1q   |       | Gi0/1: dot1q   |
-                 | mode dynamic   |       | mode trunk     |
-                 | auto           |       | (static)       |
-                 +----------------+       +----------------+
+```mermaid
+flowchart TD
+    SW1["SW1<br/>Gi0/1–2: dot1q<br/>mode dynamic desirable"]
+    SW2["SW2<br/>Gi0/1: dot1q<br/>mode dynamic auto"]
+    SW3["SW3<br/>Gi0/1: dot1q<br/>mode trunk (static)"]
+
+    SW1 <-->|"Gi0/1 ↔ Gi0/1<br/>802.1Q Trunk (DTP Active)"| SW2
+    SW1 <-->|"Gi0/2 ↔ Gi0/1<br/>802.1Q Trunk (DTP → Static)"| SW3
 ```
 
 | Link | Local End | Remote End | Expected Result |

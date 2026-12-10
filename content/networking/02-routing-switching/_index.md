@@ -34,17 +34,12 @@ Every technical module pairs vendor-neutral protocol theory with separated, side
 
 ## Vendor Architecture Coverage
 
-```text
-+-------------------------------------------------------------------------+
-|                    Study Area 02: Multi-Vendor Scope                    |
-+------------------------------------+------------------------------------+
-|        MikroTik RouterOS           |             Cisco IOS              |
-|  - RouterOS v6 (legacy syntax)     |  - Enterprise IOS / IOS-XE CLI     |
-|  - RouterOS v7 (modern FIB/BGP/    |  - Static, Floating Static, IP SLA |
-|    OSPF templates & filter rules)  |  - Multi-area OSPF & EIGRP DUAL    |
-|  - MTCNA -> MTCRE -> MTCINE depth  |  - HSRP, BGP & MPLS LDP            |
-+------------------------------------+------------------------------------+
-```
+| MikroTik RouterOS | Cisco IOS / IOS-XE |
+| :--- | :--- |
+| RouterOS v6 (legacy syntax) | Enterprise IOS / IOS-XE CLI |
+| RouterOS v7 (modern FIB, BGP, OSPF templates & filter rules) | Static, Floating Static & IP SLA |
+| MTCNA → MTCRE → MTCINE depth | Multi-Area OSPF & EIGRP DUAL |
+| Policy Routing, Failover & MPLS LDP | HSRP, BGP & MPLS LDP |
 
 ## Study Roadmap & Upcoming Modules
 

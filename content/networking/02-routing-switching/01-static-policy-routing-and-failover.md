@@ -79,10 +79,16 @@ Static routing requires **bidirectional reachability**: R1 must know how to reac
 
 ### Two-Router Static Routing Topology
 
-```text
-[ PC-1 ]                   [ Router 1 (R1) ]                      [ Router 2 (R2) ]                   [ PC-2 ]
-192.168.1.2/24 ------> eth2/Gi0/1      eth1/Gi0/0 <----------> eth1/Gi0/0      eth2/Gi0/1 <------ 192.168.2.2/24
-GW: 192.168.1.1        192.168.1.1/24  10.10.10.1/30           10.10.10.2/30   192.168.2.1/24     GW: 192.168.2.1
+```mermaid
+flowchart LR
+    PC1["PC-1<br/>192.168.1.2/24<br/>GW: 192.168.1.1"]
+    R1["Router 1 (R1)<br/>LAN: eth2/Gi0/1 (192.168.1.1/24)<br/>WAN: eth1/Gi0/0 (10.10.10.1/30)"]
+    R2["Router 2 (R2)<br/>WAN: eth1/Gi0/0 (10.10.10.2/30)<br/>LAN: eth2/Gi0/1 (192.168.2.1/24)"]
+    PC2["PC-2<br/>192.168.2.2/24<br/>GW: 192.168.2.1"]
+
+    PC1 <--> R1
+    R1 <-->|"10.10.10.0/30 Transit"| R2
+    R2 <--> PC2
 ```
 
 ### MikroTik RouterOS Configuration
@@ -156,12 +162,19 @@ Standard destination-based routing forwards all traffic solely by destination IP
 
 **Scenario:** Corporate LAN (`192.168.10.0/24`) exits via **ISP-1** (`10.1.1.1`), while Guest Wi-Fi (`192.168.20.0/24`) must always exit via **ISP-2** (`10.2.2.1`).
 
-```text
-                                     +---> WAN1 (10.1.1.2/30) ---> ISP-1 GW (10.1.1.1) ---> [ Internet ]
-[ Corp LAN:  192.168.10.0/24 ] ---+  |
-                                  +--+ [ Edge Router ]
-[ Guest LAN: 192.168.20.0/24 ] ---+  |
-                                     +---> WAN2 (10.2.2.2/30) ---> ISP-2 GW (10.2.2.1) ---> [ Internet ]
+```mermaid
+flowchart LR
+    CORP["Corp LAN<br/>192.168.10.0/24"]
+    GUEST["Guest LAN<br/>192.168.20.0/24"]
+    EDGE["Edge Router<br/>Policy-Based Routing"]
+    ISP1["ISP-1 GW<br/>10.1.1.1"]
+    ISP2["ISP-2 GW<br/>10.2.2.1"]
+    INET["Internet"]
+
+    CORP --> EDGE
+    GUEST --> EDGE
+    EDGE -->|"WAN1 (10.1.1.2/30)"| ISP1 --> INET
+    EDGE -->|"WAN2 (10.2.2.2/30)"| ISP2 --> INET
 ```
 
 ### MikroTik RouterOS Configuration
@@ -241,10 +254,20 @@ Multi-WAN failover automatically shifts outbound traffic from a primary ISP to a
 
 ### Dual-ISP Failover Topology
 
-```text
-                  +---> WAN1 (192.168.100.2/24) ---> Modem ISP-1 (192.168.100.1) ---X--- (Fiber cut!) ---> 1.1.1.1
-[ LAN Clients ] --+ [ Edge Router ]
-192.168.88.0/24   +---> WAN2 (192.168.200.2/24) ---> Modem ISP-2 (192.168.200.1) -----------------------> 8.8.8.8
+```mermaid
+flowchart LR
+    LAN["LAN Clients<br/>192.168.88.0/24"]
+    EDGE["Edge Router<br/>Recursive Failover / IP SLA"]
+    M1["Modem ISP-1<br/>192.168.100.1"]
+    M2["Modem ISP-2<br/>192.168.200.1"]
+    P1["Canary Target 1<br/>1.1.1.1"]
+    P2["Canary Target 2<br/>8.8.8.8"]
+
+    LAN --> EDGE
+    EDGE -->|"WAN1 (192.168.100.2/24)"| M1
+    M1 -.-x|"Fiber Cut! (Unreachable)"| P1
+    EDGE -->|"WAN2 (192.168.200.2/24)"| M2
+    M2 -->|"Active Backup Path"| P2
 ```
 
 ```mermaid
