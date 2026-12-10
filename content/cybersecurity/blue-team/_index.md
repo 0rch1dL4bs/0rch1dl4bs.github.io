@@ -24,30 +24,25 @@ Blue Teaming is **continuous defensive operations** — monitoring, detecting, i
 ## Core Methodologies
 
 ### MITRE ATT&CK Defense (ATT&CK for Defense)
+
+```mermaid
+flowchart LR
+    M1["1. MAP CONTROLS<br/>Map tools & rules<br/>to ATT&CK TTPs"]
+    M2["2. PRIORITIZE GAPS<br/>Risk = Likelihood × Impact<br/>× Coverage Gap"]
+    M3["3. BUILD & VALIDATE<br/>Write Rules · Test (Red/Purple)<br/>Deploy · Tune · Measure"]
+    M4["4. CONTINUOUS UPDATE<br/>Threat Intel → New TTPs<br/>Update Coverage Map"]
+
+    M1 --> M2 --> M3 --> M4
+    M4 -.->|Feedback Loop| M1
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    ATT&CK-BASED DEFENSE WORKFLOW                            │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│  1. MAP CONTROLS TO ATT&CK                                                  │
-│     ┌───────────────────────────────────────────────────────────────────┐   │
-│     │ Technique           │ Control Type    │ Tool/Config    │ Coverage │   │
-│     ├─────────────────────┼─────────────────┼────────────────┼──────────┤   │
-│     │ T1059.001 PowerShell│ Detect          │ Sysmon+Sigma   │ ✅       │   │
-│     │ T1003.001 LSASS     │ Detect+Prevent  │ EDR+PPL+CredG  │ ⚠️       │   │
-│     │ T1558.003 Kerberoast│ Detect          │ AD Audit+Sigma │ ✅       │   │
-│     │ T1021.004 PassHash  │ Prevent         │ CredG+Restrict │ ✅       │   │
-│     │ T1071.001 Web Proto │ Detect          │ Zeek+Suricata  │ ⚠️       │   │
-│     └─────────────────────┴─────────────────┴────────────────┴──────────┘   │
-│                                                                             │
-│  2. PRIORITIZE GAPS (Risk = Likelihood × Impact × Coverage_Gap)             │
-│                                                                             │
-│  3. BUILD DETECTIONS → TEST (Red/Purple) → DEPLOY → TUNE → MEASURE          │
-│                                                                             │
-│  4. CONTINUOUS: Threat Intel → New Techniques → Update Coverage             │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+
+| Technique | Control Type | Tool / Configuration | Coverage |
+| :--- | :--- | :--- | :---: |
+| `T1059.001` PowerShell | Detect | Sysmon + Sigma | Covered |
+| `T1003.001` LSASS Memory | Detect + Prevent | EDR + PPL + Credential Guard | Partial |
+| `T1558.003` Kerberoasting | Detect | AD Audit + Sigma | Covered |
+| `T1021.004` Pass the Hash | Prevent | Credential Guard + Restricted Admin | Covered |
+| `T1071.001` Web Protocols | Detect | Zeek + Suricata | Partial |
 
 ### NIST CSF / 800-53 / 800-61 Alignment
 | NIST CSF Function | Blue Team Activities |
@@ -63,40 +58,13 @@ Blue Teaming is **continuous defensive operations** — monitoring, detecting, i
 ## Security Operations Center (SOC) Model
 
 ### Tiered Analysis
-```
-┌────────────────────────────────────────────────────────────────────┐
-│                        SOC TIER MODEL                              │
-├────────────────────────────────────────────────────────────────────┤
-│                                                                    │
-│  TIER 1 - TRIAGE (24/7)                                            │
-│  ├─ Alert ingestion, enrichment, initial classification            │
-│  ├─ False positive suppression, known-good allowlisting            │
-│  ├─ Escalation to Tier 2 with context package                      │
-│  ├─ Metrics: MTTA < 15 min, FP rate < 5%                           │
-│  └─ Tools: SIEM, SOAR, TIP, basic queries                          │
-│                                                                    │
-│  TIER 2 - INVESTIGATION                                            │
-│  ├─ Deep dive: timeline, scope, root cause                         │
-│  ├─ Pivot across data sources (endpoint, network, cloud, identity) │
-│  ├─ Containment recommendations, evidence preservation             │
-│  ├─ Metrics: MTTR < 4 hrs, investigation quality                   │
-│  └─ Tools: EDR, NDR, Velociraptor, threat intel, forensics         │
-│                                                                    │
-│  TIER 3 - THREAT HUNTING / ADVANCED IR                             │
-│  ├─ Hypothesis-driven hunting, novel detection development         │
-│  ├─ Complex incidents: APT, ransomware, supply chain               │
-│  ├─ Malware analysis, memory forensics, attribution                │
-│  ├─ Metrics: Hypotheses tested, new detections, dwell time         │
-│  └─ Tools: Volatility, IDA/Ghidra, custom tooling, MITRE           │
-│                                                                    │
-│  TIER 4 - DETECTION ENGINEERING / ARCHITECTURE (Embedded)          │
-│  ├─ Rule lifecycle: develop → test → deploy → tune → retire        │
-│  ├─ Coverage mapping, detection as code, CI/CD                     │
-│  ├─ Tool integration, data onboarding, parser development          │
-│  └─ Tools: Sigma, Git, CI/CD, SIEM APIs, detection testing         │
-│                                                                    │
-└────────────────────────────────────────────────────────────────────┘
-```
+
+| Tier | Role & Scope | Key Responsibilities | Target Metrics | Primary Tools |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tier 1** | **Triage (24/7)** | Alert ingestion, enrichment, initial classification, false-positive suppression, allowlisting, escalation with context | MTTA `< 15 min`, FP rate `< 5%` | SIEM, SOAR, TIP, basic queries |
+| **Tier 2** | **Investigation** | Deep-dive timeline, scope & root cause; pivot across endpoint, network, cloud & identity; containment & evidence preservation | MTTR `< 4 hrs`, investigation quality | EDR, NDR, Velociraptor, TI, forensics |
+| **Tier 3** | **Threat Hunting / Advanced IR** | Hypothesis-driven hunting, novel detection ideas, APT/ransomware/supply-chain IR, malware analysis & memory forensics | Hypotheses tested, new detections, dwell time | Volatility, IDA/Ghidra, MITRE ATT&CK |
+| **Tier 4** | **Detection Engineering / Architecture** | Detection-as-Code lifecycle (`develop → test → deploy → tune → retire`), ATT&CK coverage mapping, data onboarding & parsers | Rule coverage, CI/CD velocity, signal quality | Sigma, Git, CI/CD, SIEM APIs |
 
 ### Shift-Left: Detection as Code
 ```yaml
@@ -140,29 +108,19 @@ jobs:
 
 ## Detection Engineering Lifecycle
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                      DETECTION ENGINEERING LIFECYCLE                        │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│  IDEATE          DEVELOP          TEST           DEPLOY         MEASURE     │
-│  ┌─────────┐    ┌─────────┐      ┌─────────┐     ┌─────────┐   ┌────────┐   │
-│  │Threat   │    │Write    │      │Unit     │     │CI/CD    │   │Coverage│   │
-│  │Intel    │    │Sigma    │      │Test     │     │Pipeline │   │Map     │   │
-│  │Red Team │    │Rule     │      │Logs     │     │→ Staging│   │Gaps    │   │
-│  │Hunt     │    │+ Tests  │      │Purple   │     │→ Prod   │   │FP Rate │   │
-│  └────┬────┘    └────┬────┘      └────┬────┘     └────┬────┘   └───┬────┘   │
-│       │              │                │               │            │        │
-│       └──────────────┴────────────────┴───────────────┘            │        │
-│                          │                                         │        │
-│                          ▼                                         ▼        │
-│                   ┌─────────────┐                         ┌────────────┐    │
-│                   │  RETIRE     │◀────────────────────────│  TUNE      │    │
-│                   │  (Obsolete, │    Feedback Loop        │  (FP       │    │
-│                   │   Replaced) │                         │  Reduction)│    │
-│                   └─────────────┘                         └────────────┘    │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    ID["1. IDEATE<br/>Threat Intel · Red Team<br/>Hunt Findings"]
+    DEV["2. DEVELOP<br/>Write Sigma Rule<br/>+ Unit Tests"]
+    TST["3. TEST<br/>Replay Logs<br/>Purple Validation"]
+    DEP["4. DEPLOY<br/>CI/CD Pipeline<br/>Staging → Prod"]
+    MEA["5. MEASURE<br/>ATT&CK Coverage<br/>Gaps & FP Rate"]
+    TUN["6. TUNE<br/>FP Reduction<br/>Enrichment"]
+    RET["7. RETIRE<br/>Obsolete or<br/>Replaced Rules"]
+
+    ID --> DEV --> TST --> DEP --> MEA --> TUN
+    TUN -.->|Feedback Loop| DEV
+    TUN --> RET
 ```
 
 ### Rule Quality Checklist
@@ -189,7 +147,7 @@ jobs:
 | **HMM4** | Integrated | Hunt → Detection → Response loop, continuous |
 
 ### Hunt Hypothesis Template
-```markdown
+````markdown
 # HUNT-2024-015: Suspected WMI Lateral Movement
 
 ## Hypothesis
@@ -235,37 +193,23 @@ DeviceProcessEvents
 
 ## Results
 *To be filled after execution*
-```
+````
 
 ---
 
 ## Incident Response (NIST 800-61)
 
 ### IR Phases
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                         INCIDENT RESPONSE LIFECYCLE                         │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│  PREPARATION                    DETECTION & ANALYSIS                        │
-│  ┌─────────────────────────┐   ┌─────────────────────────────────────┐      │
-│  │ IR Plan, Playbooks      │   │ Alert → Triage → Validate → Scope   │      │
-│  │ Team, Roles, Comms      │   │ Evidence preservation               │      │
-│  │ Tools, Access, Logging  │   │ Timeline, IOC extraction            │      │
-│  │ Training, Tabletops     │   │ Threat intel enrichment             │      │
-│  └─────────────────────────┘   └───────────────┬─────────────────────┘      │
-│                                                │                            │
-│                                                ▼                            │
-│  CONTAINMENT, ERADICATION, RECOVERY           POST-INCIDENT                 │
-│  ┌─────────────────────────┐   ┌─────────────────────────────────────┐      │
-│  │ Short-term: Isolate     │   │ Root cause analysis                 │      │
-│  │ Long-term: Remediate    │   │ Lessons learned                     │      │
-│  │ Evidence preservation   │   │ Detection/rule updates              │      │
-│  │ System restoration      │   │ Playbook updates                    │      │
-│  │ Verification            │   │ Metrics: MTTR, dwell, impact        │      │
-│  └─────────────────────────┘   └─────────────────────────────────────┘      │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
+
+```mermaid
+flowchart LR
+    P1["1. PREPARATION<br/>IR Plan & Playbooks<br/>Team · Roles · Comms<br/>Tools · Logging · Tabletops"]
+    P2["2. DETECTION & ANALYSIS<br/>Alert → Triage → Validate<br/>Evidence Preservation<br/>Timeline & IOC Extraction"]
+    P3["3. CONTAIN, ERADICATE & RECOVER<br/>Short-Term Isolation<br/>Long-Term Remediation<br/>Clean Restore & Verification"]
+    P4["4. POST-INCIDENT<br/>Root Cause Analysis<br/>Lessons Learned<br/>Rule & Playbook Updates<br/>MTTR & Dwell Metrics"]
+
+    P1 --> P2 --> P3 --> P4
+    P4 -.->|Continuous Improvement| P1
 ```
 
 ### Playbook Example: Ransomware

@@ -11,20 +11,18 @@ Blue Teaming is **continuous defense** — detecting, responding to, and mitigat
 
 ## Tool Categories by Defensive Function
 
-```
-┌────────────────────────────────────────────────────────────────────────────────┐
-│                         BLUE TEAM OPERATIONAL STACK                            │
-├────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                │
-│  COLLECT → NORMALIZE → ENRICH → DETECT → INVESTIGATE → RESPOND → IMPROVE       │
-│    │           │          │         │           │          │          │        │
-│    ▼           ▼          ▼         ▼           ▼          ▼          ▼        │
-│  Agents     Parsers    Threat    Rules/ML   Case       SOAR       Detection    │
-│  Logs       ECS/OTEL   Intel     Sigma      Mgmt       Playbooks  Engineering  │
-│  Netflow    CEF/LEEF   GeoIP     YARA       Timeline    Auto-      CI/CD       │
-│  PCAP       JSON       ASN      MITRE       Hunting     Remediate  Testing     │
-│                                                                                │
-└────────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    C["1. COLLECT<br/>Agents · Logs<br/>NetFlow · PCAP"]
+    N["2. NORMALIZE<br/>Parsers · ECS/OTEL<br/>CEF/LEEF · JSON"]
+    E["3. ENRICH<br/>Threat Intel<br/>GeoIP · ASN"]
+    D["4. DETECT<br/>Rules/ML · Sigma<br/>YARA · MITRE"]
+    I["5. INVESTIGATE<br/>Case Mgmt · Timeline<br/>Threat Hunting"]
+    R["6. RESPOND<br/>SOAR Playbooks<br/>Auto-Remediate"]
+    M["7. IMPROVE<br/>Detection Eng<br/>CI/CD Testing"]
+
+    C --> N --> E --> D --> I --> R --> M
+    M -.->|Feedback Loop| D
 ```
 
 ---
@@ -390,24 +388,16 @@ syft_sbom:
 ## 7. Threat Hunting
 
 ### Hunting Methodology (PEAK)
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    PEAK HUNTING FRAMEWORK                   │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│     PREPARE   →   EXECUTE   →  ANALYZE    →  KNOWLEDGE      │
-│  ┌──────────┐   ┌─────────┐   ┌─────────┐   ┌─────────┐     │
-│  │Hypothesis│   │Query    │   │Triage   │   │Document │     │
-│  │  (MITRE) │   │(KQL/    │   │Results  │   │Findings │     │
-│  │  Scope   │   │ SPL/    │   │Cluster  │   │Create   │     │
-│  │  Data    │   │ EQL)    │   │Context  │   │Rules    │     │
-│  └──────────┘   └─────────┘   └─────────┘   └─────────┘     │
-│      │              │               │             │         │
-│      ▼              ▼               ▼             ▼         │
-│    ATT&CK       Notebooks      Enrichment      Detection    │
-│    Mapping      (Jupyter)      (VT, MISP)     Engineering   │
-│                                                             │
-└─────────────────────────────────────────────────────────────┘
+
+```mermaid
+flowchart LR
+    P["1. PREPARE<br/>Hypothesis (MITRE)<br/>Scope & Data<br/>ATT&CK Mapping"]
+    E["2. EXECUTE<br/>Queries (KQL/SPL/EQL)<br/>Jupyter Notebooks"]
+    A["3. ANALYZE<br/>Triage & Cluster<br/>Enrichment (VT · MISP)"]
+    K["4. KNOWLEDGE<br/>Document Findings<br/>New Detection Rules"]
+
+    P --> E --> A --> K
+    K -.->|Next Hunt Cycle| P
 ```
 
 ### Hypothesis Examples

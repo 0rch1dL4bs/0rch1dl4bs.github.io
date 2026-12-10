@@ -11,18 +11,18 @@ Red Teaming simulates **real-world adversaries** to test detection and response 
 
 ## Tool Categories by ATT&CK Phase
 
-```
-┌────────────────────────────────────────────────────────────────────────────────┐
-│                         RED TEAM OPERATIONAL FLOW                              │
-├────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                │
-│  RECON → WEAPONIZE → DELIVER → EXPLOIT → INSTALL → C2 → ACTIONS → EXFIL        │
-│    │         │         │         │        │      │       │         │           │
-│    ▼         ▼         ▼         ▼        ▼      ▼       ▼         ▼           │
-│  OSINT    Payload   Phishing  Exploit  Implant C2      Lateral   Collection    │
-│  Tools    Gen       /Web      Kits     /Agent Frame   Movement  /Exfil         │
-│                                                                                │
-└────────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    R["1. RECON<br/>OSINT Tools"]
+    W["2. WEAPONIZE<br/>Payload Gen"]
+    D["3. DELIVER<br/>Phishing / Web"]
+    E["4. EXPLOIT<br/>Exploit Kits"]
+    I["5. INSTALL<br/>Implant / Agent"]
+    C["6. C2<br/>C2 Frameworks"]
+    A["7. ACTIONS<br/>Lateral Movement"]
+    X["8. EXFIL<br/>Collection / Exfil"]
+
+    R --> W --> D --> E --> I --> C --> A --> X
 ```
 
 ---
@@ -225,29 +225,27 @@ var ntAllocateVirtualMemory = DInvoke.DynamicInvoke.Generic.GetExportAddress(ntd
 
 ## Red Team Infrastructure (OpSec)
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    RED TEAM INFRASTRUCTURE                      │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  OPERATOR → [VPN/SSH] → JUMP BOX → [SSH] → TEAM SERVER          │
-│             (Anonymize)      (No tools)    (C2 Only)            │
-│                                                                 │
-│  TEAM SERVER → [HTTPS/DNS] → REDIRECTORS → TARGET               │
-│     (C2)      (Malleable)  (Nginx/HAProxy) (Victim)             │
-│                                                                 │
-│  REDIRECTORS:                                                   │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐              │
-│  │  HTTP/S     │  │  DNS        │  │  Custom     │              │
-│  │  (Nginx)    │  │  (dnstt)    │  │  (gRPC)     │              │
-│  └─────────────┘  └─────────────┘  └─────────────┘              │
-│       │               │               │                         │
-│       └───────────────┼───────────────┘                         │
-│                       ▼                                         │
-│              DOMAIN FRONTING / CDN                              │
-│              (Cloudflare, CloudFront, Fastly)                   │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    OP["OPERATOR<br/>(VPN / Anonymize)"]
+    JB["JUMP BOX<br/>(SSH Only · No Tools)"]
+    TS["TEAM SERVER<br/>(C2 Core Only)"]
+
+    subgraph RED["Redirectors (Malleable Profiles)"]
+        direction LR
+        R1["HTTP/S Redirector<br/>(Nginx / HAProxy)"]
+        R2["DNS Redirector<br/>(dnstt)"]
+        R3["Custom Redirector<br/>(gRPC)"]
+    end
+
+    CDN["DOMAIN FRONTING / CDN<br/>(Cloudflare · CloudFront · Fastly)"]
+    TGT["TARGET ENVIRONMENT<br/>(Authorized Scope)"]
+
+    OP -->|"VPN / SSH"| JB
+    JB -->|"SSH"| TS
+    TS -->|"HTTPS / DNS / gRPC"| RED
+    RED --> CDN
+    CDN --> TGT
 ```
 
 ### Redirector Setup (Nginx)

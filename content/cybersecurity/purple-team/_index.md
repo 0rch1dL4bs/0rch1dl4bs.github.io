@@ -259,27 +259,16 @@ def execute_and_validate(technique_id, siem_api, e_dr_api):
 ## Continuous Purple Teaming (CPTP)
 
 ### Integration Points
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                   CONTINUOUS PURPLE TEAM PIPELINE                            │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│  THREAT INTEL          DETECTION ENG          PURPLE VALIDATION             │
-│  ┌─────────────┐       ┌─────────────┐        ┌─────────────┐              │
-│  │ New TTPs    │  ──▶  │ New/Updated │  ──▶   │ Auto-test   │              │
-│  │ Actor Rpts  │       │ Sigma Rules │        │ (ART/Caldera)│              │
-│  │ Vuln Exploits       │ Unit Tests  │        │ CI/CD Gate  │              │
-│  └─────────────┘       └─────────────┘        └──────┬──────┘              │
-│                                                      │                      │
-│  COVERAGE MAP ◀──────────────────────────────────────┘                      │
-│  ┌─────────────┐                                                           │
-│  │ ATT&CK      │                                                           │
-│  │ Heatmap     │                                                           │
-│  │ Gap Report  │                                                           │
-│  │ Trend       │                                                           │
-│  └─────────────┘                                                           │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
+
+```mermaid
+flowchart LR
+    TI["1. THREAT INTEL<br/>New TTPs · Actor Reports<br/>Vulnerability Exploits"]
+    DE["2. DETECTION ENG<br/>New / Updated Sigma Rules<br/>Unit Tests"]
+    PV["3. PURPLE VALIDATION<br/>Auto-Test (ART / Caldera)<br/>CI/CD Validation Gate"]
+    CM["4. COVERAGE MAP<br/>ATT&CK Heatmap<br/>Gap Report & Trend"]
+
+    TI --> DE --> PV --> CM
+    CM -.->|Prioritize Next Gaps| TI
 ```
 
 ### GitHub Actions: Detection Validation Gate

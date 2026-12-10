@@ -11,30 +11,24 @@ Security-focused Linux distributions come pre-loaded with tooling for specific d
 
 ## Distribution Categories
 
-```
-┌────────────────────────────────────────────────────────────────────────────────┐
-│                      SECURITY DISTRO LANDSCAPE                                 │
-├────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                │
-│  OFFENSIVE (Red Team / Pentest)          DEFENSIVE (Blue Team / DFIR)          │
-│  ┌─────────────────────────────────┐     ┌─────────────────────────────────┐   │
-│  │ Kali Linux        ★★★★★         │     │ Kali (with DFIR tools)          │   │
-│  │ Parrot OS         ★★★★☆         │     │ CAINE                     ★★★★☆ │   │
-│  │ BlackArch         ★★★★☆         │     │ DEFT                      ★★★☆☆ │   │
-│  │ Pentoo            ★★★☆☆         │     │ Tsurugi                   ★★★★☆ │   │
-│  │ AttackBox (HTB)   ★★★★☆         │     │ Kali Autopsy              ★★★☆☆ │   │
-│  └─────────────────────────────────┘     └─────────────────────────────────┘   │
-│                                                                                │
-│  SPECIALIZED                                                                   │
-│  ┌─────────────────────────────────┐     ┌─────────────────────────────────┐   │
-│  │ REMnux (Malware)    ★★★★★       │     │ Security Onion (NSM/SOC) ★★★★★  │   │
-│  │ FLARE VM (Windows)  ★★★★★       │     │ SOCless (Cloud)          ★★★★☆  │   │
-│  │ Commando VM (AD)    ★★★★★       │     │ DetectionLab (AD)        ★★★★★  │   │
-│  │ ADVersary (AD)      ★★★★☆       │     │ BlueTeamLab (Azure)      ★★★★☆  │   │
-│  └─────────────────────────────────┘     └─────────────────────────────────┘   │
-│                                                                                │
-└────────────────────────────────────────────────────────────────────────────────┘
-```
+| Category | Distribution / Platform | Primary Focus | Adoption Rating |
+| :--- | :--- | :--- | :---: |
+| **Offensive (Red Team / Pentest)** | **Kali Linux** | Industry-standard pentest & adversary ops (600+ tools) | 5 / 5 |
+| **Offensive (Red Team / Pentest)** | **Parrot OS** | Lightweight security, privacy & dev workstation | 4 / 5 |
+| **Offensive (Red Team / Pentest)** | **BlackArch** | Arch-based massive repository (2,800+ tools) | 4 / 5 |
+| **Offensive (Red Team / Pentest)** | **AttackBox / Pwnbox** | Browser-based cloud lab pentest environments | 4 / 5 |
+| **Offensive (Red Team / Pentest)** | **Pentoo** | Gentoo-based security & wireless auditing | 3 / 5 |
+| **Defensive (Blue Team / DFIR)** | **CAINE** | Digital forensics & incident response with soft write-blocker | 4 / 5 |
+| **Defensive (Blue Team / DFIR)** | **Tsurugi Linux** | Modern DFIR, OSINT & malware triage | 4 / 5 |
+| **Defensive (Blue Team / DFIR)** | **Kali (DFIR / Autopsy)** | Forensics metapackage (`kali-linux-forensic`) | 3 / 5 |
+| **Defensive (Blue Team / DFIR)** | **DEFT** | Lightweight digital evidence & forensics toolkit | 3 / 5 |
+| **Specialized (Malware & AD)** | **REMnux** | Static & dynamic Linux malware reverse engineering | 5 / 5 |
+| **Specialized (Malware & AD)** | **FLARE VM** | Windows malware analysis & reversing suite | 5 / 5 |
+| **Specialized (Malware & AD)** | **Commando VM** | Windows Active Directory & Red Team platform | 5 / 5 |
+| **Specialized (Malware & AD)** | **ADVersary** | Lightweight Active Directory attack/defense lab | 4 / 5 |
+| **SOC / Detection Platforms** | **Security Onion** | Enterprise NSM, Zeek, Suricata, Elastic & Wazuh | 5 / 5 |
+| **SOC / Detection Platforms** | **DetectionLab** | Automated Active Directory detection-engineering lab | 5 / 5 |
+| **SOC / Detection Platforms** | **SOCless / BlueTeamLab** | Cloud & Azure-focused SOC / SOAR simulation | 4 / 5 |
 
 ---
 

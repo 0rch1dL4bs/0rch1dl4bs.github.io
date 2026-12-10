@@ -13,30 +13,21 @@ Welcome to the OrchidLabs Cybersecurity knowledge base — structured by **team 
 
 ## Section Overview
 
-```
-┌────────────────────────────────────────────────────────────────────────────────┐
-│                    CYBERSECURITY KNOWLEDGE MAP                                 │
-├────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                │
-│   FUNDAMENTALS (Shared Theory)                                                 │
-│   ├─ CIA Triad, Threat Modeling, Risk Management                               │
-│   ├─ Security Architecture, Cryptography Basics                                │
-│   └─ MITRE ATT&CK, NIST CSF, ISO 27001                                         │
-│          │                                                                     │
-│          ▼                                                                     │
-│   ┌───────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐ │
-│   │  RED TEAM     │  │  BLUE TEAM  │  │ PURPLE TEAM │  │     DISTROS         │ │
-│   │ (Offense)     │  │ (Defense)   │  │(Validation) │  │   (Platforms)       │ │
-│   ├───────────────┤  ├─────────────┤  ├─────────────┤  ├─────────────────────┤ │
-│   │ C2 Frameworks │  │ SIEM/EDR/NDR│  │ ATT&CK      │  │ Kali, Parrot,       │ │
-│   │ Initial Access│  │ Detection   │  │ Validation  │  │ BlackArch           │ │
-│   │ Post-Exploit  │  │ Engineering │  │ Purple      │  │ CAINE, REMnux,      │ │
-│   │ Evasion       │  │ Threat Hunt │  │ Exercises   │  │ FLARE, Commando     │ │
-│   │ Infrastructure│  │ IR/DFIR     │  │ Continuous  │  │ Security Onion,     │ │
-│   │ Tool Dev      │  │ SOC Ops     │  │ Purple Team │  │ DetectionLab        │ │
-│   └───────────────┘  └─────────────┘  └─────────────┘  └─────────────────────┘ │
-│                                                                                │
-└────────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    F["FUNDAMENTALS (Shared Theory)<br/>CIA Triad · Threat Modeling · Risk Management<br/>Security Architecture · Cryptography · MITRE ATT&CK · NIST CSF"]
+
+    R["RED TEAM (Offense)<br/>C2 Frameworks · Initial Access<br/>Post-Exploit · Evasion · Infra · Tool Dev"]
+    B["BLUE TEAM (Defense)<br/>SIEM/EDR/NDR · Detection Eng<br/>Threat Hunting · IR/DFIR · SOC Ops"]
+    P["PURPLE TEAM (Validation)<br/>ATT&CK Validation · Purple Exercises<br/>Continuous Purple Teaming"]
+    W["WEB SECURITY (AppSec)<br/>WASC-TC v2.0 Attacks & Weaknesses<br/>Advanced SQLi · Defense-in-Depth"]
+    D["DISTROS (Platforms)<br/>Kali · Parrot · BlackArch · REMnux<br/>Security Onion · DetectionLab"]
+
+    F --> R
+    F --> B
+    F --> P
+    F --> W
+    F --> D
 ```
 
 ---

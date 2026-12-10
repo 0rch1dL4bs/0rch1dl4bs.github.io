@@ -44,18 +44,34 @@ Threat modeling is a structured approach to identifying, quantifying, and addres
 
 ### STRIDE Application Template
 
+**Component:** `API Gateway / User Service / Database` *(replace with the target component under review)*
+
+| Threat | Scenario | Likelihood | Impact | Mitigation | Detection |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| **Spoofing** | Attacker uses stolen API key | High | High | mTLS, short-lived tokens, IP allowlist | WAF anomaly, auth failure spike |
+| **Tampering** | Modify request payload in transit | Medium | High | Request signing, HMAC, TLS 1.3 | IDS signature, integrity check fail |
+| **Repudiation** | Admin denies config change | Low | Medium | Immutable audit log, signed logs | SIEM alert on log gap |
+| **Info Disclosure** | Debug endpoint leaks stack trace | Medium | Medium | Disable debug in prod, generic errors | DAST scan, error rate monitor |
+| **DoS** | API flood exhausts worker pool | High | High | Rate limit, circuit breaker, auto-scale | Prometheus `http_requests_total` spike |
+| **EoP** | Regular user accesses admin endpoint | Medium | Critical | RBAC, ABAC, zero trust | Failed authz spike, privilege use alert |
+
+<details>
+<summary>Copyable Raw Markdown Template</summary>
+
 ```markdown
 ## Component: [API Gateway / User Service / Database]
 
-| Threat | Scenario | Likelihood | Impact | Mitigation | Detection |
-|--------|----------|------------|--------|------------|-----------|
-| Spoofing | Attacker uses stolen API key | High | High | mTLS, short-lived tokens, IP allowlist | WAF anomaly, auth failure spike |
-| Tampering | Modify request payload in transit | Medium | High | Request signing, HMAC, TLS 1.3 | IDS signature, integrity check fail |
-| Repudiation | Admin denies config change | Low | Medium | Immutable audit log, signed logs | SIEM alert on log gap |
-| Info Disclosure | Debug endpoint leaks stack trace | Medium | Medium | Disable debug in prod, generic errors | DAST scan, error rate monitor |
-| DoS | API flood exhausts worker pool | High | High | Rate limit, circuit breaker, auto-scale | Prometheus: http_requests_total spike |
-| EoP | Regular user accesses admin endpoint | Medium | Critical | RBAC, ABAC, zero trust | Failed authz spike, privilege use alert |
+| Threat          | Scenario                             | Likelihood | Impact   | Mitigation                              | Detection                              |
+| --------------- | ------------------------------------ | ---------- | -------- | --------------------------------------- | -------------------------------------- |
+| Spoofing        | Attacker uses stolen API key         | High       | High     | mTLS, short-lived tokens, IP allowlist  | WAF anomaly, auth failure spike        |
+| Tampering       | Modify request payload in transit    | Medium     | High     | Request signing, HMAC, TLS 1.3          | IDS signature, integrity check fail    |
+| Repudiation     | Admin denies config change           | Low        | Medium   | Immutable audit log, signed logs        | SIEM alert on log gap                  |
+| Info Disclosure | Debug endpoint leaks stack trace     | Medium     | Medium   | Disable debug in prod, generic errors   | DAST scan, error rate monitor          |
+| DoS             | API flood exhausts worker pool       | High       | High     | Rate limit, circuit breaker, auto-scale | Prometheus: http_requests_total spike  |
+| EoP             | Regular user accesses admin endpoint | Medium     | Critical | RBAC, ABAC, zero trust                  | Failed authz spike, privilege alert    |
 ```
+
+</details>
 
 ---
 

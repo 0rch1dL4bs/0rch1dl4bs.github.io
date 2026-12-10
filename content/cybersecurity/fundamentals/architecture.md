@@ -23,33 +23,31 @@ Security architecture translates risk decisions into **enforceable structural co
 
 ## Reference Architecture: Zero Trust (NIST 800-207)
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           POLICY DECISION POINT (PDP)                       │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐       │
-│  │  Identity   │  │  Device     │  │  Context    │  │  Policy     │       │
-│  │  Provider   │  │  Trust      │  │  Signals    │  │  Engine     │       │
-│  │  (IdP)      │  │  (MDM/EDR)  │  │  (Geo,Time, │  │  (OPA/Cedar)│       │
-│  └─────────────┘  └─────────────┘  │   Risk)     │  └─────────────┘       │
-│                                     └─────────────┘                        │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                    │
-                    ┌───────────────┼───────────────┐
-                    ▼               ▼               ▼
-            ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
-            │  POLICY     │ │  POLICY     │ │  POLICY     │
-            │  ENFORCEMENT│ │  ENFORCEMENT│ │  ENFORCEMENT│
-            │  POINT (PEP)│ │  POINT (PEP)│ │  POINT (PEP)│
-            │             │ │             │ │             │
-            │  Gateway    │ │  Service    │ │  Data       │
-            │  (Ingress)  │ │  Mesh (mTLS)│ │  (Encryption)│
-            └─────────────┘ └─────────────┘ └─────────────┘
-                    │               │               │
-                    ▼               ▼               ▼
-            ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
-            │  External   │ │  Workloads  │ │  Databases  │
-            │  Users/Apps │ │  (K8s/VM)   │ │  (RDS/NoSQL)│
-            └─────────────┘ └─────────────┘ └─────────────┘
+```mermaid
+flowchart TD
+    subgraph PDP["Policy Decision Point (PDP)"]
+        direction LR
+        IDP["Identity Provider<br/>(IdP / SSO / MFA)"]
+        DEV["Device Trust<br/>(MDM / EDR)"]
+        CTX["Context Signals<br/>(Geo · Time · Risk)"]
+        ENG["Policy Engine<br/>(OPA / Cedar)"]
+    end
+
+    PEP1["PEP: Gateway<br/>(Ingress / ZTNA)"]
+    PEP2["PEP: Service Mesh<br/>(mTLS / L7 Policy)"]
+    PEP3["PEP: Data Layer<br/>(KMS / Encryption)"]
+
+    T1["External Users & Apps"]
+    T2["Workloads (K8s / VMs)"]
+    T3["Databases (RDS / NoSQL)"]
+
+    PDP --> PEP1
+    PDP --> PEP2
+    PDP --> PEP3
+
+    PEP1 --> T1
+    PEP2 --> T2
+    PEP3 --> T3
 ```
 
 ### Zero Trust Components
@@ -67,23 +65,15 @@ Security architecture translates risk decisions into **enforceable structural co
 
 ## Defense in Depth Layers
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  PERIMETER          │  WAF, DDoS, DNSSEC, CAA, BGP RPKI        │
-├─────────────────────────────────────────────────────────────────┤
-│  NETWORK            │  Segmentation, FW, IDS/IPS, NDR, ZTNA    │
-├─────────────────────────────────────────────────────────────────┤
-│  ENDPOINT           │  EDR, XDR, App Control, Disk Encrypt     │
-├─────────────────────────────────────────────────────────────────┤
-│  APPLICATION        │  SAST/DAST/IAST, WAF, RASP, SCA, SBOM    │
-├─────────────────────────────────────────────────────────────────┤
-│  DATA               │  Classification, DLP, Encryption, Token   │
-├─────────────────────────────────────────────────────────────────┤
-│  IDENTITY           │  MFA, PAM, JIT, CIEM, Entitlements       │
-├─────────────────────────────────────────────────────────────────┤
-│  OPERATIONS         │  SIEM, SOAR, IR, Hunt, Vuln Mgmt, Patch  │
-└─────────────────────────────────────────────────────────────────┘
-```
+| Layer | Security Controls |
+| :--- | :--- |
+| **1. Perimeter** | WAF, DDoS Mitigation, DNSSEC, CAA, BGP RPKI |
+| **2. Network** | Segmentation, Firewall, IDS/IPS, NDR, ZTNA |
+| **3. Endpoint** | EDR, XDR, Application Control, Full Disk Encryption |
+| **4. Application** | SAST / DAST / IAST, WAF, RASP, SCA, SBOM |
+| **5. Data** | Classification, DLP, Encryption (Rest & Transit), Tokenization |
+| **6. Identity** | MFA, PAM, Just-in-Time (JIT), CIEM, Least-Privilege Entitlements |
+| **7. Operations** | SIEM, SOAR, Incident Response, Threat Hunting, Vuln Mgmt & Patching |
 
 ### Layer Mapping to MITRE ATT&CK
 
@@ -102,26 +92,25 @@ Security architecture translates risk decisions into **enforceable structural co
 ## Cloud Security Architecture (AWS/Azure/GCP)
 
 ### AWS Well-Architected Security Pillar
-```
-┌────────────────────────────────────────────────────────────┐
-│                    AWS ORGANIZATIONS                         │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐         │
-│  │  Security   │  │  Log Archive│  │  Shared     │         │
-│  │  Tooling    │  │  Account    │  │  Services   │         │
-│  │  (GuardDuty,│  │  (CloudTrail,│  │  (Transit   │         │
-│  │   Security   │  │   Config,   │  │   Gateway,  │         │
-│  │   Hub)       │  │   S3)       │  │   RAM)      │         │
-│  └─────────────┘  └─────────────┘  └─────────────┘         │
-└────────────────────────────────────────────────────────────┘
-         │               │               │
-         ▼               ▼               ▼
-┌────────────────────────────────────────────────────────────┐
-│                      WORKLOAD ACCOUNTS                      │
-│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐        │
-│  │ Prod    │  │ Staging │  │ Dev     │  │ Mgmt    │        │
-│  │ (SCPs)  │  │ (SCPs)  │  │ (SCPs)  │  │ (Bastion│        │
-│  └─────────┘  └─────────┘  └─────────┘  └─────────┘        │
-└────────────────────────────────────────────────────────────┘
+
+```mermaid
+flowchart TD
+    subgraph ORG["AWS Organizations (Control Plane)"]
+        direction LR
+        SEC["Security Tooling<br/>GuardDuty · Security Hub"]
+        LOG["Log Archive Account<br/>CloudTrail · Config · S3"]
+        SHR["Shared Services<br/>Transit Gateway · RAM"]
+    end
+
+    subgraph WL["Workload Accounts"]
+        direction LR
+        PROD["Production<br/>(SCPs Enforced)"]
+        STG["Staging<br/>(SCPs Enforced)"]
+        DEV["Development<br/>(SCPs Enforced)"]
+        MGMT["Management<br/>(Bastion / SSM)"]
+    end
+
+    ORG --> WL
 ```
 
 ### Key Controls by Layer
@@ -138,27 +127,25 @@ Security architecture translates risk decisions into **enforceable structural co
 
 ## Secure SDLC Architecture
 
+```mermaid
+flowchart LR
+    CODE["CODE<br/>Git PR"]
+    SAST["SAST<br/>Semgrep · CodeQL<br/>SonarQube"]
+    SCA["SCA<br/>Dependabot · Renovate<br/>Snyk"]
+    SEC["SECRETS<br/>TruffleHog · GitLeaks<br/>detect-secrets"]
+    CONT["CONTAINER<br/>Trivy · Grype<br/>Syft SBOM · Cosign"]
+    POL["POLICY<br/>OPA Gatekeeper<br/>Kyverno Admission"]
+    DEP["DEPLOY<br/>ArgoCD · Flux<br/>Kustomize"]
+
+    CODE --> SAST --> SCA --> SEC --> CONT --> POL --> DEP
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                              CI/CD PIPELINE                                  │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│  CODE → [SAST] → [SCA] → [SECRETS] → [CONTAINER SCAN] → [POLICY] → DEPLOY  │
-│   │        │         │           │                │           │             │
-│   ▼        ▼         ▼           ▼                ▼           ▼             │
-│  Semgrep  Dependabot  TruffleHog  Trivy/Grype     OPA/Gatekeeper  ArgoCD    │
-│  CodeQL   Renovate    GitLeaks    Syft (SBOM)     Kyverno        Flux       │
-│  SonarQube Snyk       detect-secrets Cosign sign   Admission      Kustomize  │
-│                                                                             │
-│  GATE CRITERIA:                                                             │
-│  ✓ No CRITICAL/HIGH SAST findings                                           │
-│  ✓ No known exploited CVEs (CISA KEV)                                       │
-│  ✓ No secrets in code/history                                               │
-│  ✓ Container: no CRITICAL vulns, signed, SBOM generated                     │
-│  ✓ Policy: no privileged, runAsNonRoot, readOnlyRootFilesystem              │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+
+**Security Gate Criteria (Mandatory Before Deploy):**
+- No `CRITICAL` or `HIGH` SAST findings.
+- No known exploited CVEs (**CISA KEV**).
+- Zero hardcoded secrets in source code or Git history.
+- Container images free of `CRITICAL` vulnerabilities, signed with Cosign, with SBOM attached.
+- Admission policies enforced (`no privileged`, `runAsNonRoot`, `readOnlyRootFilesystem`).
 
 ### Gate Implementation (GitHub Actions)
 ```yaml

@@ -120,17 +120,16 @@ wrapped_dek = public_key.encrypt(
 
 ### Certificate Lifecycle
 
-```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   GENERATE  │────▶│   ISSUE     │────▶│  DEPLOY     │────▶│  MONITOR    │
-│  CSR + Key  │     │  CA signs   │     │  Install    │     │  Expiry,    │
-│  (HSM/TPM)  │     │  (policy)   │     │  (automated)│     │  Revocation │
-└─────────────┘     └─────────────┘     └─────────────┘     └─────────────┘
-       ▲                                                                │
-       │                         ┌─────────────┐                        │
-       └─────────────────────────│  RENEW/REVOKE │◀─────────────────────┘
-                                 │  (auto/OCSP) │
-                                 └─────────────┘
+```mermaid
+flowchart LR
+    GEN["1. GENERATE<br/>CSR + Private Key<br/>(HSM / TPM)"]
+    ISS["2. ISSUE<br/>CA Signs Cert<br/>(Policy Check)"]
+    DEP["3. DEPLOY<br/>Automated Install<br/>(ACME / cert-manager)"]
+    MON["4. MONITOR<br/>Expiry & Revocation<br/>(CT Logs / Exporter)"]
+    REN["5. RENEW / REVOKE<br/>Auto-Rotation or<br/>OCSP / CRL"]
+
+    GEN --> ISS --> DEP --> MON --> REN
+    REN -.->|Auto-Renew Cycle| GEN
 ```
 
 ### Automation: ACME (Let's Encrypt, Smallstep, Vault PKI)

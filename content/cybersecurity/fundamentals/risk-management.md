@@ -25,24 +25,18 @@ Risk = Likelihood × Impact
 
 ## Risk Management Lifecycle (NIST SP 800-37 RMF)
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    CONTINUOUS MONITORING                        │
-└─────────────────────────────────────────────────────────────────┘
-                              ↑
-    ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐
-    │ PREPARE │→ │CATEGORIZE│→ │ SELECT │→ │IMPLEMENT│→ │ ASSESS │
-    └─────────┘  └─────────┘  └─────────┘  └─────────┘  └─────────┘
-       │           │           │           │           │
-       ▼           ▼           ▼           ▼           ▼
-   Org context  System     Control    Deploy      Test/verify
-   Risk frame   impact     baseline   controls    effectiveness
-                level      (NIST 800-53)           (STIG, scan)
-                              │
-                              ▼
-                       ┌─────────┐
-                       │AUTHORIZE│ → Risk acceptance by AO
-                       └─────────┘
+```mermaid
+flowchart LR
+    P["1. PREPARE<br/>Org context &<br/>risk framing"]
+    C["2. CATEGORIZE<br/>System impact<br/>level"]
+    S["3. SELECT<br/>Control baseline<br/>(NIST 800-53)"]
+    I["4. IMPLEMENT<br/>Deploy & configure<br/>controls"]
+    A["5. ASSESS<br/>Test & verify<br/>(STIG, scan)"]
+    AU["6. AUTHORIZE<br/>Risk acceptance<br/>by AO"]
+    M["7. MONITOR<br/>Continuous<br/>monitoring"]
+
+    P --> C --> S --> I --> A --> AU --> M
+    M -.->|Feedback & Re-assessment| P
 ```
 
 ---
@@ -231,21 +225,19 @@ trivy_critical_vulns > 0
 
 ## Risk Communication to Leadership
 
-### Executive Risk Dashboard
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    CYBER RISK POSTURE                       │
-├─────────────────────────────────────────────────────────────┤
-│  Critical:  2  │  High:  5  │  Medium: 12  │  Low:  8       │
-├─────────────────────────────────────────────────────────────┤
-│  Top 3 Risks by Expected Annual Loss:                       │
-│  1. Ransomware via RDP        → $420K/yr  (Mitigating)      │
-│  2. SQLi on Payment API       → $125K/yr  (In Progress)     │
-│  3. Supply Chain (npm)        → $89K/yr   (Accepted)        │
-├─────────────────────────────────────────────────────────────┤
-│  Risk Appetite: Medium  │  Insurance: $5M  │  Coverage: 85%  │
-└─────────────────────────────────────────────────────────────┘
-```
+### Executive Risk Dashboard — Cyber Risk Posture
+
+| Critical | High | Medium | Low | Risk Appetite | Cyber Insurance | Control Coverage |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **2** | **5** | **12** | **8** | Medium | $5M | 85% |
+
+#### Top 3 Risks by Expected Annual Loss (EAL)
+
+| Rank | Risk Scenario | Expected Annual Loss | Status |
+| :---: | :--- | :---: | :---: |
+| **1** | Ransomware via exposed RDP | **$420K / yr** | Mitigating |
+| **2** | SQL Injection on Payment API | **$125K / yr** | In Progress |
+| **3** | Supply Chain Compromise (`npm`) | **$89K / yr** | Accepted |
 
 ---
 

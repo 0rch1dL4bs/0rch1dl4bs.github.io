@@ -48,41 +48,18 @@ graph TD
 
 ## Red Team Operations Lifecycle
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                         RED TEAM OPERATIONS LIFECYCLE                       │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│  1. PLANNING          2. RECON           3. INITIAL ACCESS                  │
-│  ┌─────────────┐     ┌─────────────┐    ┌─────────────┐                     │
-│  │ ROE, Scope  │     │ OSINT,      │    │ Phishing,   │                     │
-│  │ Threat Actor│     │ Infra Enum  │    │ Web Exploit,│                     │
-│  │ Emulation   │     │ Passive/Act │    │ Supply Chain│                     │
-│  └─────────────┘     └─────────────┘    └─────────────┘                     │
-│        │                   │                    │                           │
-│        ▼                   ▼                    ▼                           │
-│  4. ESTABLISH       5. POST-EXPLOIT      6. LATERAL MOVEMENT                │
-│  FOOTHOLD           ┌─────────────┐        ┌─────────────┐                  │
-│  ┌─────────────┐    │ Cred Access │        │ SMB/WMI/    │                  │
-│  │ C2 Deploy   │    │ Persistence │        │ Kerberos/   │                  │
-│  │ Implant     │    │ Enumeration │        │ Cloud APIs  │                  │
-│  └─────────────┘    └─────────────┘        └─────────────┘                  │
-│        │                   │                    │                           │
-│        ▼                   ▼                    ▼                           │
-│  7. ACTION ON OBJECTIVES                                                    │
-│  ┌─────────────────────────────────────────────────────┐                    │
-│  │ Data Collection → Staging → Exfiltration (Sim)      │                    │
-│  │ Objective: Crown Jewels (DB, Source Code, Keys)     │                    │
-│  └─────────────────────────────────────────────────────┘                    │
-│        │                                                                    │
-│        ▼                                                                    │
-│  8. CLEANUP & REPORTING                                                     │
-│  ┌─────────────────────────────────────────────────────┐                    │
-│  │ Artifact Removal → ATT&CK Mapping → Detection       │                    │
-│  │ Gap Report → Executive Summary → Purple Team Handoff│                    │
-│  └─────────────────────────────────────────────────────┘                    │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    S1["1. PLANNING<br/>ROE · Scope<br/>Threat Actor Emulation"]
+    S2["2. RECON<br/>OSINT · Infra Enum<br/>Passive & Active"]
+    S3["3. INITIAL ACCESS<br/>Phishing · Web Exploit<br/>Supply Chain"]
+    S4["4. ESTABLISH FOOTHOLD<br/>C2 Deploy · Implant"]
+    S5["5. POST-EXPLOIT<br/>Cred Access · Persistence<br/>Enumeration"]
+    S6["6. LATERAL MOVEMENT<br/>SMB · WMI · Kerberos<br/>Cloud APIs"]
+    S7["7. ACTION ON OBJECTIVES<br/>Collection · Staging · Exfiltration (Sim)<br/>Crown Jewels: DB · Source Code · Keys"]
+    S8["8. CLEANUP & REPORTING<br/>Artifact Removal · ATT&CK Mapping<br/>Detection Gap Report · Purple Team Handoff"]
+
+    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8
 ```
 
 ---
