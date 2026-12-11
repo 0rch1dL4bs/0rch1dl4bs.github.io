@@ -72,6 +72,9 @@ menu:
     - name: "OSINT"
       url: "/osint/"
       weight: 80
+    - name: "Workbooks"
+      url: "/workbooks/"
+      weight: 85
     - name: "About"
       url: "/about/"
       weight: 90

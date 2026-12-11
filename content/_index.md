@@ -86,11 +86,44 @@ Open-source intelligence fundamentals, information sources, search techniques, d
 {{< /card >}}
 {{< /cards >}}
 
+<div class="ol-section-head ol-section-head-spaced">
+  <h2 id="hands-on-workbooks">Hands-on Workbooks</h2>
+  <p class="ol-section-sub">Print-ready A4 PDF workbooks and interactive flipbooks built for self-paced lab practice</p>
+</div>
+
+<div class="ol-wb-catalog">
+  <article class="ol-wb-card">
+    <a class="ol-wb-cover-link" href="/workbooks/virtual-lab-foundation/">
+      <img src="/workbooks/virtual-lab-foundation/cover.jpg" alt="Virtual Lab Foundation Workbook Cover" loading="lazy" />
+    </a>
+    <div class="ol-wb-card-body">
+      <div class="ol-wb-badges">
+        <span class="ol-wb-badge ol-wb-badge-free">Free Edition</span>
+        <span class="ol-wb-badge">A4 Print PDF &middot; 70 Pages</span>
+        <span class="ol-wb-badge">Interactive Flipbook</span>
+        <span class="ol-wb-badge">Bahasa Indonesia</span>
+      </div>
+      <h3 class="ol-wb-card-title">
+        <a href="/workbooks/virtual-lab-foundation/">Virtual Lab Foundation &mdash; 10 Hands-on Labs</a>
+      </h3>
+      <p class="ol-wb-card-desc">
+        Step-by-step guide to building a reusable 3-VM VirtualBox home lab (<strong>Debian 13</strong>, <strong>Ubuntu Server 24.04 LTS</strong>, and <strong>Kali Linux 2026</strong>) with Host-Only &amp; NAT networking, snapshots, and validation checklists.
+      </p>
+      <div class="ol-wb-actions">
+        <a class="ol-btn ol-btn-primary" href="/workbooks/virtual-lab-foundation/">Open Workbook &amp; Reader</a>
+        <a class="ol-btn ol-btn-secondary" href="https://online.fliphtml5.com/orchidlabs-book/virtual-lab-foundation/#p=1" target="_blank" rel="noopener noreferrer">Read Flipbook &#8599;</a>
+        <a class="ol-btn ol-btn-secondary" href="/workbooks/virtual-lab-foundation/Virtual-Lab-Foundation-A4-Print-v1.0.pdf" download>Download PDF (3.6 MB)</a>
+      </div>
+    </div>
+  </article>
+</div>
+
 <div class="ol-home-banner">
   <div>
     <strong>OrchidLabs</strong> &mdash; Learn. Practice. Build Strong Foundations.
   </div>
   <div class="ol-home-banner-links">
+    <a href="/workbooks/">Workbooks &rarr;</a>
     <a href="/about/">About OrchidLabs &rarr;</a>
     <a href="https://github.com/0rch1dL4bs?tab=repositories" target="_blank" rel="noopener noreferrer">GitHub Repositories &rarr;</a>
   </div>

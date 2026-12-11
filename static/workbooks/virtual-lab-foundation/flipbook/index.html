@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Lab Foundation — Sample Flipbook Preview | OrchidLabs</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #283548;
+    --border: rgba(148, 163, 184, 0.2);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --navy: #16324f;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: radial-gradient(circle at top, #1e293b 0%, #0b1120 75%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  /* Top Toolbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    background: rgba(15, 23, 42, 0.92);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  body.is-embedded .hide-embedded {
+    display: none;
+  }
+  .brand-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    white-space: nowrap;
+  }
+  .brand-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: rgba(56, 189, 248, 0.5);
+  }
+  .btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: #0369a1;
+    border-color: #0369a1;
+  }
+  .page-pill {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8rem;
+    color: var(--muted);
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+  /* Stage */
+  .stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    padding: 18px 58px;
+    perspective: 1800px;
+  }
+  .nav-arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 64px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(30, 41, 59, 0.82);
+    color: var(--text);
+    font-size: 1.4rem;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    z-index: 15;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .nav-arrow:hover:not(:disabled) {
+    background: rgba(2, 132, 199, 0.85);
+    transform: translateY(-50%) scale(1.04);
+  }
+  .nav-arrow:disabled {
+    opacity: 0.2;
+    cursor: default;
+  }
+  .nav-prev { left: 14px; }
+  .nav-next { right: 14px; }
+
+  .book-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    transition: transform 0.22s ease;
+  }
+  .spread {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    border-radius: 4px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.35);
+    background: #ffffff;
+    overflow: hidden;
+    animation: flipIn 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  @keyframes flipIn {
+    0% { opacity: 0.45; transform: rotateY(-8deg) scale(0.985); }
+    100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+  }
+  .sheet {
+    position: relative;
+    background: #ffffff;
+    cursor: pointer;
+    user-select: none;
+  }
+  .sheet img {
+    display: block;
+    height: calc(100vh - 195px);
+    max-height: 760px;
+    width: auto;
+    object-fit: contain;
+  }
+  .spread.is-double .sheet-left::after {
+    content: "";
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 26px;
+    background: linear-gradient(to left, rgba(15, 23, 42, 0.22), rgba(15, 23, 42, 0.05) 45%, transparent);
+    pointer-events: none;
+  }
+  .spread.is-double .sheet-right::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: 22px;
+    background: linear-gradient(to right, rgba(15, 23, 42, 0.16), rgba(15, 23, 42, 0.03) 45%, transparent);
+    pointer-events: none;
+  }
+  .sheet-num {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    font-size: 0.7rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.68);
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.15s;
+    pointer-events: none;
+  }
+  .sheet:hover .sheet-num { opacity: 1; }
+
+  /* Thumbnail Strip */
+  .thumbbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px 10px;
+    background: rgba(15, 23, 42, 0.92);
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+    z-index: 20;
+  }
+  .thumb {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.68rem;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .thumb img {
+    height: 48px;
+    width: auto;
+    border-radius: 2px;
+    display: block;
+    background: #fff;
+  }
+  .thumb.active {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .thumb:hover { color: var(--text); }
+
+  @media (max-width: 900px) {
+    .brand-title { display: none; }
+    .stage { padding: 12px 12px; }
+    .nav-arrow { width: 34px; height: 48px; font-size: 1.1rem; }
+    .nav-prev { left: 6px; }
+    .nav-next { right: 6px; }
+    .sheet img {
+      max-width: calc(100vw - 28px);
+      height: auto;
+      max-height: calc(100vh - 175px);
+    }
+    .hide-mobile { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <a class="btn hide-embedded" href="/workbooks/virtual-lab-foundation/">&larr; OrchidLabs</a>
+      <span class="brand-badge">Sample Flipbook</span>
+      <span class="brand-title">Virtual Lab Foundation &mdash; Preview LAB 01 (10 Hal.)</span>
+    </div>
+    <div class="controls">
+      <span class="page-pill" id="pageStatus">1 / 10</span>
+      <button class="btn hide-mobile" id="modeBtn" type="button" title="Ubah tampilan 1 halaman / 2 halaman">2 Halaman</button>
+      <button class="btn" id="zoomOutBtn" type="button" title="Perkecil">&minus;</button>
+      <button class="btn" id="zoomResetBtn" type="button" title="Reset Zoom">100%</button>
+      <button class="btn" id="zoomInBtn" type="button" title="Perbesar">+</button>
+      <button class="btn hide-mobile" id="fsBtn" type="button" title="Layar penuh">Fullscreen</button>
+      <a class="btn hide-mobile" href="https://online.fliphtml5.com/orchidlabs-book/virtual-lab-foundation/#p=1" target="_blank" rel="noopener noreferrer">Full Flipbook &#8599;</a>
+      <a class="btn btn-primary" href="../Virtual-Lab-Foundation-A4-Print-v1.0.pdf" download>Unduh Full PDF</a>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <button class="nav-arrow nav-prev" id="prevBtn" type="button" aria-label="Halaman sebelumnya">&#8249;</button>
+    <div class="book-wrap" id="bookWrap"></div>
+    <button class="nav-arrow nav-next" id="nextBtn" type="button" aria-label="Halaman berikutnya">&#8250;</button>
+  </main>
+
+  <nav class="thumbbar" id="thumbbar" aria-label="Navigasi halaman sample"></nav>
+</div>
+
+<script>
+(() => {
+  if (window.self !== window.top) {
+    document.body.classList.add("is-embedded");
+  }
+
+  const PAGES = [
+    { file: "pages/page-01.jpg", label: "Cover" },
+    { file: "pages/page-02.jpg", label: "Hak Cipta" },
+    { file: "pages/page-03.jpg", label: "Pengantar" },
+    { file: "pages/page-04.jpg", label: "Daftar Isi" },
+    { file: "pages/page-05.jpg", label: "LAB 01 (1)" },
+    { file: "pages/page-06.jpg", label: "LAB 01 (2)" },
+    { file: "pages/page-07.jpg", label: "LAB 01 (3)" },
+    { file: "pages/page-08.jpg", label: "LAB 01 (4)" },
+    { file: "pages/page-09.jpg", label: "Verifikasi" },
+    { file: "pages/page-10.jpg", label: "Edisi Lengkap" }
+  ];
+
+  // Spread model: in double mode -> [0], [1,2], [3,4], [5,6], [7,8], [9]
+  let doubleMode = window.innerWidth > 860;
+  let spreadIndex = 0;
+  let zoom = 1;
+
+  const bookWrap = document.getElementById("bookWrap");
+  const thumbbar = document.getElementById("thumbbar");
+  const pageStatus = document.getElementById("pageStatus");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const modeBtn = document.getElementById("modeBtn");
+  const zoomResetBtn = document.getElementById("zoomResetBtn");
+
+  function getSpreads() {
+    if (!doubleMode) return PAGES.map((_, i) => [i]);
+    const list = [[0]];
+    for (let i = 1; i < PAGES.length - 1; i += 2) {
+      if (i + 1 < PAGES.length - 1) list.push([i, i + 1]);
+      else list.push([i]);
+    }
+    list.push([PAGES.length - 1]);
+    return list;
+  }
+
+  function render() {
+    const spreads = getSpreads();
+    spreadIndex = Math.max(0, Math.min(spreadIndex, spreads.length - 1));
+    const current = spreads[spreadIndex];
+
+    const spreadEl = document.createElement("div");
+    spreadEl.className = "spread" + (current.length === 2 ? " is-double" : "");
+
+    current.forEach((pageIdx, pos) => {
+      const sheet = document.createElement("div");
+      sheet.className = "sheet " + (current.length === 2 ? (pos === 0 ? "sheet-left" : "sheet-right") : "sheet-single");
+      sheet.innerHTML = `<img src="${PAGES[pageIdx].file}" alt="Halaman ${pageIdx + 1} - ${PAGES[pageIdx].label}"><span class="sheet-num">Hal. ${pageIdx + 1}</span>`;
+      sheet.addEventListener("click", () => {
+        if (current.length === 2) {
+          if (pos === 0) goPrev(); else goNext();
+        } else {
+          goNext();
+        }
+      });
+      spreadEl.appendChild(sheet);
+    });
+
+    bookWrap.innerHTML = "";
+    bookWrap.appendChild(spreadEl);
+    bookWrap.style.transform = `scale(${zoom})`;
+
+    const label = current.length === 2
+      ? `${current[0] + 1}\u2013${current[1] + 1} / ${PAGES.length}`
+      : `${current[0] + 1} / ${PAGES.length}`;
+    pageStatus.textContent = `Hal. ${label}`;
+
+    prevBtn.disabled = spreadIndex === 0;
+    nextBtn.disabled = spreadIndex === spreads.length - 1;
+    modeBtn.textContent = doubleMode ? "Mode: 2 Hal." : "Mode: 1 Hal.";
+    zoomResetBtn.textContent = `${Math.round(zoom * 100)}%`;
+
+    document.querySelectorAll(".thumb").forEach((el, idx) => {
+      el.classList.toggle("active", current.includes(idx));
+    });
+  }
+
+  function goPrev() {
+    if (spreadIndex > 0) { spreadIndex--; render(); }
+  }
+  function goNext() {
+    const spreads = getSpreads();
+    if (spreadIndex < spreads.length - 1) { spreadIndex++; render(); }
+  }
+  function goToPage(pageIdx) {
+    const spreads = getSpreads();
+    const found = spreads.findIndex(s => s.includes(pageIdx));
+    if (found !== -1) { spreadIndex = found; render(); }
+  }
+
+  // Build thumbnails
+  PAGES.forEach((p, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "thumb";
+    btn.type = "button";
+    btn.innerHTML = `<img src="${p.file}" alt="${p.label}"><span>${idx + 1}. ${p.label}</span>`;
+    btn.addEventListener("click", () => goToPage(idx));
+    thumbbar.appendChild(btn);
+  });
+
+  prevBtn.addEventListener("click", goPrev);
+  nextBtn.addEventListener("click", goNext);
+  modeBtn.addEventListener("click", () => {
+    const firstPage = getSpreads()[spreadIndex][0];
+    doubleMode = !doubleMode;
+    goToPage(firstPage);
+  });
+  document.getElementById("zoomInBtn").addEventListener("click", () => {
+    zoom = Math.min(1.6, +(zoom + 0.15).toFixed(2));
+    render();
+  });
+  document.getElementById("zoomOutBtn").addEventListener("click", () => {
+    zoom = Math.max(0.7, +(zoom - 0.15).toFixed(2));
+    render();
+  });
+  zoomResetBtn.addEventListener("click", () => { zoom = 1; render(); });
+  document.getElementById("fsBtn").addEventListener("click", () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "PageDown") goNext();
+    if (e.key === "ArrowLeft" || e.key === "PageUp") goPrev();
+  });
+
+  // Basic touch swipe for mobile
+  let touchStartX = null;
+  const stage = document.getElementById("stage");
+  stage.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", (e) => {
+    if (touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (dx < -45) goNext();
+    if (dx > 45) goPrev();
+    touchStartX = null;
+  }, { passive: true });
+
+  render();
+})();
+</script>
+</body>
+</html>
