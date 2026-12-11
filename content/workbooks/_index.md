@@ -2,6 +2,7 @@
 title: "Workbooks & Hands-on Lab Series"
 linkTitle: "Workbooks"
 weight: 85
+hideChildren: true
 description: "Print-ready A4 PDF workbooks and interactive FlipHTML5 flipbooks for self-paced IT, Linux, Networking, AI, Coding, and Cybersecurity practice."
 ---
 

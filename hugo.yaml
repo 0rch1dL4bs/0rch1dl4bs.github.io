@@ -42,6 +42,8 @@ params:
   description: "Beginner-friendly IT, Networking, and Cybersecurity learning platform covering Linux, Networking, Cybersecurity, Programming, OT/ICS, AI & LLM, Web3, and OSINT."
   githubURL: "https://github.com/0rch1dL4bs?tab=repositories"
   editURL: "https://github.com/0rch1dL4bs/0rch1dl4bs.github.io/edit/main/content"
+  # OrchidLabs order email address (all orders & Google Drive access requests)
+  orderEmail: "kakakuku8963@gmail.com"
 
 menu:
   main:
@@ -75,6 +77,9 @@ menu:
     - name: "Workbooks"
       url: "/workbooks/"
       weight: 85
+    - name: "Products"
+      url: "/products/"
+      weight: 87
     - name: "About"
       url: "/about/"
       weight: 90

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840" width="600" height="840">
+  <defs>
+    <linearGradient id="bg-cyb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="bar-cyb" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="600" height="840" fill="url(#bg-cyb)"/>
+  <rect x="0" y="0" width="600" height="10" fill="url(#bar-cyb)"/>
+
+  <!-- Minimalist Shield + Lock Icon -->
+  <g transform="translate(300, 235)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="0" cy="0" r="118" fill="#f43f5e" opacity="0.08"/>
+    <path d="M 0 -84 L 70 -54 V 6 C 70 52 38 86 0 100 C -38 86 -70 52 -70 6 V -54 Z"
+          fill="#0f172a" stroke="#fb7185" stroke-width="5"/>
+    <rect x="-24" y="-6" width="48" height="38" rx="7" stroke="#f8fafc" stroke-width="4.5"/>
+    <path d="M -14 -6 V -20 A 14 14 0 0 1 14 -20 V -6" stroke="#f8fafc" stroke-width="4.5"/>
+    <circle cx="0" cy="13" r="4" fill="#fb7185"/>
+  </g>
+
+  <!-- Minimal Typography -->
+  <text x="64" y="456" fill="#fda4af" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="3">PAKET PERSIAPAN LKS</text>
+  <text x="64" y="528" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="60" font-weight="800" letter-spacing="-1">Cyber</text>
+  <text x="64" y="596" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="60" font-weight="800" letter-spacing="-1">Security</text>
+
+  <rect x="64" y="628" width="76" height="5" rx="2.5" fill="url(#bar-cyb)"/>
+  <text x="64" y="674" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500">Hardening &amp; CTF Lab Kit</text>
+
+  <!-- Minimal Footer -->
+  <line x1="64" y1="744" x2="536" y2="744" stroke="#334155" stroke-width="1"/>
+  <text x="64" y="786" fill="#e2e8f0" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="700">OrchidLabs</text>
+  <text x="536" y="786" text-anchor="end" fill="#64748b" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600">Debian 13 &#183; Lab</text>
+</svg>

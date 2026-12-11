@@ -124,6 +124,7 @@ Open-source intelligence fundamentals, information sources, search techniques, d
   </div>
   <div class="ol-home-banner-links">
     <a href="/workbooks/">Workbooks &rarr;</a>
+    <a href="/products/">Products &rarr;</a>
     <a href="/about/">About OrchidLabs &rarr;</a>
     <a href="https://github.com/0rch1dL4bs?tab=repositories" target="_blank" rel="noopener noreferrer">GitHub Repositories &rarr;</a>
   </div>

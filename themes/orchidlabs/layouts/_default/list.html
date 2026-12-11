@@ -26,7 +26,7 @@
       {{- end }}
 
       {{- $children := .Pages.ByWeight }}
-      {{- if gt (len $children) 0 }}
+      {{- if and (gt (len $children) 0) (not .Params.hideChildren) }}
       <section class="ol-child-section" aria-labelledby="ol-in-this-section">
         <div class="ol-child-header">
           <h2 id="ol-in-this-section">In this section</h2>

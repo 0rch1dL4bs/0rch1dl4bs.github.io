@@ -1,0 +1,56 @@
+{{- $product := .Get "product" | default .Page.Title -}}
+{{- $code := .Get "code" | default "" -}}
+{{- $price := .Get "price" | default "Hubungi via Email" -}}
+{{- $delivery := .Get "delivery" | default "Akses Google Drive Pribadi (via Gmail)" -}}
+{{- $email := site.Params.orderEmail | default "order@orchidlabs.example" -}}
+{{- $subject := printf "[ORDER] %s" $product -}}
+{{- if $code -}}
+  {{- $subject = printf "[ORDER %s] %s" $code $product -}}
+{{- end -}}
+{{- $body := printf "Halo OrchidLabs,\n\nSaya ingin memesan produk digital berikut:\n- Produk: %s\n- Harga Tertera: %s\n- Nama Lengkap: \n- Alamat Gmail untuk Akses Google Drive: \n- Tipe Lisensi: Personal / Institusi (SMK/Kampus)\n\nMohon informasi detail pembayaran dan aktivasi akses Google Drive. Terima kasih." $product $price -}}
+{{- $subjectEnc := replace (urlquery $subject) "+" "%20" -}}
+{{- $bodyEnc := replace (urlquery $body) "+" "%20" -}}
+{{- $mailto := printf "mailto:%s?subject=%s&body=%s" $email $subjectEnc $bodyEnc -}}
+
+<div class="ol-order-box" id="order-product">
+  <div class="ol-order-head">
+    <h3 class="ol-order-title">Cara Pemesanan &amp; Akses Google Drive</h3>
+    <span class="ol-order-price">{{ $price }}</span>
+  </div>
+
+  <div class="ol-order-steps">
+    <div class="ol-order-step">
+      <span class="ol-order-step-num">1</span>
+      <h4>Kirim Order via Email</h4>
+      <p>Kirim email ke <strong>{{ $email }}</strong> menggunakan atau mencantumkan <strong>alamat Gmail aktif</strong> Anda.</p>
+    </div>
+    <div class="ol-order-step">
+      <span class="ol-order-step-num">2</span>
+      <h4>Konfirmasi Pembayaran</h4>
+      <p>Anda akan menerima balasan detail pembayaran dan konfirmasi pesanan melalui email yang sama.</p>
+    </div>
+    <div class="ol-order-step">
+      <span class="ol-order-step-num">3</span>
+      <h4>Akses Google Drive Aktif</h4>
+      <p>Email Gmail Anda didaftarkan sebagai akses login ke folder <strong>Google Drive</strong> berisi PDF lengkap &amp; file pendukung.</p>
+    </div>
+  </div>
+
+  <div class="ol-wb-actions">
+    <a class="ol-btn ol-btn-primary" href="{{ $mailto | safeURL }}">
+      Order via Email ({{ $email }})
+    </a>
+  </div>
+
+  <details class="ol-order-template">
+    <summary>Gunakan Webmail (Gmail Browser)? Lihat &amp; salin template email order</summary>
+    <pre><code>Kepada : {{ $email }}
+Subjek : {{ $subject }}
+
+{{ $body }}</code></pre>
+  </details>
+
+  <p class="ol-order-note">
+    <strong>Distribusi:</strong> {{ $delivery }}. File <strong>PDF Edisi Lengkap</strong> tidak dihosting di situs publik; seluruh file produk dan pembaruan versi dibagikan langsung ke folder Google Drive sesuai alamat Gmail terdaftar Anda.
+  </p>
+</div>
