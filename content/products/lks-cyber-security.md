@@ -2,7 +2,7 @@
 title: "Paket Persiapan LKS Cyber Security"
 linkTitle: "Paket Persiapan LKS Cyber Security"
 weight: 10
-description: "Paket pembelajaran LKS Cyber Security: Infrastructure Hardening (Debian 13 & Windows Server), studi kasus Attack-Defense Nusantara Energy, dan Jeopardy CTF Lab Kit (Docker + PCAP)."
+description: "Paket pembelajaran LKS Cyber Security: Infrastructure Hardening, studi kasus Attack-Defense Nusantara Energy, dan Jeopardy CTF Lab Kit."
 ---
 
 <div class="ol-wb-hero">
@@ -11,9 +11,8 @@ description: "Paket pembelajaran LKS Cyber Security: Infrastructure Hardening (D
   </div>
   <div class="ol-wb-hero-info">
     <div class="ol-wb-badges">
-      <span class="ol-wb-badge ol-wb-badge-price">Rp 149.000 (Personal) &middot; Rp 450.000 (Sekolah)</span>
-      <span class="ol-wb-badge ol-wb-badge-paid">PDF + Lab Kit Docker/PCAP</span>
-      <span class="ol-wb-badge">Debian 13</span>
+      <span class="ol-wb-badge ol-wb-badge-price">Rp 100.000</span>
+      <span class="ol-wb-badge ol-wb-badge-paid">PDF + Lab Kit</span>
       <span class="ol-wb-badge">Bahasa Indonesia</span>
     </div>
     <p class="ol-wb-hero-lead">
@@ -21,8 +20,8 @@ description: "Paket pembelajaran LKS Cyber Security: Infrastructure Hardening (D
     </p>
     <ul class="ol-wb-specs">
       <li><strong>Format Distribusi:</strong> PDF Panduan + Lab Kit (Docker Compose, PCAP, File Challenge, &amp; Rubrik Penilaian) via Google Drive Pribadi</li>
-      <li><strong>Lisensi Personal (Siswa):</strong> Rp 149.000 &mdash; akses 1 akun Gmail untuk belajar mandiri</li>
-      <li><strong>Lisensi Institusi (Sekolah/Guru Pembimbing):</strong> Rp 450.000 &mdash; termasuk panduan instruktur, kunci flag, skrip reset lab, &amp; hak pakai lab sekolah</li>
+      <li><strong>Lisensi Personal (Siswa):</strong> Rp 100.000 &mdash; akses 1 akun Gmail untuk belajar mandiri</li>
+      <li><strong>Lisensi Institusi:</strong> akses kumpulan soal & kunci flag untuk penggunaan kelas</li>
       <li><strong>Target Pengguna:</strong> Calon peserta LKS, siswa SMK TKJ/SIJA/RPL, dan guru pembimbing</li>
     </ul>
     <div class="ol-wb-actions">
@@ -42,7 +41,6 @@ Banyak peserta kesulitan berlatih LKS Cyber Security karena tidak memiliki **ser
 
 - **Mencakup 2 Sesi Utama LKS:** **Sesi 1 (Infrastructure Hardening &amp; Attack-Defense)** dan **Sesi 2 (Jeopardy CTF: Web Exploitation, Forensics, Cryptography, Binary/Reverse, &amp; General)**.
 - **Lab Siap Jalankan di Lokal:** Dilengkapi lab Docker Web Exploitation (`docker compose up -d`) untuk **SQLi, XSS, IDOR, SSTI, SSRF**, file trafik jaringan `.pcap`, skenario hardening **Nusantara Energy**, serta opsi image container LXC.
-- **Tersedia Jalur Guru Pembimbing:** Paket sekolah memisahkan soal peserta dengan **Kunci Flag, PoC Pengujian, dan Checklist Penilaian** agar mudah dipakai untuk seleksi/tryout internal sekolah.
 
 ## Isi Paket &amp; Silabus Pembelajaran {#isi-paket}
 
@@ -71,4 +69,4 @@ Untuk seluruh materi instalasi &amp; hardening layanan Linux pada **Debian 13 (T
 - **Docker / Docker Compose** (untuk lab Web CTF) dan **Oracle VirtualBox / Proxmox** (untuk simulasi VM hardening) — panduan dasar VM tersedia gratis di **[Virtual Lab Foundation](/workbooks/virtual-lab-foundation/)**.
 - Akun **Google / Gmail aktif** sebagai akun login akses folder Google Drive produk.
 
-{{< product-order product="Paket Persiapan LKS Cyber Security" code="OL-LKS-CYB" price="Rp 149.000 (Personal) / Rp 450.000 (Sekolah)" delivery="Folder Google Drive Pribadi (PDF Modul + Lab Kit Docker/PCAP + Update Versi)" >}}
+{{< product-order product="Paket Persiapan LKS Cyber Security" code="OL-LKS-CYB" price="Rp 100.000" delivery="Folder Google Drive Pribadi (PDF Modul + Lab Kit + Update Versi)" >}}

@@ -11,7 +11,7 @@ description: "Ringkasan produk digital Linux Fundamental (30 Hands-on Labs pada 
   </div>
   <div class="ol-wb-hero-info">
     <div class="ol-wb-badges">
-      <span class="ol-wb-badge ol-wb-badge-price">Rp 99.000</span>
+      <span class="ol-wb-badge ol-wb-badge-price">Rp 50.000</span>
       <span class="ol-wb-badge ol-wb-badge-paid">Digital Workbook</span>
       <span class="ol-wb-badge">30 Hands-on Labs</span>
       <span class="ol-wb-badge">6 Bab Terstruktur</span>
@@ -69,4 +69,4 @@ Modul ini dirancang untuk pembelajar yang ingin **benar-benar terbiasa mengetik 
 - Laptop/PC dengan **Oracle VirtualBox** dan VM **`LAB-DEB13`** (Debian 13) yang aktif — panduan instalasi gratis tersedia di **[Virtual Lab Foundation](/workbooks/virtual-lab-foundation/)**.
 - Akun **Google / Gmail aktif** untuk login dan menerima akses folder Google Drive setelah pemesanan.
 
-{{< product-order product="Linux Fundamental" code="OL-LIN-01" price="Rp 99.000" delivery="Folder Google Drive Pribadi (PDF Lengkap + Update Versi)" >}}
+{{< product-order product="Linux Fundamental" code="OL-LIN-01" price="Rp 50.000" delivery="Folder Google Drive Pribadi (PDF Lengkap + Update Versi)" >}}

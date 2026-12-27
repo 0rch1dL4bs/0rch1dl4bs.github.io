@@ -2,7 +2,7 @@
 title: "Paket Persiapan LKS ITNSA"
 linkTitle: "Paket Persiapan LKS ITNSA"
 weight: 20
-description: "Panduan simulasi dan praktikum LKS IT Network Systems Administration (ITNSA): Linux Server (Debian 13), High Availability, Firewall nftables, Windows Server AD/IIS, dan Zabbix."
+description: "Panduan simulasi dan praktikum LKS IT Network Systems Administration (ITNSA): Linux Server, High Availability, Firewall nftables, Windows Server AD/IIS, dan Monitoring."
 ---
 
 <div class="ol-wb-hero">
@@ -11,18 +11,17 @@ description: "Panduan simulasi dan praktikum LKS IT Network Systems Administrati
   </div>
   <div class="ol-wb-hero-info">
     <div class="ol-wb-badges">
-      <span class="ol-wb-badge ol-wb-badge-price">Rp 149.000 (Personal) &middot; Rp 450.000 (Sekolah)</span>
+      <span class="ol-wb-badge ol-wb-badge-price">Rp 100.000</span>
       <span class="ol-wb-badge ol-wb-badge-paid">4 Modul ITNSA</span>
-      <span class="ol-wb-badge">Debian 13</span>
       <span class="ol-wb-badge">Bahasa Indonesia</span>
     </div>
     <p class="ol-wb-hero-lead">
-      Modul praktikum dan skenario latihan terpadu untuk persiapan lomba <strong>LKS bidang IT Network Systems Administration (ITNSA)</strong>. Dirancang untuk melatih kecepatan dan ketepatan konfigurasi infrastruktur enterprise <strong>Linux (Debian 13)</strong>, <strong>Windows Server</strong>, <strong>Firewall &amp; Routing</strong>, hingga <strong>Monitoring Zabbix</strong>.
+      Modul praktikum dan skenario latihan terpadu untuk persiapan lomba <strong>LKS bidang IT Network Systems Administration (ITNSA)</strong>. Dirancang untuk melatih kecepatan dan ketepatan konfigurasi infrastruktur enterprise <strong>Linux Server</strong>, <strong>Windows Server</strong>, <strong>Firewall &amp; Routing</strong>, hingga <strong>Monitoring</strong>.
     </p>
     <ul class="ol-wb-specs">
       <li><strong>Format Distribusi:</strong> PDF Panduan Praktikum + Skenario Test Project + Contoh Konfigurasi &amp; Checklist Verifikasi via Google Drive Pribadi</li>
-      <li><strong>Lisensi Personal (Siswa):</strong> Rp 149.000 &mdash; akses 1 akun Gmail</li>
-      <li><strong>Lisensi Institusi (Sekolah/Guru Pembimbing):</strong> Rp 450.000 &mdash; termasuk skenario simulasi tryout kelas &amp; lembar verifikasi penilaian</li>
+      <li><strong>Lisensi Personal (Siswa):</strong> Rp 100.000 &mdash; akses 1 akun Gmail</li>
+      <li><strong>Lisensi Institusi:</strong> akses skenario simulasi tryout kelas &amp; lembar verifikasi penilaian</li>
       <li><strong>Target Pengguna:</strong> Peserta LKS ITNSA, siswa SMK TKJ/SIJA, dan guru pembimbing jaringan &amp; sistem server</li>
     </ul>
     <div class="ol-wb-actions">
@@ -73,4 +72,4 @@ Seluruh praktikum sisi Linux pada paket ini mengacu pada dokumentasi konfigurasi
 - Pemahaman dasar terminal Linux — bila belum terbiasa, disarankan memulai dari **[Linux Fundamental](/products/linux-fundamental/)** atau setup lab gratis di **[Virtual Lab Foundation](/workbooks/virtual-lab-foundation/)**.
 - Akun **Google / Gmail aktif** untuk login akses folder Google Drive produk.
 
-{{< product-order product="Paket Persiapan LKS ITNSA" code="OL-LKS-ITNSA" price="Rp 149.000 (Personal) / Rp 450.000 (Sekolah)" delivery="Folder Google Drive Pribadi (PDF Panduan + Skenario Test Project + Konfigurasi + Zabbix)" >}}
+{{< product-order product="Paket Persiapan LKS ITNSA" code="OL-LKS-ITNSA" price="Rp 100.000" delivery="Folder Google Drive Pribadi (PDF Panduan + Skenario Test Project + Konfigurasi + Monitoring)" >}}

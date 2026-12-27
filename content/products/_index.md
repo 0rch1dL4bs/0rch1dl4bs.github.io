@@ -1,36 +1,65 @@
 ---
-title: "Produk Digital OrchidLabs"
+title: "OrchidLabs Digital Products"
 linkTitle: "Products"
 weight: 87
 hideChildren: true
 ---
 
-Kumpulan **PDF Workbook Cetak A4** dan **Hands-On Lab Kit** berbahasa Indonesia karya orisinal OrchidLabs. Harga tampil transparan di tiap produk; pemesanan dilakukan via email **`kakakuku8963@gmail.com`** agar seluruh transaksi tercatat rapi, lalu alamat **Gmail** pembeli diaktifkan sebagai akses login **Google Drive** produk.
+Collection of **A4 Print-Ready PDF Workbooks** and **Hands-On Lab Kits** by OrchidLabs. Prices are listed transparently on each product; orders are placed via email **`kakakuku8963@gmail.com`** so all transactions are tracked, then the buyer's **Gmail address** is activated as login access to the product **Google Drive** folder.
 
-> Mencari buku dan workbook gratis? Kunjungi **[Workbooks &amp; Free Community Flipbooks](/workbooks/)**.
+> Looking for free books and workbooks? Visit **[Workbooks & Free Community Flipbooks](/workbooks/)**.
 
-## Seri Persiapan LKS SMK
+## Vulnerable Lab Series
+
+<div class="ol-wb-catalog">
+  <article class="ol-wb-card">
+    <a class="ol-wb-cover-link" href="/products/vuln-lab01-bank/">
+      <img src="/products/vuln-lab01-bank/cover.svg" alt="Vuln_Lab01-Bank Cover" loading="lazy" />
+    </a>
+    <div class="ol-wb-card-body">
+      <div class="ol-wb-badges">
+        <span class="ol-wb-badge ol-wb-badge-price">Rp150.000</span>
+        <span class="ol-wb-badge ol-wb-badge-paid">OVA + 7 PDF Guides</span>
+        <span class="ol-wb-badge">Debian-based</span>
+        <span class="ol-wb-badge">English</span>
+      </div>
+      <h2 class="ol-wb-card-title">
+        <a href="/products/vuln-lab01-bank/">Vuln_Lab01-Bank: BNK Digital Vulnerable Lab</a>
+      </h2>
+      <p class="ol-wb-card-desc">
+        Ready-to-use vulnerable lab OVA for hands-on web application & system security training (self-train). Contains <strong>6 functional vulnerabilities</strong> designed for end-to-end learning: from network enumeration to root privilege escalation.
+      </p>
+      <div class="ol-wb-actions">
+        <a class="ol-btn ol-btn-primary" href="/products/vuln-lab01-bank/">
+          View Details &amp; Order
+        </a>
+      </div>
+    </div>
+  </article>
+</div>
+
+## LKS SMK Preparation Series
 
 <div class="ol-wb-catalog">
   <article class="ol-wb-card">
     <a class="ol-wb-cover-link" href="/products/lks-cyber-security/">
-      <img src="/products/lks-cyber-security/cover.svg" alt="Paket Persiapan LKS Cyber Security Cover" loading="lazy" />
+      <img src="/products/lks-cyber-security/cover.svg" alt="LKS Cyber Security Preparation Package Cover" loading="lazy" />
     </a>
     <div class="ol-wb-card-body">
       <div class="ol-wb-badges">
-        <span class="ol-wb-badge ol-wb-badge-price">Rp 149.000 (Personal) &middot; Rp 450.000 (Sekolah)</span>
+        <span class="ol-wb-badge ol-wb-badge-price">Rp 100.000</span>
         <span class="ol-wb-badge ol-wb-badge-paid">Hardening + CTF Lab Kit</span>
-        <span class="ol-wb-badge">Debian 13 &middot; Docker &middot; PCAP</span>
+        <span class="ol-wb-badge">Bahasa Indonesia</span>
       </div>
       <h2 class="ol-wb-card-title">
-        <a href="/products/lks-cyber-security/">Paket Persiapan LKS Cyber Security</a>
+        <a href="/products/lks-cyber-security/">LKS Cyber Security Preparation Package</a>
       </h2>
       <p class="ol-wb-card-desc">
-        Paket latihan lengkap meliputi <strong>Hardening Linux (Debian 13) &amp; Windows Server</strong>, skenario <strong>Attack-Defense Nusantara Energy</strong>, serta lab <strong>Jeopardy CTF</strong> (Docker Web Exploit SQLi/XSS/IDOR/SSTI/SSRF, Forensik PCAP, Crypto &amp; Binary).
+        Complete self-training and student coaching package for <strong>LKS Cyber Security</strong> competition. Practical guides for <strong>Infrastructure Hardening</strong> (Linux Debian 13 &amp; Windows Server), <strong>Attack-Defense</strong> scenarios (<em>Nusantara Energy</em>), plus ready-to-run <strong>Jeopardy CTF</strong> lab kit (Docker Web Exploit SQLi/XSS/IDOR/SSTI/SSRF, Forensics PCAP, Crypto &amp; Binary).
       </p>
       <div class="ol-wb-actions">
         <a class="ol-btn ol-btn-primary" href="/products/lks-cyber-security/">
-          Lihat Detail &amp; Order
+          View Details &amp; Order
         </a>
       </div>
     </div>
@@ -38,30 +67,30 @@ Kumpulan **PDF Workbook Cetak A4** dan **Hands-On Lab Kit** berbahasa Indonesia 
 
   <article class="ol-wb-card">
     <a class="ol-wb-cover-link" href="/products/lks-itnsa/">
-      <img src="/products/lks-itnsa/cover.svg" alt="Paket Persiapan LKS ITNSA Cover" loading="lazy" />
+      <img src="/products/lks-itnsa/cover.svg" alt="LKS ITNSA Preparation Package Cover" loading="lazy" />
     </a>
     <div class="ol-wb-card-body">
       <div class="ol-wb-badges">
-        <span class="ol-wb-badge ol-wb-badge-price">Rp 149.000 (Personal) &middot; Rp 450.000 (Sekolah)</span>
-        <span class="ol-wb-badge ol-wb-badge-paid">4 Modul ITNSA</span>
-        <span class="ol-wb-badge">Debian 13 &middot; Windows &middot; Zabbix</span>
+        <span class="ol-wb-badge ol-wb-badge-price">Rp 100.000</span>
+        <span class="ol-wb-badge ol-wb-badge-paid">4 ITNSA Modules</span>
+        <span class="ol-wb-badge">Bahasa Indonesia</span>
       </div>
       <h2 class="ol-wb-card-title">
-        <a href="/products/lks-itnsa/">Paket Persiapan LKS ITNSA</a>
+        <a href="/products/lks-itnsa/">LKS ITNSA Preparation Package</a>
       </h2>
       <p class="ol-wb-card-desc">
-        Panduan simulasi 4 modul <strong>IT Network Systems Administration</strong>: Debian 13 (BIND9, OpenLDAP, OpenSSL CA, Postfix/Dovecot, Keepalived, HAProxy), Firewall <code>nftables</code>, Windows Server AD/IIS, serta bonus panduan monitoring <strong>Zabbix</strong>.
+        Simulation guides for 4 <strong>IT Network Systems Administration</strong> modules: Debian 13 (BIND9, OpenLDAP, OpenSSL CA, Postfix/Dovecot, Keepalived, HAProxy), Firewall <code>nftables</code>, Windows Server AD/IIS, plus bonus <strong>Zabbix</strong> monitoring guide.
       </p>
       <div class="ol-wb-actions">
         <a class="ol-btn ol-btn-primary" href="/products/lks-itnsa/">
-          Lihat Detail &amp; Order
+          View Details &amp; Order
         </a>
       </div>
     </div>
   </article>
 </div>
 
-## Modul Praktikum
+## Lab Modules
 
 <div class="ol-wb-catalog">
   <article class="ol-wb-card">
@@ -70,7 +99,7 @@ Kumpulan **PDF Workbook Cetak A4** dan **Hands-On Lab Kit** berbahasa Indonesia 
     </a>
     <div class="ol-wb-card-body">
       <div class="ol-wb-badges">
-        <span class="ol-wb-badge ol-wb-badge-price">Rp 99.000</span>
+        <span class="ol-wb-badge ol-wb-badge-price">Rp 50.000</span>
         <span class="ol-wb-badge ol-wb-badge-paid">Digital Workbook</span>
         <span class="ol-wb-badge">30 Hands-on Labs</span>
         <span class="ol-wb-badge">Debian 13 (LAB-DEB13)</span>
@@ -79,14 +108,14 @@ Kumpulan **PDF Workbook Cetak A4** dan **Hands-On Lab Kit** berbahasa Indonesia 
         <a href="/products/linux-fundamental/">Linux Fundamental</a>
       </h2>
       <p class="ol-wb-card-desc">
-        Modul praktikum mandiri 30 lab untuk menguasai terminal Linux dari nol hingga administrasi user, permission, <code>systemd</code>, dan manajemen paket APT pada <strong>Debian 13</strong>. Terhubung langsung dengan VM gratis <code>LAB-DEB13</code> dari <em>Virtual Lab Foundation</em>.
+        Self-study practical module with 30 labs to master Linux terminal from zero to user administration, permissions, <code>systemd</code>, and APT package management on <strong>Debian 13</strong>. Directly connected to free VM <code>LAB-DEB13</code> from <em>Virtual Lab Foundation</em>.
       </p>
       <div class="ol-wb-actions">
         <a class="ol-btn ol-btn-primary" href="/products/linux-fundamental/">
-          Lihat Detail &amp; Order
+          View Details &amp; Order
         </a>
         <a class="ol-btn ol-btn-secondary" href="/workbooks/virtual-lab-foundation/">
-          Prasyarat Gratis: Virtual Lab Foundation
+          Free Prerequisite: Virtual Lab Foundation
         </a>
       </div>
     </div>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840" width="600" height="840">
+  <defs>
+    <linearGradient id="bg-vuln" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="bar-vuln" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="600" height="840" fill="url(#bg-vuln)"/>
+  <rect x="0" y="0" width="600" height="10" fill="url(#bar-vuln)"/>
+
+  <!-- Minimalist Terminal + Bug Icon -->
+  <g transform="translate(300, 235)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="0" cy="0" r="118" fill="#f97316" opacity="0.08"/>
+    <!-- Terminal window -->
+    <rect x="-80" y="-70" width="160" height="110" rx="8" fill="#0f172a" stroke="#fb923c" stroke-width="3"/>
+    <rect x="-70" y="-60" width="140" height="12" rx="3" fill="#1e293b"/>
+    <circle cx="-60" cy="-54" r="5" fill="#ef4444"/>
+    <circle cx="-45" cy="-54" r="5" fill="#f97316"/>
+    <circle cx="-30" cy="-54" r="5" fill="#22c55e"/>
+    <!-- Bug icon -->
+    <ellipse cx="0" cy="10" rx="28" ry="20" fill="#0f172a" stroke="#fb923c" stroke-width="3"/>
+    <path d="M -28 10 Q -35 0 -28 -10 M 28 10 Q 35 0 28 -10" stroke="#fb923c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <line x1="-20" y1="10" x2="20" y2="10" stroke="#fb923c" stroke-width="2" stroke-dasharray="5,3"/>
+    <circle cx="-10" cy="18" r="4" fill="#fb923c"/>
+    <circle cx="10" cy="18" r="4" fill="#fb923c"/>
+    <!-- Terminal prompt lines -->
+    <text x="-60" y="15" fill="#22c55e" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">$ nmap -sV target</text>
+    <text x="-60" y="30" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11">PORT   STATE SERVICE</text>
+    <text x="-60" y="42" fill="#fda4af" font-family="JetBrains Mono, monospace" font-size="11">21/tcp open  ftp</text>
+    <text x="-60" y="54" fill="#fda4af" font-family="JetBrains Mono, monospace" font-size="11">80/tcp open  http</text>
+  </g>
+
+  <!-- Minimal Typography -->
+  <text x="64" y="456" fill="#fdba74" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="3">VULNERABLE LAB SERIES</text>
+  <text x="64" y="528" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="60" font-weight="800" letter-spacing="-1">Vuln_Lab01</text>
+  <text x="64" y="596" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="60" font-weight="800" letter-spacing="-1">Bank</text>
+
+  <rect x="64" y="628" width="76" height="5" rx="2.5" fill="url(#bar-vuln)"/>
+  <text x="64" y="674" fill="#94a3b8" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500">OVA + 7 PDF Guides</text>
+
+  <!-- Minimal Footer -->
+  <line x1="64" y1="744" x2="536" y2="744" stroke="#334155" stroke-width="1"/>
+  <text x="64" y="786" fill="#e2e8f0" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="700">OrchidLabs</text>
+  <text x="536" y="786" text-anchor="end" fill="#64748b" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600">Debian-based &#183; Self-Train</text>
+</svg>
