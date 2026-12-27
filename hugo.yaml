@@ -2,7 +2,7 @@
 # Local preview: hugo server
 # Production build: hugo --gc --minify
 
-baseURL: https://0rch1dl4bs.github.io/
+baseURL: https://orchidlabs.pages.dev/
 title: "OrchidLabs"
 defaultContentLanguage: en
 theme: "orchidlabs"

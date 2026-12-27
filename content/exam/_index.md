@@ -12,12 +12,12 @@ Portal **Simulasi Ujian MikroTik (CBT)** OrchidLabs dirancang untuk mengukur pem
 ## MikroTik Practice Exams
 
 {{< cards columns="2" >}}
-{{< card title="Simulasi Ujian MikroTik — Beginner" icon="network-wired" href="/mikrotik-beginner/" params=`{"accent":"indigo","tags":["Beginner","25 Soal Acak","Bank 67 Soal","60 Menit"]}` >}}
-Tingkat Dasar — mencakup pengenalan RouterOS, DHCP/ARP, Bridging, Routing dasar, Wireless, Firewall & NAT, QoS, PPP/Tunnels, serta Tools RouterOS. Link pendek: <code>0rch1dl4bs.github.io/mikrotik-beginner</code>
+{{< card title="Simulasi Ujian MikroTik — Beginner" icon="network-wired" href="https://orchidlabs.pages.dev/mikrotik-beginner" params=`{"accent":"indigo","tags":["Beginner","25 Soal Acak","Bank 67 Soal","60 Menit"]}` >}}
+Tingkat Dasar — mencakup pengenalan RouterOS, DHCP/ARP, Bridging, Routing dasar, Wireless, Firewall & NAT, QoS, PPP/Tunnels, serta Tools RouterOS. Link pendek: <code>orchidlabs.pages.dev/mikrotik-beginner</code>
 {{< /card >}}
 
-{{< card title="Simulasi Ujian MikroTik — Intermediate" icon="layers" href="/mikrotik-intermediate/" params=`{"accent":"emerald","tags":["Intermediate","25 Soal Acak","Bank 72 Soal","60 Menit"]}` >}}
-Tingkat Menengah — mencakup Static Routing, Longest Prefix Match, Policy Routing & ECMP, OSPF Multi-Area & Virtual Link, VLAN 802.1Q/QinQ, serta Tunnels (EoIP/IPIP/PPP/BCP) lengkap dengan diagram topologi. Link pendek: <code>0rch1dl4bs.github.io/mikrotik-intermediate</code>
+{{< card title="Simulasi Ujian MikroTik — Intermediate" icon="layers" href="https://orchidlabs.pages.dev/mikrotik-intermediate" params=`{"accent":"emerald","tags":["Intermediate","25 Soal Acak","Bank 72 Soal","60 Menit"]}` >}}
+Tingkat Menengah — mencakup Static Routing, Longest Prefix Match, Policy Routing & ECMP, OSPF Multi-Area & Virtual Link, VLAN 802.1Q/QinQ, serta Tunnels (EoIP/IPIP/PPP/BCP) lengkap dengan diagram topologi. Link pendek: <code>orchidlabs.pages.dev/mikrotik-intermediate</code>
 {{< /card >}}
 {{< /cards >}}
 
@@ -25,8 +25,8 @@ Tingkat Menengah — mencakup Static Routing, Longest Prefix Match, Policy Routi
 
 | Level Ujian | Link Pendek | Bank Soal Unik | Soal per Sesi | Durasi | Passing Grade | Akses Langsung |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **MikroTik Beginner** | `https://0rch1dl4bs.github.io/mikrotik-beginner` | 67 soal | 25 soal acak | 60 menit | 60% (15/25) | [Mulai Beginner →](/mikrotik-beginner/) |
-| **MikroTik Intermediate** | `https://0rch1dl4bs.github.io/mikrotik-intermediate` | 72 soal | 25 soal acak | 60 menit | 60% (15/25) | [Mulai Intermediate →](/mikrotik-intermediate/) |
+| **MikroTik Beginner** | `https://orchidlabs.pages.dev/mikrotik-beginner` | 67 soal | 25 soal acak | 60 menit | 60% (15/25) | [Mulai Beginner →](https://orchidlabs.pages.dev/mikrotik-beginner) |
+| **MikroTik Intermediate** | `https://orchidlabs.pages.dev/mikrotik-intermediate` | 72 soal | 25 soal acak | 60 menit | 60% (15/25) | [Mulai Intermediate →](https://orchidlabs.pages.dev/mikrotik-intermediate) |
 
 ### Panduan Singkat Peserta
 - **Pengacakan Otomatis:** Setiap peserta menerima kombinasi 25 soal acak beserta urutan opsi jawaban yang berbeda.

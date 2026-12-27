@@ -52,11 +52,11 @@ Ready to begin? Start with [01. Networking Fundamentals](/networking/01-fundamen
 Test your networking and routing skills with our randomized 25-question CBT simulations (60-minute timer, instant topic analysis & explanations):
 
 {{< cards columns="2" >}}
-{{< card title="MikroTik Exam — Beginner" icon="network-wired" href="/mikrotik-beginner/" params=`{"accent":"indigo","tags":["Beginner","25 Random Qs","67 Bank","60 min"]}` >}}
-RouterOS fundamentals, DHCP/ARP, Bridging, Routing basics, Wireless, Firewall & NAT, QoS, and Tunnels — direct link: <code>/mikrotik-beginner</code>
+{{< card title="MikroTik Exam — Beginner" icon="network-wired" href="https://orchidlabs.pages.dev/mikrotik-beginner" params=`{"accent":"indigo","tags":["Beginner","25 Random Qs","67 Bank","60 min"]}` >}}
+RouterOS fundamentals, DHCP/ARP, Bridging, Routing basics, Wireless, Firewall & NAT, QoS, and Tunnels — direct link: <code>orchidlabs.pages.dev/mikrotik-beginner</code>
 {{< /card >}}
 
-{{< card title="MikroTik Exam — Intermediate" icon="layers" href="/mikrotik-intermediate/" params=`{"accent":"emerald","tags":["Intermediate","25 Random Qs","72 Bank","60 min"]}` >}}
-Static & Policy Routing, ECMP, OSPF Multi-Area, VLAN 802.1Q/QinQ, and Tunnels (with topology diagrams) — direct link: <code>/mikrotik-intermediate</code>
+{{< card title="MikroTik Exam — Intermediate" icon="layers" href="https://orchidlabs.pages.dev/mikrotik-intermediate" params=`{"accent":"emerald","tags":["Intermediate","25 Random Qs","72 Bank","60 min"]}` >}}
+Static & Policy Routing, ECMP, OSPF Multi-Area, VLAN 802.1Q/QinQ, and Tunnels (with topology diagrams) — direct link: <code>orchidlabs.pages.dev/mikrotik-intermediate</code>
 {{< /card >}}
 {{< /cards >}}
