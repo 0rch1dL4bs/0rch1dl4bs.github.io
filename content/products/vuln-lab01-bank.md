@@ -96,7 +96,7 @@ sha256sum -c SHA256SUMS.txt
 
 ## Safety & Ethics
 
-<div style="background: #fef2f2; border: 2px solid #ef4444; border-radius: 8px; padding: 1.5rem; margin: 1.5rem 0;">
+<div style="background: rgba(239, 68, 68, 0.12); border: 1.5px solid rgba(239, 68, 68, 0.65); border-left: 5px solid #ef4444; border-radius: 10px; padding: 1.5rem; margin: 1.5rem 0; color: var(--text);">
 
 **⚠️ SECURITY WARNING — MUST READ**
 
