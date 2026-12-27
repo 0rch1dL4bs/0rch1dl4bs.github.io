@@ -38,58 +38,6 @@ Collection of **A4 Print-Ready PDF Workbooks** and **Hands-On Lab Kits** by Orch
   </article>
 </div>
 
-## LKS SMK Preparation Series
-
-<div class="ol-wb-catalog">
-  <article class="ol-wb-card">
-    <a class="ol-wb-cover-link" href="/products/lks-cyber-security/">
-      <img src="/products/lks-cyber-security/cover.svg" alt="LKS Cyber Security Preparation Package Cover" loading="lazy" />
-    </a>
-    <div class="ol-wb-card-body">
-      <div class="ol-wb-badges">
-        <span class="ol-wb-badge ol-wb-badge-price">Rp 100.000</span>
-        <span class="ol-wb-badge ol-wb-badge-paid">Hardening + CTF Lab Kit</span>
-        <span class="ol-wb-badge">Bahasa Indonesia</span>
-      </div>
-      <h2 class="ol-wb-card-title">
-        <a href="/products/lks-cyber-security/">LKS Cyber Security Preparation Package</a>
-      </h2>
-      <p class="ol-wb-card-desc">
-        Complete self-training and student coaching package for <strong>LKS Cyber Security</strong> competition. Practical guides for <strong>Infrastructure Hardening</strong> (Linux Debian 13 &amp; Windows Server), <strong>Attack-Defense</strong> scenarios (<em>Nusantara Energy</em>), plus ready-to-run <strong>Jeopardy CTF</strong> lab kit (Docker Web Exploit SQLi/XSS/IDOR/SSTI/SSRF, Forensics PCAP, Crypto &amp; Binary).
-      </p>
-      <div class="ol-wb-actions">
-        <a class="ol-btn ol-btn-primary" href="/products/lks-cyber-security/">
-          View Details &amp; Order
-        </a>
-      </div>
-    </div>
-  </article>
-
-  <article class="ol-wb-card">
-    <a class="ol-wb-cover-link" href="/products/lks-itnsa/">
-      <img src="/products/lks-itnsa/cover.svg" alt="LKS ITNSA Preparation Package Cover" loading="lazy" />
-    </a>
-    <div class="ol-wb-card-body">
-      <div class="ol-wb-badges">
-        <span class="ol-wb-badge ol-wb-badge-price">Rp 100.000</span>
-        <span class="ol-wb-badge ol-wb-badge-paid">4 ITNSA Modules</span>
-        <span class="ol-wb-badge">Bahasa Indonesia</span>
-      </div>
-      <h2 class="ol-wb-card-title">
-        <a href="/products/lks-itnsa/">LKS ITNSA Preparation Package</a>
-      </h2>
-      <p class="ol-wb-card-desc">
-        Simulation guides for 4 <strong>IT Network Systems Administration</strong> modules: Debian 13 (BIND9, OpenLDAP, OpenSSL CA, Postfix/Dovecot, Keepalived, HAProxy), Firewall <code>nftables</code>, Windows Server AD/IIS, plus bonus <strong>Zabbix</strong> monitoring guide.
-      </p>
-      <div class="ol-wb-actions">
-        <a class="ol-btn ol-btn-primary" href="/products/lks-itnsa/">
-          View Details &amp; Order
-        </a>
-      </div>
-    </div>
-  </article>
-</div>
-
 ## Lab Modules
 
 <div class="ol-wb-catalog">
