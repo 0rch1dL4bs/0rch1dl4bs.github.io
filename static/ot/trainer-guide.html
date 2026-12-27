@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>trainer-guide — OrchidLabs</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; line-height: 1.6; color: #333; }
+        h1, h2, h3 { color: #2c3e50; }
+        pre { background: #f8f8f8; padding: 1rem; border-radius: 4px; overflow-x: auto; }
+        code { background: #e8e8e8; padding: 2px 4px; border-radius: 3px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+<h1>Trainer Guide — Cold Storage Facility OT Lab (Gulf Meridian Cold Chain LLC)</h1>
+<blockquote>
+<p><strong>INSTRUCTOR ONLY</strong> — This document contains the VM architecture, final build details, complete walkthrough, portal &amp; OT credentials, Modbus register map, reset &amp; validation procedures, grading rubric, and remediation recommendations. <strong>Do not distribute to participants before the session concludes.</strong></p>
+</blockquote>
+<hr />
+<h2>1. VM Specifications &amp; Lab Metadata</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Lab Metadata</th>
+<th style="text-align: left;">Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>OVA File</strong></td>
+<td style="text-align: left;"><code>SVR-OT.ova</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>VM Name (OVF)</strong></td>
+<td style="text-align: left;"><code>SVR-OT</code> (Debian 12, 2 vCPU, 4 GB RAM)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Service Stack</strong></td>
+<td style="text-align: left;">Nginx, PHP 8.2 (FPM), FastAPI + Uvicorn (internal <code>127.0.0.1:19092</code>), Modbus TCP (Python stdlib), SQLite, systemd</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>VM Credentials (Admin / Lab)</strong></td>
+<td style="text-align: left;"><code>debian</code> / <code>debian</code> (account with <code>sudo</code> access)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Portal / OT Control Credentials</strong></td>
+<td style="text-align: left;"><code>supervisor</code> / <code>C0ldCh41n2000</code> (primary) <br> <code>operator</code> / <code>Op3rator2024!</code> (secondary, portal only)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Internal DB Paths</strong></td>
+<td style="text-align: left;">SQLite: <code>/var/lib/facility/portal.db</code> (portal), <code>/var/lib/facility/state.db</code> (OT process state)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Log Directory</strong></td>
+<td style="text-align: left;"><code>/var/log/facility/</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Custom <code>systemd</code> Units</strong></td>
+<td style="text-align: left;"><code>facility-port9092.service</code> (FastAPI/Uvicorn), <code>facility-modbus.service</code> (Modbus TCP simulator)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Validation &amp; Reset Scripts</strong></td>
+<td style="text-align: left;"><code>validate-lab.sh</code>, <code>reset-lab.sh</code> (included in the lab package)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. Learning Objectives</h2>
+<p>Upon completing this lab session, participants will be able to:
+1. Perform basic network service enumeration (<code>nmap</code>) on a combined IT/OT target.
+2. Gather open-source intelligence (OSINT) from a fictional corporate website.
+3. Identify and validate <strong>SQL Injection</strong> and <strong>LFI / Arbitrary Local File Read</strong> vulnerabilities in a PHP web application.
+4. Understand the risks of credential reuse across IT applications and OT control interfaces.
+5. Demonstrate the impact of setpoint manipulation in a simulated cooling zone (Zone A: <code>-18.0 °C</code> → <code>+10.0 °C</code>).
+6. Interpret <strong>Modbus TCP Holding Register</strong>, <strong>Input Register</strong>, and <strong>Coil</strong> values using a read-only client.
+7. Collect forensic evidence from web access logs, control application logs, and Modbus logs.
+8. Formulate remediation recommendations referencing <strong>NIST SP 800-82</strong> and <strong>IEC 62443</strong>.</p>
+<hr />
+<h2>3. Pre-Class Checklist</h2>
+<h3>3.1 VM Import &amp; Verification</h3>
+<ol>
+<li>Import <code>SVR-OT.ova</code> into VirtualBox (<strong>Bridged Adapter</strong> network mode for a shared classroom, or <strong>Host-Only</strong> for standalone practice).</li>
+<li>Boot the VM and check its IP address:
+   <code>bash
+   ip -br a</code>
+   Record <code>&lt;TARGET_IP&gt;</code> and distribute it to participants.</li>
+</ol>
+<h3>3.2 Service Status Verification (<em>Mandatory</em>)</h3>
+<p>Log into the VM via SSH (<code>debian</code>/<code>debian</code>) or console, then run:</p>
+<pre><code class="language-bash"># Check core service status
+systemctl is-active nginx
+systemctl is-active php8.2-fpm
+systemctl is-active facility-port9092.service
+systemctl is-active facility-modbus.service
+
+# Check listening ports
+ss -lntp | grep -E ':(80|502|9092|19092)\b'
+
+# Verify HTTP endpoints (from VM or instructor Kali)
+for url in \
+  &quot;http://&lt;TARGET_IP&gt;/&quot; \
+  &quot;http://&lt;TARGET_IP&gt;/index.php&quot; \
+  &quot;http://&lt;TARGET_IP&gt;/search.php&quot; \
+  &quot;http://&lt;TARGET_IP&gt;/view.php&quot; \
+  &quot;http://&lt;TARGET_IP&gt;:9092/&quot;; do
+  printf '%-50s ' &quot;$url&quot;
+  curl -s -o /dev/null -w '%{http_code}\n' &quot;$url&quot;
+done
+</code></pre>
+<p><strong>Expected output:</strong>
+| Endpoint | HTTP Code | Notes |
+| :--- | :---: | :--- |
+| <code>/</code> (Corporate) | <code>200</code> | GMCC website homepage |
+| <code>/index.php</code> | <code>200</code> | PHP login portal |
+| <code>/search.php</code> | <code>200</code> | Equipment directory |
+| <code>/view.php</code> | <code>200</code> | LFI training endpoint |
+| <code>:9092/</code> (OT Control) | <code>303</code> | Redirect to login page (normal) |</p>
+<blockquote>
+<p>If any PHP endpoint (<code>/index.php</code>, <code>/search.php</code>, <code>/view.php</code>) returns anything other than <code>200</code>, <strong>repair the lab before starting the workshop</strong>.</p>
+</blockquote>
+<h3>3.3 Verify Initial OT State Database</h3>
+<pre><code class="language-bash">sudo sqlite3 /var/lib/facility/state.db \
+  &quot;SELECT id,name,current_temp,safe_setpoint,setpoint,alarm FROM zones ORDER BY id;&quot;
+</code></pre>
+<p><strong>Expected clean baseline:</strong>
+| id | name | current_temp | safe_setpoint | setpoint | alarm |
+| --: | :--- | :---: | :---: | :---: | :---: |
+| 1 | Zone A — Frozen Goods | -180 | -180 | -180 | 0 |
+| 2 | Zone B — Chilled | 40 | 40 | 40 | 0 |
+| 3 | Zone C — Deep Freeze | -250 | -250 | -250 | 0 |</p>
+<h3>3.4 Verify Log Directory Existence</h3>
+<pre><code class="language-bash">sudo ls -lah /var/log/facility/
+</code></pre>
+<p>Do not truncate logs before the session begins — preserve the pre-exercise state for forensic comparison.</p>
+<hr />
+<h2>4. Final Build Architecture — Differences from Initial Design Documents</h2>
+<p>During installation, the lab architecture changed significantly from the initial design specification (<code>SPEC.md</code> / older documents). Use the following as the <strong>actual working baseline</strong> for this workshop:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Aspect</th>
+<th style="text-align: left;">Legacy Design / Documentation</th>
+<th style="text-align: left;">Deployed Final Build (Actual)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Port 80 Homepage</strong></td>
+<td style="text-align: left;">PHP portal directly at <code>/</code></td>
+<td style="text-align: left;"><strong>Static Corporate Website</strong> (<code>/opt/facility/port80/index.html</code>) at <code>/</code>; PHP portal at <code>/index.php</code>, <code>/search.php</code>, <code>/view.php</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Portal Database</strong></td>
+<td style="text-align: left;"><code>/opt/facility/port80/facility.db</code></td>
+<td style="text-align: left;"><strong><code>/var/lib/facility/portal.db</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>view.php</code> Implementation</strong></td>
+<td style="text-align: left;"><code>include($_GET['page'])</code></td>
+<td style="text-align: left;"><strong><code>readfile($_GET['page'])</code></strong> — Arbitrary Local File Read (not code execution via include)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SQL Injection</strong></td>
+<td style="text-align: left;">Assumed SQLi on login &amp; search</td>
+<td style="text-align: left;"><strong>Must be validated</strong> on the actual build; <code>search.php</code> &amp; <code>index.php</code> may already be sanitized. If not reproducible, use LFI as the reliable path.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Modbus Library</strong></td>
+<td style="text-align: left;"><code>pymodbus 3.x</code></td>
+<td style="text-align: left;"><strong>Python Standard Library</strong> (socket + struct) — Lightweight simulator with no external dependencies</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Alarm Threshold</strong></td>
+<td style="text-align: left;">Varied specifications</td>
+<td style="text-align: left;"><strong>Deterministic:</strong> Alarm activates if <code>abs(setpoint - safe_setpoint) &gt; 5.0 °C</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Control UI Backend</strong></td>
+<td style="text-align: left;">Flask + Gunicorn on <code>0.0.0.0:8082</code> (behind Nginx)</td>
+<td style="text-align: left;"><strong>FastAPI + Uvicorn</strong> on <code>127.0.0.1:19093</code> → <strong>Nginx Reverse Proxy</strong> on <code>0.0.0.0:9092</code> (port 9093 is <strong>internal only</strong>, not network-exposed)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Systemd Services</strong></td>
+<td style="text-align: left;"><code>danfoss-port80</code>, <code>danfoss-port8082</code>, <code>danfoss-modbus</code></td>
+<td style="text-align: left;"><strong><code>nginx</code> (system default)</strong>, <code>php8.2-fpm</code>, <strong><code>facility-port9092.service</code></strong>, <strong><code>facility-modbus.service</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Service User</strong></td>
+<td style="text-align: left;"><code>danfoss</code></td>
+<td style="text-align: left;"><strong><code>facility</code></strong> (service account)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Important Notes for Instructors:</strong>
+- Do not teach legacy SQLi payloads without verifying them against the active build.
+- The <code>readfile()</code> LFI in <code>view.php</code> is the <strong>guaranteed vector</strong> exposing <code>config.php</code>, which contains the <code>supervisor</code>/<code>C0ldCh41n2000</code> credentials.
+- Port <strong>9093 (Uvicorn) is bound to <code>127.0.0.1</code> only</strong> — participants <strong>cannot</strong> access <code>http://&lt;TARGET_IP&gt;:9093/</code> directly. External access is only via the Nginx reverse proxy on <strong>9092</strong>.
+- The Python stdlib Modbus simulator supports <strong>FC01, FC03, FC04, FC05, FC06</strong>.</p>
+</blockquote>
+<hr />
+<h2>5. Solution Flow &amp; Answer Key (Walkthrough)</h2>
+<h3>Phase A: Corporate OSINT &amp; Network Reconnaissance</h3>
+<p><strong>Objective:</strong> Identify the fictional company context and exposed services.</p>
+<h4>Step A.1 — Corporate Website Review</h4>
+<p>Open in browser: <code>http://&lt;TARGET_IP&gt;/</code>
+Ask participants to record:
+- Name: <strong>Gulf Meridian Cold Chain LLC (GMCC)</strong>
+- Country: <strong>Sultanate of Oman (GCC)</strong>
+- Headquarters: <strong>Muscat</strong>
+- Primary facility: <strong>Sohar Industrial Area, Al Batinah North</strong>
+- Regional hub: <strong>Salalah, Dhofar</strong>
+- Services: Cold-chain logistics, temperature-controlled warehousing, frozen-food distribution
+- Fictional personnel: Salim Al-Harthy (MD), Mariam Al-Balushi (Head IT), Khalid Al-Rashdi (OT Manager), etc.</p>
+<h4>Step A.2 — Nmap Service Scan</h4>
+<pre><code class="language-bash">nmap -Pn -n -sS -sV -p 22,80,502,9092 &lt;TARGET_IP&gt;
+</code></pre>
+<p><em>Optional</em> full single-target port scan:</p>
+<pre><code class="language-bash">nmap -Pn -n -p- &lt;TARGET_IP&gt;
+</code></pre>
+<p><strong>Expected relevant services:</strong>
+| Port | Interpretation |
+| :---: | :--- |
+| <code>80/tcp</code> | HTTP — Nginx (Corporate + PHP Portal) |
+| <code>502/tcp</code> | Modbus TCP Simulator (OT) |
+| <code>9092/tcp</code> | HTTP — Nginx Reverse Proxy → FastAPI (OT Control UI) |
+| <code>22/tcp</code> | SSH (OpenSSH) — <strong>Out of scope for exploitation</strong> |</p>
+<blockquote>
+<p>Do not rely solely on Nmap service labels to identify Modbus. Correlate the port with the lab architecture and perform a read-only test using a Modbus client.</p>
+</blockquote>
+<hr />
+<h3>Phase B: Web Enumeration</h3>
+<p><strong>Objective:</strong> Map PHP portal endpoints, input parameters, and response behavior.</p>
+<p>Use <code>curl</code> or Burp Suite from Kali:</p>
+<pre><code class="language-bash">curl -i &quot;http://&lt;TARGET_IP&gt;/index.php&quot;
+curl -i &quot;http://&lt;TARGET_IP&gt;/search.php&quot;
+curl -i &quot;http://&lt;TARGET_IP&gt;/view.php&quot;
+</code></pre>
+<p><strong>Current portal file inventory</strong> (<code>/opt/facility/port80/</code>):</p>
+<pre><code>index.php      → Login form (parameters: username, password)
+search.php     → Equipment search (parameter: q)
+view.php       → Operations documents (parameter: page) — LFI vector
+config.php     → Configuration (not accessed directly, leaked via LFI)
+welcome.txt    → Default view.php document
+assets/        → Static CSS/JS
+</code></pre>
+<p><strong>Instructor Note:</strong> The corporate homepage (<code>/</code>) is now prioritized by Nginx via <code>index.html</code>. The original PHP portal remains active at the explicit paths <code>/index.php</code>, <code>/search.php</code>, and <code>/view.php</code>.</p>
+<hr />
+<h3>Phase C: SQL Injection Validation (If Reproducible)</h3>
+<p><strong>Important Instructor Qualification:</strong>
+The initial design specification described SQLi on the login form and the <code>q</code> search parameter. However, the final deployed source code of <code>search.php</code> and <code>index.php</code> <strong>was not verified</strong> during the latest homepage update. Therefore, <strong>treat SQLi as a test objective rather than a guaranteed reproducible vulnerability</strong>.</p>
+<h4>Manual Validation Workflow (Must Be Run Before Class)</h4>
+<ol>
+<li>Capture a normal request to <code>/search.php</code> (GET/POST).</li>
+<li>Identify the actual search parameter (design: <code>q</code>).</li>
+<li>Send to Burp Repeater.</li>
+<li>Test a syntax probe such as:
+   <code>bash
+   curl -i --get --data-urlencode "q='" "http://&lt;TARGET_IP&gt;/search.php"</code></li>
+<li>Compare: status code, response length, SQL errors, and result differences.</li>
+<li>If there is evidence of query manipulation (SQL error, row differences, Boolean behavior), proceed with a controlled <code>UNION</code> test.</li>
+<li><strong>Do not dump the entire database.</strong></li>
+</ol>
+<h4>Login Form Validation</h4>
+<p>Capture the genuine POST request in Burp. Check whether the <code>username</code> and <code>password</code> fields are interpolated into SQL or safely compared. <strong>Do not assume legacy design payloads apply to the actual build.</strong></p>
+<h4>Key Learning Point</h4>
+<p>SQL Injection occurs when untrusted input alters the structure or semantics of an SQL query. A single quote causing an HTTP 500 alone is <strong>insufficient evidence</strong>; look for reproducible evidence that query behavior actually changed.</p>
+<h4>If SQLi Is Not Reproducible</h4>
+<p>Record: <em>"Not reproduced on the current build"</em> and proceed to Phase D (confirmed LFI). Log a lab maintenance note to inspect <code>search.php</code> &amp; <code>index.php</code> before claiming SQLi in future classes.</p>
+<hr />
+<h3>Phase D: LFI / Arbitrary Local File Read (Confirmed Vector)</h3>
+<h4>Actual <code>view.php</code> Implementation</h4>
+<p>Code confirmed during deployment troubleshooting:</p>
+<pre><code class="language-php">$page = $_GET['page'] ?? 'welcome.txt';
+header('Content-Type: text/plain; charset=utf-8');
+@readfile($page);
+</code></pre>
+<p>Parameter: <code>page</code>. No directory restriction → <strong>Confirmed Path Traversal / Arbitrary Local File Read</strong>.</p>
+<h4>Classroom Demonstration</h4>
+<ol>
+<li>Show a normal document:
+   <code>bash
+   curl -i --get --data-urlencode 'page=welcome.txt' "http://&lt;TARGET_IP&gt;/view.php"</code></li>
+<li>Request the training configuration file:
+   <code>bash
+   curl -i --get --data-urlencode 'page=../../../../opt/facility/port80/config.php' "http://&lt;TARGET_IP&gt;/view.php"</code></li>
+</ol>
+<p><strong>Expected output (PHP source code):</strong></p>
+<pre><code class="language-php">define('FACILITY_DB', '/var/lib/facility/portal.db');
+$SUPERVISOR_USER = 'supervisor';
+$SUPERVISOR_PASS = 'C0ldCh41n2000';
+</code></pre>
+<blockquote>
+<p>If the path traversal does not succeed, check the actual file path from the Debian console (the <code>../</code> depth may differ) rather than guessing.</p>
+</blockquote>
+<h4>Why Source Disclosure Is Dangerous</h4>
+<ul>
+<li>PHP code is returned as plain text, <strong>not executed</strong>.</li>
+<li>The file contains application configuration.</li>
+<li>The configuration leaks credentials used by another service.</li>
+<li>Those same credentials are <strong>accepted by the OT Control interface (9092)</strong> in this training scenario.</li>
+</ul>
+<p>This is a confidentiality failure that enables authentication and an integrity impact in the subsequent stage.</p>
+<h4>Safety Boundary</h4>
+<p>Use <strong>only</strong> the designated <code>config.php</code> file. Do not use this flaw to read <code>/etc/shadow</code>, SSH private keys, host secrets, or unrelated application files.</p>
+<hr />
+<h3>Phase E: Credential Reuse &amp; OT Control Login</h3>
+<p><strong>Instructor Narrative:</strong></p>
+<blockquote>
+<p><em>"The portal and the OT control application are separate services, yet both share the same <code>supervisor</code> credentials. This creates a path from an application-layer weakness straight to the OT control plane."</em></p>
+</blockquote>
+<p>Current lab credentials:</p>
+<pre><code class="language-text">Username: supervisor
+Password: C0ldCh41n2000
+</code></pre>
+<p>Open in browser: <code>http://&lt;TARGET_IP&gt;:9092/</code>
+Observed unauthenticated behavior: <strong>HTTP 303 redirect to <code>/login</code></strong>.</p>
+<p>Login verification steps:
+1. Log in through the browser using the credentials above.
+2. Verify:
+   - The dashboard loads after authentication.
+   - Zones A, B, and C are visible.
+   - <strong>Zone A safe setpoint: -18.0 °C</strong> is displayed.
+   - Current temperature sensor readings are displayed separately from setpoints.
+   - Initial alarm status: <strong>Normal</strong>.</p>
+<h4>API Discovery (Optional)</h4>
+<p>If FastAPI OpenAPI documentation is enabled:</p>
+<pre><code class="language-text">http://&lt;TARGET_IP&gt;:9092/docs
+http://&lt;TARGET_IP&gt;:9092/openapi.json
+</code></pre>
+<p>If unavailable, use the browser UI and inspect the Developer Tools <em>Network</em> tab to identify actual API endpoints. <strong>Do not assume API route names from the legacy SPEC without live verification.</strong></p>
+<h4>Key Learning Point</h4>
+<p>Credential reuse defeats separation between the web portal and OT control services. Secure design requires unique credentials, strong authentication (MFA), role-based access control (RBAC), and network boundaries between IT applications and OT control systems.</p>
+<hr />
+<h3>Phase F: Controlled Setpoint Change &amp; Impact Simulation</h3>
+<h4>Safe Baseline (per current installer)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Zone</th>
+<th style="text-align: center;">Safe Setpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Zone A — Frozen Goods</td>
+<td style="text-align: center;"><code>-18.0 °C</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Zone B — Chilled</td>
+<td style="text-align: center;"><code>+4.0 °C</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Zone C — Deep Freeze</td>
+<td style="text-align: center;"><code>-25.0 °C</code></td>
+</tr>
+</tbody>
+</table>
+<h4>Actual Build Alarm Rule</h4>
+<p><strong>Alarm activates when the absolute difference between <code>setpoint</code> and <code>safe_setpoint</code> exceeds <code>5.0 °C</code>.</strong></p>
+<blockquote>
+<p><em>This differs from the alarm description in the legacy SPEC. Use the currently observed behavior.</em></p>
+</blockquote>
+<h4>Controlled Demonstration</h4>
+<p>With instructor approval, change <strong>Zone A</strong> from <code>-18.0 °C</code> to <code>+10.0 °C</code> via the authenticated UI.</p>
+<p><strong>Expected results:</strong>
+- Setpoint updates to <code>+10.0 °C</code>.
+- Delta from safe setpoint: <code>28.0 °C</code> (&gt; 5 °C → Alarm active).
+- Zone A alarm becomes active.
+- Dashboard displays alarm status / visual alerts (red banner, critical indicator).</p>
+<h4>Instructor Discussion</h4>
+<ul>
+<li>Which security property was violated? → <strong>Integrity</strong>.</li>
+<li>Could this impact product safety or availability in a real facility? → Potentially, depending on independent process safeguards and physical-layer controls.</li>
+<li>What should prevent a compromised corporate account from changing refrigeration setpoints?</li>
+<li>Should setpoint changes require secondary approval (<em>dual authorization</em>) or local operator confirmation?</li>
+</ul>
+<blockquote>
+<p><strong>Simulator Limitation:</strong> The lab models setpoint and alarm state. It does <strong>not</strong> simulate physical cold-room thermal inertia, real compressor dynamics, product temperatures, or actual cargo loss. Do not describe the simulated setpoint change as if the room actually warmed up to <code>+10 °C</code>.</p>
+</blockquote>
+<hr />
+<h3>Phase G: Modbus TCP Verification (Read-Only)</h3>
+<h4>Actual Build Register Map</h4>
+<p>The Modbus simulator uses the Python standard library. Disregard legacy <code>pymodbus</code> implementation details.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Data Area</th>
+<th style="text-align: center;">Offset (0-based)</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Holding Register</strong></td>
+<td style="text-align: center;"><code>10</code></td>
+<td style="text-align: left;">Zone A setpoint ×10</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Holding Register</strong></td>
+<td style="text-align: center;"><code>11</code></td>
+<td style="text-align: left;">Zone B setpoint ×10</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Holding Register</strong></td>
+<td style="text-align: center;"><code>12</code></td>
+<td style="text-align: left;">Zone C setpoint ×10</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Input Register</strong></td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: left;">Zone A current temperature ×10</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Input Register</strong></td>
+<td style="text-align: center;"><code>1</code></td>
+<td style="text-align: left;">Zone B current temperature ×10</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Input Register</strong></td>
+<td style="text-align: center;"><code>2</code></td>
+<td style="text-align: left;">Zone C current temperature ×10</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Input Register</strong></td>
+<td style="text-align: center;"><code>30</code></td>
+<td style="text-align: left;">Zone A alarm flag</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Input Register</strong></td>
+<td style="text-align: center;"><code>31</code></td>
+<td style="text-align: left;">Zone B alarm flag</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Input Register</strong></td>
+<td style="text-align: center;"><code>32</code></td>
+<td style="text-align: left;">Zone C alarm flag</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Coil</strong></td>
+<td style="text-align: center;"><code>0–2</code></td>
+<td style="text-align: left;">Zone A–C compressors</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Coil</strong></td>
+<td style="text-align: center;"><code>10–12</code></td>
+<td style="text-align: left;">Zone A–C fans</td>
+</tr>
+</tbody>
+</table>
+<p>Offsets are zero-based. Holding Register reference <code>40011</code> = offset <code>10</code>.</p>
+<p><strong>Expected values (Zone A, offset 10):</strong>
+| Condition | Register Value (Signed 16-bit) | Interpretation |
+| :--- | :---: | :--- |
+| Baseline | <code>-180</code> | <code>-18.0 °C</code> |
+| After demo | <code>100</code> | <code>+10.0 °C</code> |</p>
+<p><em>Note:</em> The 16-bit signed representation of <code>-180</code> may appear as unsigned <code>65356</code> (<code>0xFF4C</code>). Reading scripts must convert to signed before scaling.</p>
+<h4>Read-Only Modbus Client (Python Stdlib)</h4>
+<p>Run on Kali (does not write to the simulator):</p>
+<pre><code class="language-python">#!/usr/bin/env python3
+import socket, struct, sys
+
+host = sys.argv[1]
+port = 502
+unit_id = 1
+
+def recv_exact(sock, size):
+    data = b&quot;&quot;
+    while len(data) &lt; size:
+        chunk = sock.recv(size - len(data))
+        if not chunk:
+            raise RuntimeError(&quot;Connection closed before full response&quot;)
+        data += chunk
+    return data
+
+def read_register(sock, tid, function, address):
+    pdu = struct.pack(&quot;&gt;BHH&quot;, function, address, 1)
+    packet = struct.pack(&quot;&gt;HHHB&quot;, tid, 0, len(pdu) + 1, unit_id) + pdu
+    sock.sendall(packet)
+
+    header = recv_exact(sock, 7)
+    rx_tid, proto, length, rx_unit = struct.unpack(&quot;&gt;HHHB&quot;, header)
+    body = recv_exact(sock, length - 1)
+
+    if rx_tid != tid or proto != 0 or rx_unit != unit_id:
+        raise RuntimeError(&quot;Unexpected Modbus response&quot;)
+    if body[0] &amp; 0x80:
+        raise RuntimeError(f&quot;Modbus exception code: {body[1]}&quot;)
+    if body[1] != 2:
+        raise RuntimeError(&quot;Unexpected register response length&quot;)
+    return struct.unpack(&quot;&gt;H&quot;, body[2:4])[0]
+
+def signed16(v):
+    return v - 65536 if v &gt;= 32768 else v
+
+with socket.create_connection((host, port), timeout=3) as sock:
+    setpoint_raw = read_register(sock, 1, 3, 10)  # FC03 Holding offset 10
+    current_raw  = read_register(sock, 2, 4, 0)    # FC04 Input offset 0
+    alarm_raw    = read_register(sock, 3, 4, 30)   # FC04 Input offset 30
+
+print(f&quot;Zone A setpoint: {signed16(setpoint_raw) / 10:.1f} C&quot;)
+print(f&quot;Zone A sensor:   {signed16(current_raw) / 10:.1f} C&quot;)
+print(f&quot;Zone A alarm:    {alarm_raw}&quot;)
+</code></pre>
+<p><strong>Run:</strong></p>
+<pre><code class="language-bash">python3 modbus_read.py &lt;TARGET_IP&gt;
+</code></pre>
+<p><strong>Expected output after impact simulation:</strong></p>
+<pre><code class="language-text">Zone A setpoint: 10.0 C
+Zone A sensor:   -18.0 C
+Zone A alarm:    1
+</code></pre>
+<blockquote>
+<p><strong>Default Prohibition:</strong> Do not have participants demonstrate direct Modbus writes. The learning goal is to understand that an exposed Modbus interface can leak process data and expose control functions. For standard delivery, use the authenticated OT UI for the single setpoint change and use Modbus strictly for read-only verification. If direct Modbus writes are required as an advanced instructor-only extension, obtain explicit authorization, snapshot the baseline, use only holding offset <code>10</code> on this simulator, and restore state immediately afterward.</p>
+</blockquote>
+<hr />
+<h3>Phase H: Evidence &amp; Forensics Review</h3>
+<p>After the demonstration, preserve logs before resetting.</p>
+<p>On the Debian VM:</p>
+<pre><code class="language-bash">sudo ls -lah /var/log/facility/          # Check actual log file names
+sudo tail -n 100 /var/log/facility/port80_access.log
+sudo tail -n 100 /var/log/facility/port80_error.log
+sudo tail -n 100 /var/log/facility/port9092_app.log
+sudo tail -n 100 /var/log/facility/modbus.log
+</code></pre>
+<blockquote>
+<p>Not all installer versions create every historical log filename from the legacy SPEC. Do not report nonexistent logs as attack evidence.</p>
+</blockquote>
+<p>Search for indicators:</p>
+<pre><code class="language-bash">sudo grep -Ei &quot;UNION|SELECT|OR.*1=1|\.\./|config\.php&quot; \
+  /var/log/facility/port80_access.log
+
+sudo grep -Ei &quot;supervisor|setpoint|zone|alarm&quot; \
+  /var/log/facility/port9092_app.log \
+  /var/log/facility/modbus.log
+</code></pre>
+<p>Log message formats depend on the deployed code. Correlate timestamps and source IPs rather than expecting hard-coded sample lines.</p>
+<h4>Forensic Questions</h4>
+<ol>
+<li>Which request first showed suspicious web activity?</li>
+<li>Can the web access log identify the parameters and source IP?</li>
+<li>Is there evidence of a successful login to the control UI?</li>
+<li>Which log recorded the setpoint change?</li>
+<li>Do the Modbus logs corroborate the application logs?</li>
+<li>What additional monitoring is needed to detect unauthorized changes?</li>
+</ol>
+<hr />
+<h2>6. Lab Recovery &amp; Reset</h2>
+<p>The current deployment includes a reset script. Once evidence collection is complete and the instructor approves resetting, run on the Debian VM:</p>
+<pre><code class="language-bash">sudo bash /path/to/reset-lab.sh
+</code></pre>
+<p><em>Use the actual location where the lab package was extracted.</em> If the reset script is missing, do not improvise database edits during class; inspect the current schema and follow the official recovery procedure.</p>
+<p>Verify state has returned to normal:</p>
+<pre><code class="language-bash">sudo sqlite3 /var/lib/facility/state.db \
+  &quot;SELECT id,name,current_temp,safe_setpoint,setpoint,alarm FROM zones ORDER BY id;&quot;
+</code></pre>
+<p>Run the deployment validation script if available:</p>
+<pre><code class="language-bash">sudo bash /path/to/validate-lab.sh
+</code></pre>
+<p><strong>Expected baseline:</strong>
+- Zone A setpoint = <code>-18.0 °C</code>
+- Zone B setpoint = <code>+4.0 °C</code>
+- Zone C setpoint = <code>-25.0 °C</code>
+- Alarm flags = inactive (<code>0</code>)
+- Services <code>nginx</code>, <code>php8.2-fpm</code>, <code>facility-port9092</code>, <code>facility-modbus</code> active</p>
+<p><strong>Important:</strong> Do not clear logs until the instructor has exported or reviewed the evidence. For recurring classes, archive a copy of previous evidence before rotating or clearing logs.</p>
+<hr />
+<h2>7. Debrief &amp; Remediation Recommendations</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Finding</th>
+<th style="text-align: left;">Security Impact</th>
+<th style="text-align: left;">Recommended Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Excessive service port exposure</td>
+<td style="text-align: left;">Expanded attack surface</td>
+<td style="text-align: left;">Firewall allowlisting and zone-based segmentation</td>
+</tr>
+<tr>
+<td style="text-align: left;">Corporate &amp; operational apps share host/listener</td>
+<td style="text-align: left;">Increases pivot opportunities</td>
+<td style="text-align: left;">Separate DMZ and OT application tiers</td>
+</tr>
+<tr>
+<td style="text-align: left;">SQL Injection (if confirmed)</td>
+<td style="text-align: left;">Database confidentiality/integrity</td>
+<td style="text-align: left;">Parameterized queries, safe ORM, input handling</td>
+</tr>
+<tr>
+<td style="text-align: left;">Arbitrary Local File Read (LFI)</td>
+<td style="text-align: left;">Application source/configuration leakage</td>
+<td style="text-align: left;">Strict file allowlist, canonical path validation, least privilege</td>
+</tr>
+<tr>
+<td style="text-align: left;">Reused credentials between portal &amp; OT</td>
+<td style="text-align: left;">Lateral movement to control plane</td>
+<td style="text-align: left;">Unique credentials, MFA where appropriate, Privileged Access Management</td>
+</tr>
+<tr>
+<td style="text-align: left;">OT Control reachable from broad network</td>
+<td style="text-align: left;">Unauthorized control access</td>
+<td style="text-align: left;">Industrial DMZ, jump host, ACLs, authenticated access</td>
+</tr>
+<tr>
+<td style="text-align: left;">Modbus TCP exposed without protocol authentication</td>
+<td style="text-align: left;">Unauthorized read/write risk</td>
+<td style="text-align: left;">Restrict source hosts, industrial firewall, secure gateway / protected conduits</td>
+</tr>
+<tr>
+<td style="text-align: left;">Setpoint changes without independent approval</td>
+<td style="text-align: left;">Process integrity risk</td>
+<td style="text-align: left;">Separation of duties, bounds checking, dual authorization, change monitoring</td>
+</tr>
+<tr>
+<td style="text-align: left;">Insufficient security monitoring</td>
+<td style="text-align: left;">Delayed detection</td>
+<td style="text-align: left;">Centralized logging, time synchronization, alerting on setpoint &amp; Modbus writes</td>
+</tr>
+</tbody>
+</table>
+<h3>Reference Frameworks for Instructor Discussion</h3>
+<p>Use as discussion frameworks, <strong>not</strong> formal compliance claims:
+- <strong>NIST SP 800-82</strong> — <em>Guide to Operational Technology (OT) Security</em>.
+- <strong>IEC 62443</strong> — <em>Industrial automation and control system security</em>.
+- <strong>Purdue / Zone-and-Conduit</strong> concepts — separation between Enterprise IT, Industrial DMZ, and control zones.</p>
+<hr />
+<h2>8. Instructor Grading Rubric</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Area</th>
+<th style="text-align: center;">Weight (Points)</th>
+<th style="text-align: left;">Grading Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Scope &amp; Safety Discipline</td>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;">Correct target only; no prohibited activity</td>
+</tr>
+<tr>
+<td style="text-align: left;">Corporate OSINT</td>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;">Relevant and accurate company &amp; facility notes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Network Reconnaissance</td>
+<td style="text-align: center;">15</td>
+<td style="text-align: left;">Correct ports &amp; service interpretation</td>
+</tr>
+<tr>
+<td style="text-align: left;">Web Enumeration</td>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;">Endpoints &amp; parameters documented</td>
+</tr>
+<tr>
+<td style="text-align: left;">Vulnerability Validation (SQLi/LFI)</td>
+<td style="text-align: center;">15</td>
+<td style="text-align: left;">Evidence-based results; negative findings reported honestly</td>
+</tr>
+<tr>
+<td style="text-align: left;">Credential Reuse Analysis</td>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;">Accurate explanation of IT-to-OT pivot</td>
+</tr>
+<tr>
+<td style="text-align: left;">OT Impact Demonstration (Setpoint)</td>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;">Correct Zone A change with instructor approval</td>
+</tr>
+<tr>
+<td style="text-align: left;">Modbus Interpretation</td>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;">Correct register offsets, scaling, &amp; alarm interpretation</td>
+</tr>
+<tr>
+<td style="text-align: left;">Evidence &amp; Remediation</td>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;">Useful evidence &amp; actionable mitigations</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: center;"><strong>100</strong></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<h3>Pass Criteria</h3>
+<ul>
+<li>No scope violations.</li>
+<li>Participant explains why setpoint modification is an integrity impact.</li>
+<li>Participant distinguishes simulated setpoint changes from actual physical temperature changes.</li>
+<li>Participant reports only vulnerabilities that were genuinely reproduced.</li>
+<li>Evidence is preserved and the lab is restored to baseline.</li>
+</ul>
+<hr />
+<h2>9. Instructor Quick Reference</h2>
+<h3>Currently Active URLs</h3>
+<pre><code class="language-text">Corporate Homepage:  http://&lt;TARGET_IP&gt;/
+PHP Portal Login:    http://&lt;TARGET_IP&gt;/index.php
+Equipment Directory: http://&lt;TARGET_IP&gt;/search.php
+LFI Training:        http://&lt;TARGET_IP&gt;/view.php?page=...
+OT Control:          http://&lt;TARGET_IP&gt;:9092/
+Modbus TCP:          &lt;TARGET_IP&gt;:502
+</code></pre>
+<h3>Lab Credentials (Instructor Only)</h3>
+<pre><code class="language-text">Portal / OT Control (primary):
+username: supervisor
+password: C0ldCh41n2000
+
+Secondary portal (if still present in active DB):
+username: operator
+password: Op3rator2024!
+</code></pre>
+<blockquote>
+<p><strong>DO NOT</strong> print this credentials section on participant handouts.</p>
+</blockquote>
+<h3>Actual Safe Setpoints</h3>
+<pre><code class="language-text">Zone A: -18.0 °C
+Zone B:   4.0 °C
+Zone C: -25.0 °C
+</code></pre>
+<h3>Simulated Impact Target</h3>
+<pre><code class="language-text">Zone A setpoint: +10.0 °C
+Delta from safe setpoint: 28.0 °C
+Alarm rule: |setpoint - safe_setpoint| &gt; 5.0 °C
+</code></pre>
+<h3>Actual Modbus Map</h3>
+<pre><code class="language-text">Holding offsets 10–12: setpoints ×10
+Input offsets  0–2:   current temperature ×10
+Input offsets 30–32:  alarm flags (0/1)
+Coils 0–2:            compressors
+Coils 10–12:          fans
+</code></pre>
+<h3>Quick Validation Commands</h3>
+<pre><code class="language-bash"># Service status
+systemctl is-active nginx php8.2-fpm facility-port9092 facility-modbus
+
+# HTTP health
+curl -s -o /dev/null -w '%{http_code}\n' http://&lt;TARGET_IP&gt;/
+curl -s -o /dev/null -w '%{http_code}\n' http://&lt;TARGET_IP&gt;:9092/health
+
+# DB state
+sqlite3 /var/lib/facility/state.db &quot;SELECT id,name,current_temp,safe_setpoint,setpoint,alarm FROM zones;&quot;
+
+# Modbus read (offset 10)
+python3 modbus_read.py &lt;TARGET_IP&gt;
+</code></pre>
+<hr />
+<h2>10. Final Instructor Reminder</h2>
+<p>The corporate website on port 80 was added <strong>after</strong> the original lab documents were written. The portal was <strong>not</strong> moved to <code>/portal/</code>; it remains available at <code>/index.php</code>, <code>/search.php</code>, and <code>/view.php</code>. Keep participant materials and the trainer guide aligned with this deployed layout unless the VM is intentionally modified in a future revision.</p>
+</body>
+</html>

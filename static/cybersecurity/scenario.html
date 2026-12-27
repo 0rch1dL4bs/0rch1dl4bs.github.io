@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>scenario — OrchidLabs</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; line-height: 1.6; color: #333; }
+        h1, h2, h3 { color: #2c3e50; }
+        pre { background: #f8f8f8; padding: 1rem; border-radius: 4px; overflow-x: auto; }
+        code { background: #e8e8e8; padding: 2px 4px; border-radius: 3px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+<h1>Lab Scenario — OrchidLabs CTF Academy (<code>OrchidLabs-CTF.ova</code>)</h1>
+<p><strong>Level:</strong> Beginner – Intermediate<br />
+<strong>Estimated Duration:</strong> 2.5 – 3.5 hours (10 Challenges, 1,050 Points Total)<br />
+<strong>Target VM:</strong> <code>OrchidLabs-CTF</code> (Debian 13 Trixie)<br />
+<strong>Flag Format:</strong> <code>ORCHID{...}</code> and <code>FLAG{...}</code> (per each challenge's specification)</p>
+<hr />
+<h2>1. Scenario Background</h2>
+<p>Welcome to <strong>OrchidLabs CTF Academy</strong>, a cybersecurity training environment modeled on a <em>Jeopardy-style Capture The Flag (CTF)</em>. You act as a junior security analyst tasked with solving a series of cross-domain challenges—ranging from web application security, foundational cryptography, digital forensics, and Linux &amp; networking administration skills, to ELF binary <em>reverse engineering</em>.</p>
+<p>Each challenge runs as an independent service on its own port, and all progress and flag submissions are tracked through the <strong>OrchidLabs CTF Portal</strong>.</p>
+<hr />
+<h2>2. Environment &amp; Access Information</h2>
+<blockquote>
+<p>Confirm the target IP address with your instructor before starting, as the IP address may change depending on the lab network's DHCP configuration.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main CTF Portal</td>
+<td><code>http://&lt;TARGET_IP&gt;/ctf/</code></td>
+</tr>
+<tr>
+<td>Challenge Port Range</td>
+<td>TCP <code>8081</code> – <code>8090</code></td>
+</tr>
+<tr>
+<td>Target Operating System</td>
+<td>Debian 13 (Trixie)</td>
+</tr>
+<tr>
+<td>Flag Format</td>
+<td><code>ORCHID{...}</code> (some cryptography challenges use <code>FLAG{...}</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3. Challenge List (10 Active Challenges)</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Category</th>
+<th>Challenge Title</th>
+<th style="text-align: right;">Port</th>
+<th>Difficulty</th>
+<th style="text-align: right;">Points</th>
+<th>Mission Summary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WEB-01</code></td>
+<td>Web Exploitation</td>
+<td>SQL Injection 101</td>
+<td style="text-align: right;"><code>8081</code></td>
+<td>Easy</td>
+<td style="text-align: right;">100</td>
+<td>Analyze a simple login form and identify flaws in database input handling.</td>
+</tr>
+<tr>
+<td><code>WEB-02</code></td>
+<td>Web Exploitation</td>
+<td>Reflected Echo (XSS)</td>
+<td style="text-align: right;"><code>8082</code></td>
+<td>Easy</td>
+<td style="text-align: right;">100</td>
+<td>Inspect how the application reflects user input back onto the HTML page.</td>
+</tr>
+<tr>
+<td><code>CRYPTO-01</code></td>
+<td>Cryptography</td>
+<td>Caesar Cipher</td>
+<td style="text-align: right;"><code>8083</code></td>
+<td>Easy</td>
+<td style="text-align: right;">100</td>
+<td>Decrypt an encrypted message using a classical substitution cipher (<em>Caesar shift</em>).</td>
+</tr>
+<tr>
+<td><code>CRYPTO-02</code></td>
+<td>Cryptography</td>
+<td>XOR Encryption</td>
+<td style="text-align: right;"><code>8084</code></td>
+<td>Easy</td>
+<td style="text-align: right;">100</td>
+<td>Decrypt a hexadecimal <em>ciphertext</em> encrypted using an XOR operation.</td>
+</tr>
+<tr>
+<td><code>FORENSIC-01</code></td>
+<td>Forensics</td>
+<td>Metadata Investigation</td>
+<td style="text-align: right;"><code>8085</code></td>
+<td>Easy</td>
+<td style="text-align: right;">100</td>
+<td>Download a JPEG image file and inspect the EXIF metadata stored within it.</td>
+</tr>
+<tr>
+<td><code>FORENSIC-02</code></td>
+<td>Forensics</td>
+<td>Hidden Payload</td>
+<td style="text-align: right;"><code>8086</code></td>
+<td>Easy</td>
+<td style="text-align: right;">100</td>
+<td>Analyze a PNG file structure to locate hidden data or an embedded archive inside it.</td>
+</tr>
+<tr>
+<td><code>GENERAL-01</code></td>
+<td>General Skills</td>
+<td>Linux Log Investigation</td>
+<td style="text-align: right;"><code>8087</code></td>
+<td>Easy</td>
+<td style="text-align: right;">100</td>
+<td>Analyze a Linux <code>auth.log</code> file to find a suspicious successful SSH login.</td>
+</tr>
+<tr>
+<td><code>GENERAL-02</code></td>
+<td>General Skills</td>
+<td>Network Troubleshooting</td>
+<td style="text-align: right;"><code>8088</code></td>
+<td>Easy</td>
+<td style="text-align: right;">100</td>
+<td>Compare the workstation <em>routing</em> table with the LAN documentation to determine the correct <em>default gateway</em>.</td>
+</tr>
+<tr>
+<td><code>REVERSE-01</code></td>
+<td>Reverse Engineering</td>
+<td>Hidden String</td>
+<td style="text-align: right;"><code>8089</code></td>
+<td>Easy</td>
+<td style="text-align: right;">100</td>
+<td>Analyze a (<em>stripped</em>) ELF binary to extract and decode a hidden byte sequence.</td>
+</tr>
+<tr>
+<td><code>REVERSE-02</code></td>
+<td>Reverse Engineering</td>
+<td>Binary Logic</td>
+<td style="text-align: right;"><code>8090</code></td>
+<td>Medium</td>
+<td style="text-align: right;">150</td>
+<td>Analyze the password verification flow in a command-line ELF binary to obtain the valid argument.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4. Participant Workflow</h2>
+<ol>
+<li><strong>Access the CTF Portal:</strong> Open <code>http://&lt;TARGET_IP&gt;/ctf/</code> in a browser to view the challenge list, descriptions, port links, and available <em>hints</em>.</li>
+<li><strong>Open the Challenge Service:</strong> Visit <code>http://&lt;TARGET_IP&gt;:&lt;PORT&gt;/</code> corresponding to the challenge you are working on (for example, <code>http://&lt;TARGET_IP&gt;:8083/</code> for <code>CRYPTO-01</code>).</li>
+<li><strong>Download Artifacts (if applicable):</strong> For Forensics, General Skills, and Reverse Engineering categories, download the evidence/log/binary files to your workstation (e.g., Kali Linux) for local analysis.</li>
+<li><strong>Analyze &amp; Find the Flag:</strong> Use the appropriate tools to uncover the flag matching the requested format.</li>
+<li><strong>Submit the Flag:</strong> Enter the flag in the submission form on the portal at <code>http://&lt;TARGET_IP&gt;/ctf/</code> and verify that the status changes to <em>Solved</em>.</li>
+</ol>
+<hr />
+<h2>5. Recommended Tools (Participant Workstation)</h2>
+<ul>
+<li><strong>Web &amp; Networking:</strong> Browser (with <em>Developer Tools</em>), <code>curl</code>, Burp Suite Community.</li>
+<li><strong>Cryptography:</strong> Python 3, CyberChef.</li>
+<li><strong>Forensics:</strong> <code>exiftool</code>, <code>file</code>, <code>strings</code>, <code>binwalk</code>, <code>unzip</code>, <code>hexdump</code> / <code>xxd</code>.</li>
+<li><strong>General Skills:</strong> <code>grep</code>, <code>awk</code>, <code>less</code>, text editor.</li>
+<li><strong>Reverse Engineering:</strong> <code>file</code>, <code>strings</code>, <code>objdump</code>, <code>readelf</code>, <code>gdb</code>, Ghidra, or radare2.</li>
+</ul>
+<hr />
+<h2>6. Rules of Engagement</h2>
+<ul>
+<li><strong>Allowed:</strong></li>
+<li>Accessing the CTF portal (<code>80</code>) and challenge ports (<code>8081</code>–<code>8090</code>) on the target IP specified by the instructor.</li>
+<li>Using official <em>hints</em> available in the portal if you get stuck.</li>
+<li>Executing challenge binaries (<code>hidden-string</code>, <code>binary-logic</code>) only within the isolated lab environment.</li>
+<li><strong>Prohibited:</strong></li>
+<li>Performing <em>brute-force</em> attacks against the SSH service (<code>22</code>) or server administration services.</li>
+<li>Modifying system files or the portal database, or disrupting service availability for other participants.</li>
+<li>Sharing flags directly with other participants during an evaluation session.</li>
+</ul>
+<hr />
+<h2>7. Completion Checklist</h2>
+<ul>
+<li>[ ] <code>WEB-01</code> — SQL Injection 101 (100 pts)</li>
+<li>[ ] <code>WEB-02</code> — Reflected Echo (XSS) (100 pts)</li>
+<li>[ ] <code>CRYPTO-01</code> — Caesar Cipher (100 pts)</li>
+<li>[ ] <code>CRYPTO-02</code> — XOR Encryption (100 pts)</li>
+<li>[ ] <code>FORENSIC-01</code> — Metadata Investigation (100 pts)</li>
+<li>[ ] <code>FORENSIC-02</code> — Hidden Payload (100 pts)</li>
+<li>[ ] <code>GENERAL-01</code> — Linux Log Investigation (100 pts)</li>
+<li>[ ] <code>GENERAL-02</code> — Network Troubleshooting (100 pts)</li>
+<li>[ ] <code>REVERSE-01</code> — Hidden String (100 pts)</li>
+<li>[ ] <code>REVERSE-02</code> — Binary Logic (150 pts)</li>
+</ul>
+</body>
+</html>

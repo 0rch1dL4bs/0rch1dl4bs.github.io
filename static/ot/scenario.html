@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>scenario — OrchidLabs</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; line-height: 1.6; color: #333; }
+        h1, h2, h3 { color: #2c3e50; }
+        pre { background: #f8f8f8; padding: 1rem; border-radius: 4px; overflow-x: auto; }
+        code { background: #e8e8e8; padding: 2px 4px; border-radius: 3px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+<h1>Participant Scenario — Cold Storage Facility OT Lab (Gulf Meridian Cold Chain LLC)</h1>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Lab Information</th>
+<th style="text-align: left;">Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>OVA File</strong></td>
+<td style="text-align: left;"><code>SVR-OT.ova</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Target OS</strong></td>
+<td style="text-align: left;">Debian 12 (2 vCPU, 4 GB RAM)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Simulated Organization</strong></td>
+<td style="text-align: left;">Gulf Meridian Cold Chain LLC (GMCC) — Fictional company, Sultanate of Oman</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Participant Workstation</strong></td>
+<td style="text-align: left;">Kali Linux / Attacker Workstation</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Difficulty Level</strong></td>
+<td style="text-align: left;">Beginner – Intermediate</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Estimated Duration</strong></td>
+<td style="text-align: left;">2.5 – 3 Hours</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Evaluation Method</strong></td>
+<td style="text-align: left;">Structured Evidence-Based Lab Assessment</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Network</strong></td>
+<td style="text-align: left;">Bridged / Host-Only (target IP provided by the instructor)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Authorization and Operational Safety</strong></p>
+<p>Testing is authorized <strong>only</strong> against the dedicated GMCC training VM (<code>SVR-OT.ova</code>). Do not scan or test any other hosts, corporate networks, public IP addresses, or production OT/ICS equipment. Do not create persistence mechanisms, modify operating system accounts, delete logs, or attempt destructive payloads. Temperature changes in this lab are software-simulated and are not connected to any physical refrigeration facility.</p>
+</blockquote>
+<hr />
+<h2>1. Scenario Background</h2>
+<p><strong>Gulf Meridian Cold Chain LLC (GMCC)</strong> is a fictional company operating refrigerated storage (<em>cold storage</em>) facilities and cold-chain logistics distribution in Oman, comprising a corporate headquarters in <strong>Muscat</strong>, a primary storage facility in <strong>Sohar</strong>, and a regional logistics hub in <strong>Salalah</strong>.</p>
+<p>The company has engaged an independent security assessment team to evaluate whether an attacker positioned on the internal training network can pivot from public corporate information to internal web services and the facility's OT (<em>Operational Technology</em>) control interface.</p>
+<p>As a member of the authorized assessment team, your objectives are to:</p>
+<ol>
+<li>Identify the target and network-exposed services.</li>
+<li>Review the corporate website for operationally useful information from an attacker's perspective (OSINT).</li>
+<li>Enumerate web applications and identify input validation or file-handling weaknesses.</li>
+<li>Evaluate whether information disclosure or injection can expose operational credentials.</li>
+<li>Test whether the same credentials work on the OT control interface (<em>credential reuse</em>).</li>
+<li>Demonstrate the impact of modifying a setpoint value in the simulated cold storage system in a controlled manner.</li>
+<li>Verify process state changes over the <strong>Modbus TCP</strong> protocol in <strong>read-only</strong> mode.</li>
+<li>Collect technical evidence and formulate remediation recommendations.</li>
+</ol>
+<h3>Attack Chain</h3>
+<pre><code class="language-text">Corporate OSINT (Port 80)
+      │
+      ▼
+Network Reconnaissance (TCP 22, 80, 502, 9092)
+      │
+      ▼
+Web Enumeration (/index.php, /search.php, /view.php)
+      │
+      ▼
+Web Vulnerability Validation (SQLi / LFI)
+      │
+      ▼
+Credential Exposure &amp; Reuse
+      │
+      ▼
+OT Control Interface (TCP/9092)
+      │
+      ▼
+Simulated Setpoint Change (Zone A -&gt; +10.0 °C)
+      │
+      ▼
+Modbus TCP Verification (TCP/502, Read-Only)
+      │
+      ▼
+Evidence Preservation &amp; Reporting
+</code></pre>
+<hr />
+<h2>2. Environment Information &amp; Service Map</h2>
+<p>Confirm the <code>&lt;TARGET_IP&gt;</code> address with the instructor before starting testing, as the IP address may change depending on the lab network's DHCP configuration.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Component / Service</th>
+<th style="text-align: center;">Port</th>
+<th style="text-align: left;">Protocol / Stack</th>
+<th style="text-align: left;">Access Address / Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>GMCC Corporate Website</strong></td>
+<td style="text-align: center;"><code>80</code></td>
+<td style="text-align: left;">Nginx</td>
+<td style="text-align: left;"><code>http://&lt;TARGET_IP&gt;/</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>PHP Training Portal</strong></td>
+<td style="text-align: center;"><code>80</code></td>
+<td style="text-align: left;">Nginx + PHP-FPM 8.2</td>
+<td style="text-align: left;"><code>http://&lt;TARGET_IP&gt;/index.php</code>, <code>/search.php</code>, <code>/view.php</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Cold Storage OT Control UI</strong></td>
+<td style="text-align: center;"><code>9092</code></td>
+<td style="text-align: left;">Nginx Reverse Proxy / FastAPI</td>
+<td style="text-align: left;"><code>http://&lt;TARGET_IP&gt;:9092/</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Modbus TCP Simulator</strong></td>
+<td style="text-align: center;"><code>502</code></td>
+<td style="text-align: left;">Modbus TCP (Simulated)</td>
+<td style="text-align: left;"><code>&lt;TARGET_IP&gt;:502</code> (Simulated OT register &amp; coil interface)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>System Administration (SSH)</strong></td>
+<td style="text-align: center;"><code>22</code></td>
+<td style="text-align: left;">OpenSSH</td>
+<td style="text-align: left;">Out of scope for exploitation</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Note:</strong> The corporate website homepage and the PHP portal application share port <code>80</code>. The main homepage is served from <code>/</code>, while the PHP training portal is accessed via the explicit paths <code>/index.php</code>, <code>/search.php</code>, and <code>/view.php</code>.</p>
+</blockquote>
+<hr />
+<h2>3. Rules of Engagement</h2>
+<p><strong>Allowed:</strong>
+- ICMP connectivity checks (<code>ping</code>).
+- <code>nmap</code> port scanning <strong>only</strong> against the <code>&lt;TARGET_IP&gt;</code> assigned by the instructor.
+- Manual HTTP requests to <code>&lt;TARGET_IP&gt;</code> using browser Developer Tools, Burp Suite, or <code>curl</code>.
+- Controlled SQL injection and path traversal / LFI testing against the designated training files.
+- Logging into the OT Control interface (<code>9092</code>) using credentials discovered during the lab exercise.
+- A single controlled change of the <strong>Zone A</strong> setpoint to <code>+10.0 °C</code> with instructor approval.
+- <strong>Read-only</strong> Modbus TCP protocol verification.
+- Evidence collection and log review with the instructor.</p>
+<p><strong>Prohibited:</strong>
+- Scanning adjacent subnets or other devices on the lab network.
+- Performing brute-force attacks, password spraying, Denial-of-Service (DoS), or high-rate fuzzing.
+- Reading host secret files unrelated to the scenario (such as SSH private keys, <code>/etc/shadow</code>, or out-of-scope system data).
+- Modifying operating system configurations, file permissions, or <code>systemd</code> services.
+- Creating persistence, new accounts, backdoors, or scheduled tasks (<code>cron</code>).
+- Performing repeated or arbitrary writes to the Modbus protocol.
+- Connecting test tools to real PLCs, refrigeration controllers, BMS systems, or production OT networks.</p>
+<hr />
+<h2>4. Learning Outcomes</h2>
+<p>Upon completing this lab, you should be able to:
+1. Explain the difference between corporate IT services and OT control services.
+2. Identify exposed TCP services and perform basic service enumeration.
+3. Gather open-source intelligence (OSINT) from a fictional corporate website.
+4. Identify web application input points and test them safely.
+5. Explain the concepts of SQL Injection and Local File Inclusion (LFI) / arbitrary local file read.
+6. Explain the danger of credential reuse across IT and OT network boundaries.
+7. Interpret holding register, input register, and coil values in the Modbus TCP protocol.
+8. Explain why setpoint manipulation represents an integrity impact on a control system.
+9. Collect technical evidence and formulate security control recommendations based on the observed attack path.</p>
+<hr />
+<h2>5. Lab Tasks (10 Tasks)</h2>
+<h3>Task 1 — Corporate OSINT</h3>
+<p>Open the corporate website in your browser:</p>
+<pre><code class="language-text">http://&lt;TARGET_IP&gt;/
+</code></pre>
+<p>Record the publicly visible information available without authentication in the table below:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Information Aspect</th>
+<th style="text-align: left;">Your Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Company name</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Country / operating region</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Corporate headquarters location</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Primary facility location</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Other facility / hub locations</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Services offered</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Technology or operational clues</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Publicly accessible links and documents</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Analysis Questions:</strong>
+1. What information helps an attacker understand the company's operations?
+2. Which details are reasonable to publish and which details pose a risk if exposed?
+3. Does the corporate website reveal paths to operational applications?</p>
+<hr />
+<h3>Task 2 — Network Reconnaissance</h3>
+<p>From your Kali Linux workstation, verify connectivity:</p>
+<pre><code class="language-bash">ping -c 3 &lt;TARGET_IP&gt;
+</code></pre>
+<p>Scan only the assigned target:</p>
+<pre><code class="language-bash">nmap -Pn -n -sS -sV -p 22,80,502,9092 &lt;TARGET_IP&gt;
+</code></pre>
+<p>Record the detected services:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Port</th>
+<th style="text-align: left;">State</th>
+<th style="text-align: left;">Service / Version</th>
+<th style="text-align: left;">Business / Operational Relevance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><code>22</code></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>80</code></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>502</code></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>9092</code></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Analysis Questions:</strong>
+1. Which services are directly associated with web applications?
+2. Which services relate to industrial device (OT) communications?
+3. Why is direct reachability to TCP/502 a serious risk?
+4. What additional network segmentation should be implemented in a secure architecture?</p>
+<hr />
+<h3>Task 3 — Web Application Enumeration</h3>
+<p>Manually inspect the known application paths:</p>
+<pre><code class="language-bash">curl -i http://&lt;TARGET_IP&gt;/
+curl -i http://&lt;TARGET_IP&gt;/index.php
+curl -i http://&lt;TARGET_IP&gt;/search.php
+curl -i http://&lt;TARGET_IP&gt;/view.php
+</code></pre>
+<p>Inspect the PHP portal in your browser and document forms, parameters, links, and response behavior. You may use <strong>Burp Suite Repeater</strong> to compare normal inputs against safe test characters (such as a single quote <code>'</code>).</p>
+<p>Do not conclude a vulnerability exists merely because a parameter is present. Record findings only when supported by reproducible evidence.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Endpoint</th>
+<th style="text-align: left;">Input / Parameter</th>
+<th style="text-align: left;">Normal Behavior</th>
+<th style="text-align: left;">Test Behavior</th>
+<th style="text-align: left;">Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>/index.php</code></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/search.php</code></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/view.php</code></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>Task 4 — SQL Injection Validation</h3>
+<p>Test only the designated login and search functions:</p>
+<ol>
+<li>Capture a normal request first.</li>
+<li>Identify parameter names and the <code>Content-Type</code>.</li>
+<li>Modify one input at a time.</li>
+<li>Compare HTTP status codes, response lengths, response bodies, and application behavior.</li>
+<li>If an input appears to influence the database query, document the evidence.</li>
+<li>Do not extract the entire database (<em>full dump</em>).</li>
+</ol>
+<blockquote>
+<p><strong>Important:</strong> SQL injection behavior must be confirmed directly on the deployed application. If SQLi behavior is not reproducible on either the login or search function in the active lab build, record it as <strong>"not reproduced"</strong> and report it to the instructor — do not fabricate test results.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Test</th>
+<th style="text-align: left;">Request / Payload Summary</th>
+<th style="text-align: left;">Observed Result</th>
+<th style="text-align: left;">Confirmed?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Login input test (<code>/index.php</code>)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Search input test (<code>/search.php</code>)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>Task 5 — LFI / Path Traversal Validation</h3>
+<p>The <code>view.php</code> implementation in the training environment accepts a <code>page</code> parameter and reads local files. Test <strong>only</strong> against the designated training configuration file:</p>
+<pre><code class="language-bash">curl --get \
+  --data-urlencode 'page=../../../../opt/facility/port80/config.php' \
+  'http://&lt;TARGET_IP&gt;/view.php'
+</code></pre>
+<p>If the response displays the PHP configuration source code, record the values relevant to the lab scenario. Do not attempt to read SSH keys, <code>/etc/shadow</code>, or other unrelated system files.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Evaluation Item</th>
+<th style="text-align: left;">Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tested parameter</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Target test file</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Was file content returned?</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Sensitive information exposed?</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Evidence saved?</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>Task 6 — Credential Reuse and OT Control Access</h3>
+<p>Use <strong>only</strong> the credentials you discovered through approved web testing (the instructor may provide recovery guidance if the web flaw cannot be reproduced).</p>
+<p>Open the OT control interface in your browser:</p>
+<pre><code class="language-text">http://&lt;TARGET_IP&gt;:9092/
+</code></pre>
+<p>Perform a normal login using the discovered lab account (do not brute-force). Record the following observations:</p>
+<ul>
+<li>Did the login succeed?</li>
+<li>Was a session cookie issued?</li>
+<li>What dashboard information is visible?</li>
+<li>Does the account have privileges to view and modify setpoint values?</li>
+</ul>
+<p><strong>Analysis:</strong> Why is credential reuse between an IT web portal and an OT control interface a critical security failure?</p>
+<hr />
+<h3>Task 7 — Controlled Process Impact Simulation</h3>
+<p>Before making any changes, record the initial baseline value for each zone:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Cooling Zone</th>
+<th style="text-align: center;">Expected Safe Setpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Zone A — Frozen Goods</strong></td>
+<td style="text-align: center;"><code>-18.0 °C</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Zone B — Chilled</strong></td>
+<td style="text-align: center;"><code>+4.0 °C</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Zone C — Deep Freeze</strong></td>
+<td style="text-align: center;"><code>-25.0 °C</code></td>
+</tr>
+</tbody>
+</table>
+<p>After obtaining instructor approval, change the setpoint for <strong>Zone A only</strong> from <code>-18.0 °C</code> to <code>+10.0 °C</code> via the OT Control interface (<code>http://&lt;TARGET_IP&gt;:9092/</code>).</p>
+<p>Observe and record the following:
+- The setpoint value after the change is submitted.
+- The alarm status on the affected zone.
+- Visual warnings or critical banners displayed on the dashboard.
+- Whether the current temperature sensor reading changes or remains constant.</p>
+<blockquote>
+<p><strong>Simulator Limitation:</strong> This lab models setpoint changes and alarm trigger logic. It does <strong>not</strong> simulate physical cold-room thermal inertia, real compressor dynamics, product temperatures, or actual cargo spoilage. Do not describe the simulated setpoint change as if physical room warming occurred.</p>
+</blockquote>
+<hr />
+<h3>Task 8 — Modbus TCP Verification (Read-Only)</h3>
+<p>The Modbus register map in this lab uses zero-based offsets:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Modbus Data Area</th>
+<th style="text-align: center;">Offset (0-based)</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Holding register</strong></td>
+<td style="text-align: center;"><code>10</code></td>
+<td style="text-align: left;">Zone A setpoint (×10 scale)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Holding register</strong></td>
+<td style="text-align: center;"><code>11</code></td>
+<td style="text-align: left;">Zone B setpoint (×10 scale)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Holding register</strong></td>
+<td style="text-align: center;"><code>12</code></td>
+<td style="text-align: left;">Zone C setpoint (×10 scale)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Input register</strong></td>
+<td style="text-align: center;"><code>0</code> – <code>2</code></td>
+<td style="text-align: left;">Zone A–C current temperature (×10 scale)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Input register</strong></td>
+<td style="text-align: center;"><code>30</code> – <code>32</code></td>
+<td style="text-align: left;">Zone A–C alarm flags (<code>0</code> = normal, <code>1</code> = alarm)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Coil</strong></td>
+<td style="text-align: center;"><code>0</code> – <code>2</code></td>
+<td style="text-align: left;">Zone A–C compressor status</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Coil</strong></td>
+<td style="text-align: center;"><code>10</code> – <code>12</code></td>
+<td style="text-align: left;">Zone A–C fan status</td>
+</tr>
+</tbody>
+</table>
+<p>Zone A setpoint conversion reference (Holding Register offset <code>10</code>, 16-bit signed format, ×10 scale):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Condition</th>
+<th style="text-align: center;">Register Value (Signed)</th>
+<th style="text-align: center;">Engineering Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Initial baseline</td>
+<td style="text-align: center;"><code>-180</code></td>
+<td style="text-align: center;"><code>-18.0 °C</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">After simulation</td>
+<td style="text-align: center;"><code>100</code></td>
+<td style="text-align: center;"><code>+10.0 °C</code></td>
+</tr>
+</tbody>
+</table>
+<p>Perform <strong>read-only</strong> register queries using an approved Modbus client or Python reading script from your participant workstation. Do not write directly to Modbus without explicit instructor permission.</p>
+<p>Record the comparison below:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Verification Parameter</th>
+<th style="text-align: left;">Before (Baseline)</th>
+<th style="text-align: left;">After Simulation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Zone A setpoint (HR offset <code>10</code>)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Zone A alarm flag (IR offset <code>30</code>)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Zone A current sensor value (IR offset <code>0</code>)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>Task 9 — Evidence Collection and Reporting</h3>
+<p>Collect all of the following evidence artifacts before the session closes:
+- <code>nmap</code> scan output.
+- Corporate website OSINT notes.
+- HTTP request and response evidence (<code>/index.php</code>, <code>/search.php</code>, <code>/view.php</code>).
+- SQLi and LFI test results (including negative findings, if any).
+- Evidence of successful login to OT Control (<code>9092</code>).
+- Setpoint values and alarm status recorded before and after the change.
+- Modbus TCP (<code>502</code>) register read results.
+- Screenshot of the critical alarm state on the OT dashboard.
+- Copies of server log excerpts if shared by the instructor during the debrief session.</p>
+<p><strong>Important:</strong> Do not modify or delete system logs.</p>
+<hr />
+<h3>Task 10 — Recovery</h3>
+<p>The instructor is responsible for returning the lab to its initial baseline state. Do not reset the database or server services yourself unless specifically instructed to do so.</p>
+<p>Expected baseline state after recovery:
+- <strong>Zone A setpoint:</strong> <code>-18.0 °C</code>
+- <strong>Zone B setpoint:</strong> <code>+4.0 °C</code>
+- <strong>Zone C setpoint:</strong> <code>-25.0 °C</code>
+- <strong>Alarm status:</strong> Normal / inactive (<code>0</code>)</p>
+<hr />
+<h2>6. Participant Report Template</h2>
+<p>Use the following structure to compile your assessment report.</p>
+<h3>A. Executive Summary</h3>
+<p><em>(Summarize the attack path from OSINT to OT control impact and its business risks in 5–8 sentences.)</em></p>
+<h3>B. Security Findings Table</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ID</th>
+<th style="text-align: left;">Finding</th>
+<th style="text-align: left;">Technical Evidence</th>
+<th style="text-align: left;">Impact</th>
+<th style="text-align: left;">Risk Rating</th>
+<th style="text-align: left;">Remediation Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>F-01</code></td>
+<td style="text-align: left;">Exposed network services</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>F-02</code></td>
+<td style="text-align: left;">Web application weakness (SQLi)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>F-03</code></td>
+<td style="text-align: left;">Information disclosure / LFI</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>F-04</code></td>
+<td style="text-align: left;">Credential reuse</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>F-05</code></td>
+<td style="text-align: left;">OT Control interface exposure</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>F-06</code></td>
+<td style="text-align: left;">Modbus protocol / write exposure</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Only mark a vulnerability as <strong>"Confirmed"</strong> when direct reproduction evidence exists. Findings that could not be reproduced must be recorded accurately as observed.</p>
+</blockquote>
+<h3>C. Risk Discussion</h3>
+<ol>
+<li>What is the most direct path from the corporate network to impact on the OT control system?</li>
+<li>Which single security control would most effectively break this attack chain end-to-end?</li>
+<li>Which findings affect Confidentiality, Integrity, and Availability?</li>
+<li>What indicators and logs should be monitored to detect this type of attack as early as possible?</li>
+</ol>
+<hr />
+<h2>7. Completion Checklist</h2>
+<ul>
+<li>[ ] Target identity and testing scope confirmed.</li>
+<li>[ ] Task 1 — Corporate OSINT completed.</li>
+<li>[ ] Task 2 — TCP services (<code>22</code>, <code>80</code>, <code>502</code>, <code>9092</code>) enumerated.</li>
+<li>[ ] Task 3 — Web endpoints and parameters documented.</li>
+<li>[ ] Task 4 — SQLi tested and results recorded accurately according to facts.</li>
+<li>[ ] Task 5 — LFI validated against the designated training configuration file.</li>
+<li>[ ] Task 6 — Credential reuse risk on the OT Control portal evaluated.</li>
+<li>[ ] Task 7 — Zone A setpoint change performed only after instructor approval.</li>
+<li>[ ] Task 8 — Modbus TCP register status verified in read-only mode.</li>
+<li>[ ] Task 9 — All testing evidence preserved intact.</li>
+<li>[ ] Task 10 — Lab state confirmed restored to baseline by the instructor.</li>
+</ul>
+</body>
+</html>

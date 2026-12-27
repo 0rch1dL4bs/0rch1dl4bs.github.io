@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>README — OrchidLabs</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; line-height: 1.6; color: #333; }
+        h1, h2, h3 { color: #2c3e50; }
+        pre { background: #f8f8f8; padding: 1rem; border-radius: 4px; overflow-x: auto; }
+        code { background: #e8e8e8; padding: 2px 4px; border-radius: 3px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+<h1>OVA Lab Documentation Index — Cybersecurity Training Collection</h1>
+<blockquote>
+<p><strong>English</strong> — This document summarizes <strong>5 (five) OVA files</strong> ready for use in beginner-to-intermediate cybersecurity training. Each OVA follows the principle: <strong>One VM = One Lab = One Primary Vulnerability</strong>. Documentation for each lab consists of <code>scenario.md</code> (participant worksheet, without answer keys) and <code>trainer-guide.md</code> (complete instructor guide with walkthrough, credentials, reset scripts, and grading rubric).</p>
+</blockquote>
+<p><strong>Excluded:</strong> <code>Win10_LTSC.ova</code> and <code>RedSec.ova</code> (not part of this training series).</p>
+<hr />
+<h2>1. Summary Table of the 5 Lab OVAs</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">No</th>
+<th style="text-align: left;">OVA File</th>
+<th style="text-align: left;">Lab Focus / Topic</th>
+<th style="text-align: left;">OS &amp; Specifications</th>
+<th style="text-align: left;">Primary Services / Ports</th>
+<th style="text-align: center;">Difficulty Level</th>
+<th style="text-align: center;">Estimated Duration</th>
+<th style="text-align: center;">Participant Scenario</th>
+<th style="text-align: center;">Instructor Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>1</strong></td>
+<td style="text-align: left;"><code>CTF_Bank.ova</code></td>
+<td style="text-align: left;">Web CTF: SQLi, LFI, IDOR, Command Injection, PrivEsc</td>
+<td style="text-align: left;"><strong>DietPi (Debian Trixie)</strong><br>1 vCPU, 1 GB RAM</td>
+<td style="text-align: left;">HTTP <code>80</code> (Lighttpd + PHP)<br>SSH <code>22</code> (<code>pisang</code>/<code>rebus</code>)</td>
+<td style="text-align: center;">★☆☆ (Beginner)</td>
+<td style="text-align: center;">1.5 – 2 Hours</td>
+<td style="text-align: center;"><a href="CTF_Bank/scenario.md"><code>CTF_Bank/scenario.md</code></a></td>
+<td style="text-align: center;"><a href="CTF_Bank/trainer-guide.md"><code>CTF_Bank/trainer-guide.md</code></a></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>2</strong></td>
+<td style="text-align: left;"><code>EuroCorp-CTF.ova</code></td>
+<td style="text-align: left;">Web CTF: SQLi, File Upload, Path Traversal, SSRF, Docker Escape</td>
+<td style="text-align: left;"><strong>Debian 12</strong><br>2 vCPU, 4 GB RAM</td>
+<td style="text-align: left;">HTTP <code>80</code> (Nginx + PHP-FPM)<br>HTTP <code>8080</code> (Internal app)<br>SSH <code>22</code> (<code>debian</code>/<code>debian</code>)</td>
+<td style="text-align: center;">★★☆ (Beginner–Intermediate)</td>
+<td style="text-align: center;">2 – 2.5 Hours</td>
+<td style="text-align: center;"><a href="EuroCorp-CTF/scenario.md"><code>EuroCorp-CTF/scenario.md</code></a></td>
+<td style="text-align: center;"><a href="EuroCorp-CTF/trainer-guide.md"><code>EuroCorp-CTF/trainer-guide.md</code></a></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>3</strong></td>
+<td style="text-align: left;"><code>OrchidLabs-CTF.ova</code></td>
+<td style="text-align: left;">Web CTF: SSTI, Deserialization, API Abuse, Cloud Metadata</td>
+<td style="text-align: left;"><strong>Debian 13 (Trixie)</strong><br>2 vCPU, 4 GB RAM</td>
+<td style="text-align: left;">HTTP <code>80</code> (Nginx + Gunicorn/Flask)<br>HTTP <code>8080</code> (Internal API)<br>SSH <code>22</code> (<code>debian</code>/<code>debian</code>)</td>
+<td style="text-align: center;">★★☆ (Beginner–Intermediate)</td>
+<td style="text-align: center;">2 – 2.5 Hours</td>
+<td style="text-align: center;"><a href="OrchidLabs-CTF/scenario.md"><code>OrchidLabs-CTF/scenario.md</code></a></td>
+<td style="text-align: center;"><a href="OrchidLabs-CTF/trainer-guide.md"><code>OrchidLabs-CTF/trainer-guide.md</code></a></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>4</strong></td>
+<td style="text-align: left;"><code>SVR-OT.ova</code></td>
+<td style="text-align: left;"><strong>OT/ICS Security:</strong> Corporate OSINT, Web Enum, SQLi/LFI, Credential Reuse → OT Control, Modbus TCP, Setpoint Simulation</td>
+<td style="text-align: left;"><strong>Debian 12</strong><br>2 vCPU, 4 GB RAM</td>
+<td style="text-align: left;">HTTP <code>80</code> (Nginx + PHP-FPM — Corporate &amp; Portal)<br>HTTP <code>9092</code> (Nginx → FastAPI OT Control)<br>Modbus TCP <code>502</code> (Python stdlib simulator)<br>SSH <code>22</code> (<code>debian</code>/<code>debian</code>)</td>
+<td style="text-align: center;">★★★ (Intermediate)</td>
+<td style="text-align: center;">2.5 – 3 Hours</td>
+<td style="text-align: center;"><a href="SVR-OT/scenario.md"><code>SVR-OT/scenario.md</code></a></td>
+<td style="text-align: center;"><a href="SVR-OT/trainer-guide.md"><code>SVR-OT/trainer-guide.md</code></a></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>5</strong></td>
+<td style="text-align: left;"><code>SVR-PHP.ova</code></td>
+<td style="text-align: left;"><strong>PHP Exploit Dev:</strong> CVE-2026-109618/19 (Session Upload Progress RCE), LFI, OOM Crash, Blue Team Detection, Mitigation</td>
+<td style="text-align: left;"><strong>Debian 12</strong><br>2 vCPU, 2 GB RAM</td>
+<td style="text-align: left;">HTTP <code>80</code> (Apache 2.4 + <strong>PHP 8.2.34 Custom Build</strong>)<br>SSH <code>22</code> (<code>debian</code>/<code>debian</code>)</td>
+<td style="text-align: center;">★★★ (Intermediate)</td>
+<td style="text-align: center;">2 – 2.5 Hours</td>
+<td style="text-align: center;"><a href="SVR-PHP/scenario.md"><code>SVR-PHP/scenario.md</code></a></td>
+<td style="text-align: center;"><a href="SVR-PHP/trainer-guide.md"><code>SVR-PHP/trainer-guide.md</code></a></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;"><code>Vuln_Lab01-Bank.ova</code></td>
+<td style="text-align: left;"><strong>Vulnerable Lab Product (Commercial):</strong> 6-Chain Kill Chain (FTP Anon, SMB Guest, SQLi Auth Bypass, IDOR, LFI/Path Traversal, sudo less PrivEsc) — OVA + 7 PDF Guides</td>
+<td style="text-align: left;"><strong>Debian-based</strong><br>1–2 vCPU, 1–2 GB RAM</td>
+<td style="text-align: left;">SSH <code>22</code> (<code>pisang</code>/<code>rebus</code>), FTP <code>21</code>, SMB <code>139/445</code>, HTTP <code>80</code> (Apache2 + PHP 8.2)</td>
+<td style="text-align: center;">★★☆ (Beginner–Intermediate)</td>
+<td style="text-align: center;">2 – 3 Hours</td>
+<td style="text-align: center;"><a href="/products/vuln-lab01-bank/">Product Page</a></td>
+<td style="text-align: center;"><a href="/products/vuln-lab01-bank/">Product Page</a></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. Quick Architecture Comparison</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Aspect</th>
+<th style="text-align: left;">CTF_Bank</th>
+<th style="text-align: left;">EuroCorp-CTF</th>
+<th style="text-align: left;">OrchidLabs-CTF</th>
+<th style="text-align: left;">SVR-OT</th>
+<th style="text-align: left;">SVR-PHP</th>
+<th style="text-align: left;">Vuln_Lab01-Bank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Web Server</strong></td>
+<td style="text-align: left;">Lighttpd</td>
+<td style="text-align: left;">Nginx + PHP-FPM</td>
+<td style="text-align: left;">Nginx + Gunicorn</td>
+<td style="text-align: left;">Nginx + PHP-FPM</td>
+<td style="text-align: left;"><strong>Apache 2.4 (MPM Prefork)</strong></td>
+<td style="text-align: left;"><strong>Apache2</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>PHP Version</strong></td>
+<td style="text-align: left;">PHP 8.2 (default)</td>
+<td style="text-align: left;">PHP 8.2 (default)</td>
+<td style="text-align: left;">N/A (Python Flask)</td>
+<td style="text-align: left;">PHP 8.2 (default)</td>
+<td style="text-align: left;"><strong>PHP 8.2.34 Custom Build</strong> (<code>/opt/php-8.2.34</code>)</td>
+<td style="text-align: left;">PHP 8.2 (default)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Database</strong></td>
+<td style="text-align: left;">SQLite</td>
+<td style="text-align: left;">SQLite / MariaDB</td>
+<td style="text-align: left;">SQLite</td>
+<td style="text-align: left;">SQLite (<code>portal.db</code>, <code>state.db</code>)</td>
+<td style="text-align: left;">N/A (File-based session)</td>
+<td style="text-align: left;">SQLite</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OT / ICS</strong></td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;">✅ Modbus TCP 502, OT UI 9092</td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;">❌</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Primary Vulnerability</strong></td>
+<td style="text-align: left;">SQLi, LFI, CMDi, IDOR, PrivEsc</td>
+<td style="text-align: left;">SQLi, Upload, SSRF, Docker Escape</td>
+<td style="text-align: left;">SSTI, Deserialization, API Abuse</td>
+<td style="text-align: left;"><strong>LFI → Cred Reuse → OT Control → Modbus</strong></td>
+<td style="text-align: left;"><strong>Session Upload Progress RCE (Chain A), OOM (Chain B)</strong></td>
+<td style="text-align: left;"><strong>FTP Anon, SMB Guest, SQLi, IDOR, LFI, sudo less PrivEsc (6-chain)</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Blue Team / Detection</strong></td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;">Forensic logs (<code>/var/log/facility/</code>)</td>
+<td style="text-align: left;">✅ Suricata, Sigma, ModSecurity, OpenResty</td>
+<td style="text-align: left;">❌</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Automated Mitigation</strong></td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;"><code>validate-lab.sh</code>, <code>reset-lab.sh</code></td>
+<td style="text-align: left;"><code>lab-mitigate.sh on|off</code>, <code>lab-reset.sh</code></td>
+<td style="text-align: left;">Snapshot revert</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Egress Filtering</strong></td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;">❌</td>
+<td style="text-align: left;">✅ <code>iptables</code> blocks outbound <code>www-data</code></td>
+<td style="text-align: left;">❌</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3. General Lab Security Notes (Mandatory Reading for Instructors)</h2>
+<h3>3.1 Network Isolation</h3>
+<ul>
+<li><strong>Required:</strong> Use a <strong>Host-Only</strong> network (standalone/small classes) or a <strong>controlled Bridged Adapter</strong> (shared classes on an isolated VLAN).</li>
+<li><strong>Strictly Prohibited:</strong> Exposing lab VMs to the public internet, production corporate networks, or real OT/SCADA management VLANs.</li>
+<li><strong>Segmentation:</strong> Each OVA should reside on a separate network segment if run simultaneously. Do not connect lab VMs to each other unless explicitly designed to do so.</li>
+</ul>
+<h3>3.2 Pre-Class Snapshots</h3>
+<ul>
+<li><strong>Take a <code>baseline-clean</code> snapshot in VirtualBox</strong> for <strong>each VM</strong> before the first day of training.</li>
+<li>Between participant batches / end of day: <strong>revert to snapshot</strong> (faster &amp; cleaner than reset scripts).</li>
+<li>Save an additional <code>post-deploy-verified</code> snapshot after service verification passes.</li>
+</ul>
+<h3>3.3 Resource Caps</h3>
+<ul>
+<li>Configure <strong>CPU &amp; Memory limits</strong> in VirtualBox according to the specification table above.</li>
+<li>Inside the VM, use <code>systemd</code> resource controls (<code>MemoryMax=</code>, <code>CPUQuota=</code>) for critical services (see each lab's <code>trainer-guide.md</code>).</li>
+<li>Monitor the <code>OOM Killer</code> (<code>dmesg -T</code>), especially on <code>SVR-PHP</code> (<code>memory_limit=32M</code>) and <code>SVR-OT</code> (4 parallel services).</li>
+</ul>
+<h3>3.4 Resetting Between Batches</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Lab</th>
+<th style="text-align: left;">Primary Reset Method</th>
+<th style="text-align: left;">Fallback Method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">CTF_Bank</td>
+<td style="text-align: left;">Snapshot revert</td>
+<td style="text-align: left;">Re-import OVA</td>
+</tr>
+<tr>
+<td style="text-align: left;">EuroCorp-CTF</td>
+<td style="text-align: left;">Snapshot revert</td>
+<td style="text-align: left;">Re-import OVA</td>
+</tr>
+<tr>
+<td style="text-align: left;">OrchidLabs-CTF</td>
+<td style="text-align: left;">Snapshot revert</td>
+<td style="text-align: left;">Re-import OVA</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SVR-OT</strong></td>
+<td style="text-align: left;"><code>reset-lab.sh</code> + snapshot revert</td>
+<td style="text-align: left;">Re-import OVA</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SVR-PHP</strong></td>
+<td style="text-align: left;"><code>lab-reset.sh</code> + snapshot revert</td>
+<td style="text-align: left;">Re-import OVA</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Vuln_Lab01-Bank</strong></td>
+<td style="text-align: left;">Snapshot revert (<code>baseline-clean</code>)</td>
+<td style="text-align: left;">Re-import OVA</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Principle:</strong> Reset scripts (<code>reset-lab.sh</code>, <code>lab-reset.sh</code>) are for quick resets <strong>within the same session</strong>. Snapshot reverts are for <strong>between batches / new training days</strong>.</p>
+</blockquote>
+<h3>3.5 One Instance Per Batch (Best Practice)</h3>
+<ul>
+<li>Although multiple participants can connect to a single VM, <strong>one VM instance per batch is recommended</strong> (or per 10–15 participants with a load balancer) to avoid <em>race conditions</em>, <em>SID collisions</em>, and forensic evidence contamination.</li>
+<li>For large classes (≥ 30 participants), deploy <strong>2–3 identical VMs</strong> behind a load balancer (HAProxy/NGINX round-robin).</li>
+</ul>
+<h3>3.6 Logs &amp; Forensic Evidence</h3>
+<ul>
+<li><strong>Do not clear logs</strong> before the instructor exports/reviews participant evidence.</li>
+<li>Log locations per lab: see each lab's <code>trainer-guide.md</code>.</li>
+<li>Retain copies of participant evidence (screenshots, command outputs, logs) for archiving &amp; <em>debriefing</em>.</li>
+</ul>
+<hr />
+<h2>4. VM Administration Credentials (Instructor Only)</h2>
+<blockquote>
+<p><strong>⚠️ INSTRUCTOR-ONLY WARNING:</strong> The credentials below are <strong>strictly for VM administration by instructors</strong>. <strong>DO NOT</strong> share them with participants. Participants interact solely through network services (HTTP, Modbus; SSH is <em>out of scope</em>). Change default passwords if VMs are reused in shared environments.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">OVA</th>
+<th style="text-align: left;">Admin User</th>
+<th style="text-align: left;">Default Password</th>
+<th style="text-align: center;"><code>sudo</code> Access</th>
+<th style="text-align: left;">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>CTF_Bank.ova</code></td>
+<td style="text-align: left;"><code>pisang</code></td>
+<td style="text-align: left;"><code>rebus</code></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: left;">DietPi default</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>EuroCorp-CTF.ova</code></td>
+<td style="text-align: left;"><code>debian</code></td>
+<td style="text-align: left;"><code>debian</code></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: left;">Debian cloud-init default</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>OrchidLabs-CTF.ova</code></td>
+<td style="text-align: left;"><code>debian</code></td>
+<td style="text-align: left;"><code>debian</code></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: left;">Debian cloud-init default</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SVR-OT.ova</code></td>
+<td style="text-align: left;"><code>debian</code></td>
+<td style="text-align: left;"><code>debian</code></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: left;">Debian cloud-init default</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SVR-PHP.ova</code></td>
+<td style="text-align: left;"><code>debian</code></td>
+<td style="text-align: left;"><code>debian</code></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: left;">Debian cloud-init default</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Vuln_Lab01-Bank.ova</code></td>
+<td style="text-align: left;"><code>pisang</code></td>
+<td style="text-align: left;"><code>rebus</code></td>
+<td style="text-align: center;">✅ (NOPASSWD: less)</td>
+<td style="text-align: left;">Debian-based, sudo less escape vector</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Instructor Security Recommendations:</strong>
+1. Change the <code>debian</code>/<code>debian</code> password on <code>EuroCorp-CTF</code>, <code>OrchidLabs-CTF</code>, <code>SVR-OT</code>, and <code>SVR-PHP</code> VMs after initial import: <code>passwd debian</code>.
+2. Disable SSH password login and use instructor SSH keys: <code>PasswordAuthentication no</code> in <code>/etc/ssh/sshd_config</code>.
+3. Restrict passwordless <code>sudo</code> to specific lab administration commands only (via <code>/etc/sudoers.d/lab-admin</code>).</p>
+<hr />
+<h2>5. Standard Instructor Workflow (Standard Operating Procedure)</h2>
+<h3>Before Class (D-1)</h3>
+<ol>
+<li>Import the 5 OVAs into VirtualBox (or host hypervisor).</li>
+<li>Configure networking: <strong>Bridged</strong> to an isolated lab VLAN <strong>OR</strong> <strong>Host-Only</strong> with VirtualBox DHCP.</li>
+<li>Boot each VM, record its IP, and verify services (check <code>trainer-guide.md</code> → <em>Pre-Class Checklist</em>).</li>
+<li>Take a <strong><code>baseline-clean</code> snapshot</strong> for each VM.</li>
+<li>Prepare participant workstations (Kali Linux / Ubuntu + tools: <code>nmap</code>, <code>curl</code>, <code>burpsuite</code>, <code>python3</code>, Modbus client).</li>
+<li>Prepare the blue team detection environment (Suricata, ModSecurity, OpenResty, Sigma) for <code>SVR-PHP</code>.</li>
+<li>Print / digitally distribute each lab's <code>scenario.md</code> to participants.</li>
+</ol>
+<h3>During Class</h3>
+<ol>
+<li>Share each lab's <code>&lt;TARGET_IP&gt;</code> with participants.</li>
+<li>Follow the <code>scenario.md</code> flow per lab (sequentially or in parallel depending on schedule).</li>
+<li>Instructors monitor: detection logs, VM status, <em>resource usage</em>, and network security.</li>
+<li>Demonstrate mitigation &amp; reset procedures per <code>trainer-guide.md</code>.</li>
+<li>Collect participant evidence before resetting.</li>
+</ol>
+<h3>After Class / Between Batches</h3>
+<ol>
+<li><strong>Revert to the <code>baseline-clean</code> snapshot</strong> on all VMs.</li>
+<li>Boot and perform a quick verification (HTTP health check).</li>
+<li>Archive participant evidence &amp; grading reports.</li>
+<li>Record <em>lessons learned</em> &amp; <em>incidents</em> (if any) for curriculum improvement.</li>
+</ol>
+<hr />
+<h2>6. Documentation Directory Structure</h2>
+<pre><code class="language-text">/lab/Distro/OVA_Files/docs/
+├── README.md                    ← This index file
+├── CTF_Bank/
+│   ├── scenario.md              ← Participant worksheet
+│   └── trainer-guide.md         ← Instructor guide
+├── EuroCorp-CTF/
+│   ├── scenario.md
+│   └── trainer-guide.md
+├── OrchidLabs-CTF/
+│   ├── scenario.md
+│   └── trainer-guide.md
+├── SVR-OT/
+│   ├── scenario.md
+│   └── trainer-guide.md
+└── SVR-PHP/
+    ├── scenario.md
+    └── trainer-guide.md
+</code></pre>
+<hr />
+<h2>7. Referenced Frameworks &amp; Standards</h2>
+<p>These training materials are designed referencing the following frameworks (for <em>debrief</em> discussions &amp; remediation recommendations):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Domain</th>
+<th style="text-align: left;">Framework / Standard</th>
+<th style="text-align: left;">Lab Relevance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Web Application Security</strong></td>
+<td style="text-align: left;">OWASP Top 10 (2021/2023), OWASP Testing Guide v4</td>
+<td style="text-align: left;">CTF_Bank, EuroCorp-CTF, OrchidLabs-CTF, SVR-PHP</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OT/ICS Security</strong></td>
+<td style="text-align: left;"><strong>NIST SP 800-82 Rev. 3</strong> — Guide to OT Security</td>
+<td style="text-align: left;"><strong>SVR-OT</strong> (segmentation, zones, conduits, monitoring)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>OT/ICS Security</strong></td>
+<td style="text-align: left;"><strong>IEC 62443</strong> — Industrial Automation &amp; Control System Security</td>
+<td style="text-align: left;"><strong>SVR-OT</strong> (zone/conduit, defense-in-depth, secure remote access)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Vulnerability Management</strong></td>
+<td style="text-align: left;">CVE, CVSS v3.1, CWE</td>
+<td style="text-align: left;">All labs (CVE-2026-109618/19, CVE-2023-25914/15, CVE-2025-41450, etc.)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Secure Coding / Hardening</strong></td>
+<td style="text-align: left;">CERT Secure Coding, PHP Security Guide</td>
+<td style="text-align: left;">SVR-PHP (<code>php.ini</code> hardening), SVR-OT (input validation)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Detection Engineering</strong></td>
+<td style="text-align: left;">MITRE ATT&amp;CK (Enterprise &amp; ICS), Sigma, Suricata</td>
+<td style="text-align: left;">SVR-PHP (blue team detection rules)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>8. Related CVEs &amp; Vulnerabilities per Lab</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Lab</th>
+<th style="text-align: left;">CVE / Vulnerability</th>
+<th style="text-align: left;">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>CTF_Bank</code></td>
+<td style="text-align: left;">CWE-89 (SQLi), CWE-22 (Path Traversal), CWE-78 (Command Injection), CWE-639 (IDOR), CWE-269 (PrivEsc)</td>
+<td style="text-align: left;">Synthetic CTF, does not reference a specific CVE</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>EuroCorp-CTF</code></td>
+<td style="text-align: left;">CWE-89, CWE-434 (Unrestricted Upload), CWE-918 (SSRF), CWE-22, Container Escape</td>
+<td style="text-align: left;">Synthetic CTF</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>OrchidLabs-CTF</code></td>
+<td style="text-align: left;">CWE-94 (SSTI), CWE-502 (Deserialization), CWE-1188 (Insecure API), Cloud Metadata Abuse</td>
+<td style="text-align: left;">Synthetic CTF</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SVR-OT</code></td>
+<td style="text-align: left;"><strong>CVE-2023-25914</strong>, <strong>CVE-2023-25915</strong> (Danfoss VLT — design reference), <strong>CVE-2025-41450</strong> (Reference), LFI (CWE-22), Credential Reuse (CWE-798)</td>
+<td style="text-align: left;">Open-source-based OT simulation, <strong>not</strong> authentic Danfoss firmware</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SVR-PHP</code></td>
+<td style="text-align: left;"><strong>CVE-2026-109618</strong>, <strong>CVE-2026-109619</strong> (PHP 8.2.34 Session Upload Progress RCE &amp; OOM)</td>
+<td style="text-align: left;"><strong>Vulnerable custom PHP 8.2.34 build — LAB USE ONLY</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Vuln_Lab01-Bank</code></td>
+<td style="text-align: left;">CWE-522 (FTP Anon), CWE-276 (SMB Guest), CWE-89 (SQLi), CWE-639 (IDOR), CWE-22 (LFI/Traversal), CWE-269 (sudo less PrivEsc)</td>
+<td style="text-align: left;"><strong>Commercial product — 6 vulnerability chain for self-training</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Note:</strong> CVE-2026-109618/19 are <strong>future / hypothetical CVEs</strong> for PHP exploitation training purposes. They do not exist in public CVE databases at the time of writing. Use only in an isolated lab environment.</p>
+</blockquote>
+<hr />
+<h2>9. OVA File Integrity Verification (Optional but Recommended)</h2>
+<p>Before distributing to the class, verify the OVA file <em>checksums</em>:</p>
+<pre><code class="language-bash"># Example (replace with actual values from the build pipeline)
+sha256sum CTF_Bank.ova EuroCorp-CTF.ova OrchidLabs-CTF.ova SVR-OT.ova SVR-PHP.ova
+</code></pre>
+<p>Save the <code>sha256sum</code> output to a separate file (<code>OVA_CHECKSUMS.txt</code>) and share it with other instructors for <em>supply chain</em> verification.</p>
+<hr />
+<h2>10. Contact &amp; Document Version</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Item</th>
+<th style="text-align: left;">Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Index Version</strong></td>
+<td style="text-align: left;">1.0 (December 2026)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Language</strong></td>
+<td style="text-align: left;">English (uniform across all lab documentation)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Repository Location</strong></td>
+<td style="text-align: left;"><code>/lab/Distro/OVA_Files/docs/</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Author / Maintainer</strong></td>
+<td style="text-align: left;">Cybersecurity Training Team — OrchidLabs / Gulf Meridian (Simulation)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>License</strong></td>
+<td style="text-align: left;">Internal Training Use Only — Not for commercial redistribution</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>11. Revision History (Changelog)</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Version</th>
+<th style="text-align: left;">Date</th>
+<th style="text-align: left;">Changes</th>
+<th style="text-align: left;">Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1.0</td>
+<td style="text-align: left;">2026-12-08</td>
+<td style="text-align: left;">Initial index creation: 5 OVAs (CTF_Bank, EuroCorp-CTF, OrchidLabs-CTF, SVR-OT, SVR-PHP) with summary table, security notes, admin credentials, SOP, directory structure, standards references, CVE list, and checksum verification.</td>
+<td style="text-align: left;">AI Agent (Hermes)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><strong>End of Index Document</strong> — Use the relative links in <strong>Section 1</strong> to open <code>scenario.md</code> and <code>trainer-guide.md</code> for each lab. Happy teaching and learning!</p>
+</body>
+</html>

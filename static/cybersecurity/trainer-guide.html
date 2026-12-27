@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>trainer-guide — OrchidLabs</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; line-height: 1.6; color: #333; }
+        h1, h2, h3 { color: #2c3e50; }
+        pre { background: #f8f8f8; padding: 1rem; border-radius: 4px; overflow-x: auto; }
+        code { background: #e8e8e8; padding: 2px 4px; border-radius: 3px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+<h1>Trainer Guide — OrchidLabs CTF Academy (<code>OrchidLabs-CTF.ova</code>)</h1>
+<blockquote>
+<p><strong>INSTRUCTOR ONLY</strong> — This document contains the VM architecture, service inventory, answer/flag reference, database reset procedures, and troubleshooting guidance. Do not distribute to participants before the session concludes.</p>
+</blockquote>
+<hr />
+<h2>1. VM Specifications &amp; Administrative Credentials</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OVA File</td>
+<td><code>OrchidLabs-CTF.ova</code></td>
+</tr>
+<tr>
+<td>Operating System</td>
+<td>Debian 13 (Trixie)</td>
+</tr>
+<tr>
+<td>OVF Specifications</td>
+<td>2 vCPU, 4 GB RAM</td>
+</tr>
+<tr>
+<td>SSH Admin Account</td>
+<td><code>debian</code> / <code>debian</code> (has <code>sudo</code> access)</td>
+</tr>
+<tr>
+<td>Main Web Portal</td>
+<td>Apache2 — <code>/var/www/html/ctf/</code> (<code>http://&lt;IP&gt;/ctf/</code>)</td>
+</tr>
+<tr>
+<td>Portal Database</td>
+<td>SQLite — <code>/opt/ctf/data/orchidlabs.db</code></td>
+</tr>
+<tr>
+<td>Challenge Directory</td>
+<td><code>/opt/ctf/challenges/{web,crypto,forensics,general,reverse}/</code></td>
+</tr>
+<tr>
+<td>Built-in Audit Script</td>
+<td><code>/home/debian/audit-orchidlabs.sh</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. Service Architecture</h2>
+<p>The main portal runs on <strong>Apache2 (TCP/80)</strong> at the <code>/ctf/</code> path and validates flags by comparing <strong>SHA-256</strong> hashes against the <code>challenge_flags</code> table in <code>/opt/ctf/data/orchidlabs.db</code>.</p>
+<p>The ten active challenges run as separate PHP built-in server services managed via <code>systemd</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Challenge ID</th>
+<th><code>systemd</code> Unit</th>
+<th style="text-align: right;">Port</th>
+<th>Web Directory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WEB-01</code></td>
+<td><code>orchidlabs-web01.service</code></td>
+<td style="text-align: right;"><code>8081</code></td>
+<td><code>/opt/ctf/challenges/web/WEB-01/public</code></td>
+</tr>
+<tr>
+<td><code>WEB-02</code></td>
+<td><code>orchidlabs-web02.service</code></td>
+<td style="text-align: right;"><code>8082</code></td>
+<td><code>/opt/ctf/challenges/web/WEB-02/public</code></td>
+</tr>
+<tr>
+<td><code>CRYPTO-01</code></td>
+<td><code>orchidlabs-crypto01.service</code></td>
+<td style="text-align: right;"><code>8083</code></td>
+<td><code>/opt/ctf/challenges/crypto/CRYPTO-01/public</code></td>
+</tr>
+<tr>
+<td><code>CRYPTO-02</code></td>
+<td><code>orchidlabs-crypto02.service</code></td>
+<td style="text-align: right;"><code>8084</code></td>
+<td><code>/opt/ctf/challenges/crypto/CRYPTO-02/public</code></td>
+</tr>
+<tr>
+<td><code>FORENSIC-01</code></td>
+<td><code>orchidlabs-forensic01.service</code></td>
+<td style="text-align: right;"><code>8085</code></td>
+<td><code>/opt/ctf/challenges/forensics/FORENSIC-01/public</code></td>
+</tr>
+<tr>
+<td><code>FORENSIC-02</code></td>
+<td><code>orchidlabs-forensic02.service</code></td>
+<td style="text-align: right;"><code>8086</code></td>
+<td><code>/opt/ctf/challenges/forensics/FORENSIC-02/public</code></td>
+</tr>
+<tr>
+<td><code>GENERAL-01</code></td>
+<td><code>orchidlabs-general01.service</code></td>
+<td style="text-align: right;"><code>8087</code></td>
+<td><code>/opt/ctf/challenges/general/GENERAL-01/public</code></td>
+</tr>
+<tr>
+<td><code>GENERAL-02</code></td>
+<td><code>orchidlabs-general02.service</code></td>
+<td style="text-align: right;"><code>8088</code></td>
+<td><code>/opt/ctf/challenges/general/GENERAL-02/public</code></td>
+</tr>
+<tr>
+<td><code>REVERSE-01</code></td>
+<td><code>orchidlabs-reverse01.service</code></td>
+<td style="text-align: right;"><code>8089</code></td>
+<td><code>/opt/ctf/challenges/reverse/REVERSE-01/public</code></td>
+</tr>
+<tr>
+<td><code>REVERSE-02</code></td>
+<td><code>orchidlabs-reverse02.service</code></td>
+<td style="text-align: right;"><code>8090</code></td>
+<td><code>/opt/ctf/challenges/reverse/REVERSE-02/public</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Note:</strong> Inside <code>/opt/ctf/challenges/</code>, there are also draft artifacts for a <code>BE-01</code> (<em>Binary Exploitation</em>) challenge, but it is neither registered nor enabled in the SQLite <code>challenges</code> table. The training focus is the 10 active challenges listed above.</p>
+</blockquote>
+<hr />
+<h2>3. Pre-Class Preparation (Required)</h2>
+<h3>3.1 Verify Service Status &amp; IP</h3>
+<p>Log in to the VM via console or SSH (<code>debian</code>/<code>debian</code>), then check the IP address and all services:</p>
+<pre><code class="language-bash">ip -4 a
+systemctl is-active apache2 orchidlabs-web01 orchidlabs-web02 \
+  orchidlabs-crypto01 orchidlabs-crypto02 \
+  orchidlabs-forensic01 orchidlabs-forensic02 \
+  orchidlabs-general01 orchidlabs-general02 \
+  orchidlabs-reverse01 orchidlabs-reverse02
+</code></pre>
+<h3>3.2 Clear Default <code>solved</code> Records from the OVA Image</h3>
+<p>The default OVA image still contains 10 test rows in the <code>solved</code> table (left over from image build testing). Before class begins, clear the <code>solved</code> table so the scoreboard starts empty:</p>
+<pre><code class="language-bash">sudo sqlite3 /opt/ctf/data/orchidlabs.db &quot;DELETE FROM solved;&quot;
+sudo sqlite3 /opt/ctf/data/orchidlabs.db &quot;SELECT COUNT(*) FROM solved;&quot;
+</code></pre>
+<h3>3.3 Run the Built-in Audit Script</h3>
+<p>Instructors can verify database health, flag hashes, hints, and HTTP 200 responses across all ports with:</p>
+<pre><code class="language-bash">sudo bash /home/debian/audit-orchidlabs.sh
+</code></pre>
+<blockquote>
+<p><strong>Audit Troubleshooting Note (Section 7):</strong> On this default image, Section 7 (<code>FLAG VALIDATION PREFIX</code>) of <code>audit-orchidlabs.sh</code> may report <code>[FAIL] Could not identify challenge ID validation regex</code> against <code>/var/www/html/ctf/submit-flag.php</code>. This occurs due to a mismatch in the audit script's regex search pattern; confirm functionality directly by submitting one test flag (e.g., <code>CRYPTO-01</code>) on the portal at <code>http://&lt;IP&gt;/ctf/</code>, then delete the <code>solved</code> row again before class starts.</p>
+</blockquote>
+<hr />
+<h2>4. Solution Summary &amp; Answer Key (Instructor Reference)</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th style="text-align: right;">Port</th>
+<th>Mechanism &amp; Solution Flow</th>
+<th>Answer Key / Flag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WEB-01</code></td>
+<td style="text-align: right;"><code>8081</code></td>
+<td>The login form constructs SQL queries directly without <em>prepared statements</em> and checks for the <code>administrator</code> role. Participants demonstrate the authentication validation flaw to log in as <code>administrator</code> and read the flag displayed on the page.</td>
+<td><strong>Dynamic per installation</strong> (<code>ORCHID{&lt;32-hex&gt;}</code>) — generated by <code>/opt/ctf/challenges/web/WEB-01/provision-flag.php</code> and stored in the local target DB with its SHA-256 hash in <code>orchidlabs.db</code>.</td>
+</tr>
+<tr>
+<td><code>WEB-02</code></td>
+<td style="text-align: right;"><code>8082</code></td>
+<td>User input is reflected into the HTML response without <em>output encoding</em>. The <code>/secret.php</code> endpoint returns the flag when it receives the <code>X-Orchid-Request: xss</code> header (triggered from a browser JavaScript context or a controlled request test).</td>
+<td><strong>Dynamic per installation</strong> (<code>ORCHID{&lt;32-hex&gt;}</code>) — generated by <code>/opt/ctf/challenges/web/WEB-02/provision-flag.php</code>.</td>
+</tr>
+<tr>
+<td><code>CRYPTO-01</code></td>
+<td style="text-align: right;"><code>8083</code></td>
+<td>Ciphertext <code>IODJ{F4HV4U_FK1SHU_H4VB}</code> is encrypted with a Caesar shift of +3. Shift alphabetical letters backward by 3 positions (digits &amp; symbols remain unchanged).</td>
+<td><code>FLAG{C4ES4R_CH1PER_E4SY}</code></td>
+</tr>
+<tr>
+<td><code>CRYPTO-02</code></td>
+<td style="text-align: right;"><code>8084</code></td>
+<td>Hex ciphertext <code>656F6264587B13717C68107A7C711060137510717A5E</code> is XORed with the single-byte key <code>0x23</code>. Convert hex to bytes and XOR each byte with <code>0x23</code>.</td>
+<td><code>FLAG{X0R_K3Y_R3C0V3RY}</code></td>
+</tr>
+<tr>
+<td><code>FORENSIC-01</code></td>
+<td style="text-align: right;"><code>8085</code></td>
+<td>Download <code>/evidence/evidence.jpg</code> and inspect EXIF metadata using <code>exiftool evidence.jpg</code>. The flag is stored in the <code>ImageDescription</code> field.</td>
+<td>Stored in the EXIF <code>ImageDescription</code> field of <code>/opt/ctf/challenges/forensics/FORENSIC-01/public/evidence/evidence.jpg</code>.</td>
+</tr>
+<tr>
+<td><code>FORENSIC-02</code></td>
+<td style="text-align: right;"><code>8086</code></td>
+<td>Download <code>/evidence/evidence.png</code>. A ZIP archive is appended to the end of the PNG file (after the <code>IEND</code> <em>chunk</em>). Extract it using <code>binwalk -e evidence.png</code> or <code>unzip evidence.png</code> to read the text file containing the flag.</td>
+<td>Stored inside the embedded ZIP archive in <code>/opt/ctf/challenges/forensics/FORENSIC-02/public/evidence/evidence.png</code>.</td>
+</tr>
+<tr>
+<td><code>GENERAL-01</code></td>
+<td style="text-align: right;"><code>8087</code></td>
+<td>Download <code>auth.log</code> and search for <code>Accepted password</code> entries (not <code>Failed password</code> or <code>Accepted publickey</code>). The matching line is: <code>Accepted password for svc-backup from 10.20.30.45</code>. Format according to <code>ORCHID{account_source_ip}</code>.</td>
+<td><code>ORCHID{svc-backup_10.20.30.45}</code></td>
+</tr>
+<tr>
+<td><code>GENERAL-02</code></td>
+<td style="text-align: right;"><code>8088</code></td>
+<td>Download <code>network-diagnostics.txt</code>. The <em>routing</em> table points to <code>default via 192.168.10.254</code> (does not respond to ping), whereas the LAN documentation states the <em>Router LAN address (default gateway)</em> is <code>192.168.10.1</code> (ping succeeds). Replace dots with underscores following the format <code>ORCHID{default_gateway_x_x_x_x}</code>.</td>
+<td><code>ORCHID{default_gateway_192_168_10_1}</code></td>
+</tr>
+<tr>
+<td><code>REVERSE-01</code></td>
+<td style="text-align: right;"><code>8089</code></td>
+<td>Download the <em>stripped</em> ELF binary <code>downloads/hidden-string</code>. Perform static analysis (<code>objdump</code>, <code>readelf</code>, or Ghidra) to locate the encoded byte array and single-byte XOR key <code>0x5A</code>, then decode it.</td>
+<td><code>ORCHID{xor_strings_are_not_encryption}</code></td>
+</tr>
+<tr>
+<td><code>REVERSE-02</code></td>
+<td style="text-align: right;"><code>8090</code></td>
+<td>Download the <em>stripped</em> ELF binary <code>downloads/binary-logic</code>. Analyze the verification function preceding the success branch; the program compares the command-line argument against the string <code>orchid-rev-2026</code>, then decodes the flag with XOR <code>0x23</code>. Run <code>./binary-logic orchid-rev-2026</code>.</td>
+<td><code>ORCHID{reverse_the_control_flow}</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Inspecting Dynamic (<code>WEB-01</code>, <code>WEB-02</code>) or Forensics Flags Directly on the VM</h3>
+<p>If the instructor needs to verify the active flag values on the current VM instance:</p>
+<pre><code class="language-bash"># Check FORENSIC-01 EXIF metadata
+exiftool /opt/ctf/challenges/forensics/FORENSIC-01/public/evidence/evidence.jpg | grep -i Description
+
+# Check embedded archive in FORENSIC-02
+unzip -p /opt/ctf/challenges/forensics/FORENSIC-02/public/evidence/evidence.png
+
+# Regenerate WEB-01 / WEB-02 flags (only if rotating to new flags)
+# sudo php /opt/ctf/challenges/web/WEB-01/provision-flag.php
+# sudo php /opt/ctf/challenges/web/WEB-02/provision-flag.php
+</code></pre>
+<hr />
+<h2>5. Official Portal Hints List</h2>
+<p>All challenges are equipped with 2 tiers of <em>hints</em> in the SQLite <code>hints</code> table:</p>
+<ul>
+<li><strong><code>WEB-01</code>:</strong> (1) Pay attention to how username/password input is processed in the SQL query; (2) Special characters can alter the query structure.</li>
+<li><strong><code>WEB-02</code>:</strong> (1) Check whether input is reflected back in the HTML response; (2) Study how the browser processes input within an HTML context.</li>
+<li><strong><code>CRYPTO-01</code>:</strong> (1) Each letter is shifted forward by 3 positions; (2) Shift backward by 3 positions to decrypt.</li>
+<li><strong><code>CRYPTO-02</code>:</strong> (1) The encryption key is in hexadecimal form (<code>0x23</code>); (2) The XOR operation is reversible (<code>A ^ K ^ K = A</code>).</li>
+<li><strong><code>FORENSIC-01</code>:</strong> (1) Use a JPEG metadata inspection tool; (2) Check the EXIF <code>ImageDescription</code> field.</li>
+<li><strong><code>FORENSIC-02</code>:</strong> (1) Inspect the file structure, not just the visual image; (2) Look for a ZIP archive appended after the PNG image data.</li>
+<li><strong><code>GENERAL-01</code>:</strong> (1) Focus on successful SSH authentication records; (2) Search for <code>Accepted password</code> along with the username and source IP.</li>
+<li><strong><code>GENERAL-02</code>:</strong> (1) The <em>default route</em> has a destination of <code>default</code> or <code>0.0.0.0/0</code>; (2) Compare the gateway in the <em>routing</em> table with the router LAN address documentation.</li>
+<li><strong><code>REVERSE-01</code>:</strong> (1) The binary is in ELF format—inspect its <em>sections</em> and <em>raw bytes</em>; (2) Locate the byte array and test a 1-byte XOR transformation.</li>
+<li><strong><code>REVERSE-02</code>:</strong> (1) Start from <code>main</code> and identify the function preceding the success branch; (2) Use <em>disassembly</em> or GDB to inspect string comparisons and conditional jumps.</li>
+</ul>
+<hr />
+<h2>6. Post-Session Reset Procedure &amp; Debriefing Points</h2>
+<h3>Reset Progress Between Sessions</h3>
+<pre><code class="language-bash">sudo sqlite3 /opt/ctf/data/orchidlabs.db &quot;DELETE FROM solved;&quot;
+</code></pre>
+<p>If rotating to new flags for <code>WEB-01</code> and <code>WEB-02</code> is needed, re-run each challenge's <code>provision-flag.php</code> script and restart the corresponding services (<code>systemctl restart orchidlabs-web01 orchidlabs-web02</code>).</p>
+<h3>Learning &amp; Remediation Points (Debriefing)</h3>
+<ol>
+<li><strong>Web Security (<code>WEB-01</code>, <code>WEB-02</code>):</strong> Always use <em>prepared statements / parameterized queries</em> for SQL interactions, and apply <em>context-aware output encoding</em> (<code>htmlspecialchars(..., ENT_QUOTES, 'UTF-8')</code>) along with a <em>Content Security Policy (CSP)</em> to prevent XSS.</li>
+<li><strong>Cryptography (<code>CRYPTO-01</code>, <code>CRYPTO-02</code>):</strong> Classical substitution ciphers and single-byte XOR are useful only for understanding foundational concepts, never for production security. Use vetted standard algorithms (AES-GCM, ChaCha20-Poly1305) with proper key management.</li>
+<li><strong>Forensics (<code>FORENSIC-01</code>, <code>FORENSIC-02</code>):</strong> EXIF metadata can leak sensitive information when files are published; enforce automatic metadata stripping and file integrity validation (<em>magic bytes</em> / re-encoding) when accepting image uploads.</li>
+<li><strong>Operations &amp; Logging (<code>GENERAL-01</code>, <code>GENERAL-02</code>):</strong> Disable SSH password authentication for service accounts (<code>PasswordAuthentication no</code>), use public-key authentication, and enable authentication log monitoring as well as centralized network configuration management.</li>
+<li><strong>Reverse Engineering (<code>REVERSE-01</code>, <code>REVERSE-02</code>):</strong> Running <code>strip</code> on a binary or obfuscating strings with static XOR does not protect client-side secrets; never hardcode credentials or secret keys directly inside client applications.</li>
+</ol>
+</body>
+</html>
