@@ -46,3 +46,17 @@ Apply theory directly on Cisco IOS topologies covering VLANs, 802.1Q trunking, D
 | **4** | [03. Labs (03–05)](/networking/03-labs/) | Practice Layer 3 services with DHCP Relay, OSPF, and Static NAT / PAT labs | Intermediate |
 
 Ready to begin? Start with [01. Networking Fundamentals](/networking/01-fundamentals/01-networking-fundamentals/).
+
+## MikroTik Certification Practice Exams (CBT)
+
+Test your networking and routing skills with our randomized 25-question CBT simulations (60-minute timer, instant topic analysis & explanations):
+
+{{< cards columns="2" >}}
+{{< card title="MTCNA Practice Exam" icon="network-wired" href="/mtcna/" params=`{"accent":"indigo","tags":["25 Random Qs","67 Bank","60 min"]}` >}}
+MikroTik Certified Network Associate simulation — direct short link: <code>/mtcna</code>
+{{< /card >}}
+
+{{< card title="MTCRE Practice Exam" icon="layers" href="/mtcre/" params=`{"accent":"emerald","tags":["25 Random Qs","72 Bank","60 min"]}` >}}
+MikroTik Certified Routing Engineer simulation (with topology diagrams) — direct short link: <code>/mtcre</code>
+{{< /card >}}
+{{< /cards >}}
