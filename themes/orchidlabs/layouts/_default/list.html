@@ -29,8 +29,8 @@
       {{- if and (gt (len $children) 0) (not .Params.hideChildren) }}
       <section class="ol-child-section" aria-labelledby="ol-in-this-section">
         <div class="ol-child-header">
-          <h2 id="ol-in-this-section">In this section</h2>
-          <span class="ol-child-count">{{ len $children }} {{ if eq (len $children) 1 }}guide{{ else }}guides{{ end }}</span>
+          <h2 id="ol-in-this-section">{{ i18n "inThisSection" | default "In this section" }}</h2>
+          <span class="ol-child-count">{{ len $children }} {{ if eq (len $children) 1 }}{{ i18n "guideSingular" | default "guide" }}{{ else }}{{ i18n "guidePlural" | default "guides" }}{{ end }}</span>
         </div>
         <div class="ol-child-grid">
           {{- range $children }}

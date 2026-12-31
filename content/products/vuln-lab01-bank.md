@@ -132,7 +132,7 @@ sha256sum -c SHA256SUMS.txt
 
 ### Ordering & Google Drive Access Flow:
 
-1. **Email:** `orchidlabs@proton.me`
+1. **Email:** `kakakuku8963@gmail.com`
    - Subject: `[ORDER] Vuln_Lab01-Bank`
    - Body: Full name, **Gmail address for Google Drive access registration** (must match login email later)
 2. **We reply with:**
@@ -149,7 +149,7 @@ sha256sum -c SHA256SUMS.txt
 ---
 
 ### Post-Purchase Support:
-- **Email:** `orchidlabs@proton.me` (subject: `[Support] Vuln_Lab01-Bank License`)
+- **Email:** `kakakuku8963@gmail.com` (subject: `[Support] Vuln_Lab01-Bank License`)
 - **Scope:** Download issues, hash verification, license key, access activation
 - **NOT for:** Walkthrough/hint exploitation (use `04-Tiered-Hints.pdf`)
 - **Response:** 1-2 business days (manual, not automated)

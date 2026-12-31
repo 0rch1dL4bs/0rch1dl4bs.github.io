@@ -7,20 +7,20 @@
         type="search"
         id="ol-search-input"
         class="ol-search-input"
-        placeholder="Search Linux, Cybersecurity, CTF, Cloud, commands..."
+        placeholder="{{ i18n "searchInputPlaceholder" | default "Search Linux, Cybersecurity, CTF, Cloud, commands..." }}"
         autocomplete="off"
         spellcheck="false"
-        data-index-url="{{ "index.json" | relURL }}"
+        data-index-url="{{ "index.json" | relLangURL }}"
       >
       <button class="ol-search-esc" type="button" id="ol-search-close" aria-label="Close search">ESC</button>
     </div>
     <div class="ol-search-results" id="ol-search-results" role="listbox">
-      <div class="ol-search-empty">Type to search across all OrchidLabs documentation...</div>
+      <div class="ol-search-empty">{{ i18n "searchEmpty" | default "Type to search across all OrchidLabs documentation..." }}</div>
     </div>
     <div class="ol-search-footer">
-      <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> Navigate</span>
-      <span><kbd>Enter</kbd> Open</span>
-      <span><kbd>Esc</kbd> Close</span>
+      <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> {{ i18n "searchNavigate" | default "Navigate" }}</span>
+      <span><kbd>Enter</kbd> {{ i18n "searchOpen" | default "Open" }}</span>
+      <span><kbd>Esc</kbd> {{ i18n "searchClose" | default "Close" }}</span>
     </div>
   </div>
 </div>

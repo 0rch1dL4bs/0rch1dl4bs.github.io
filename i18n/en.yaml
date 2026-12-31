@@ -1,0 +1,40 @@
+- id: searchPlaceholder
+  translation: "Search docs..."
+- id: searchInputPlaceholder
+  translation: "Search Linux, Networking, Cybersecurity, commands..."
+- id: searchEmpty
+  translation: "Type to search across all OrchidLabs documentation..."
+- id: searchNavigate
+  translation: "Navigate"
+- id: searchOpen
+  translation: "Open"
+- id: searchClose
+  translation: "Close"
+- id: skipToContent
+  translation: "Skip to main content"
+- id: homeLabel
+  translation: "Home"
+- id: onThisPage
+  translation: "On this page"
+- id: editThisPage
+  translation: "Edit this page"
+- id: backToTop
+  translation: "Back to top"
+- id: previousPage
+  translation: "Previous"
+- id: nextPage
+  translation: "Next"
+- id: inThisSection
+  translation: "In this section"
+- id: guideSingular
+  translation: "guide"
+- id: guidePlural
+  translation: "guides"
+- id: footerTagline
+  translation: "Learn. Experiment. Secure."
+- id: workbooksLabel
+  translation: "Workbooks"
+- id: productsLabel
+  translation: "Products"
+- id: aboutLabel
+  translation: "About"

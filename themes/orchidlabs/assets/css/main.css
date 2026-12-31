@@ -183,6 +183,37 @@ a:hover {
   gap: 0.65rem;
 }
 
+.ol-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-subtle, rgba(148, 163, 184, 0.08));
+}
+
+.ol-lang-btn {
+  padding: 0.28rem 0.52rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  text-decoration: none;
+  line-height: 1.2;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ol-lang-btn:hover {
+  color: var(--text-strong);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.ol-lang-btn.is-active {
+  color: #0f172a;
+  background: var(--accent, #38bdf8);
+  cursor: default;
+}
+
 .ol-brand {
   display: inline-flex;
   align-items: center;

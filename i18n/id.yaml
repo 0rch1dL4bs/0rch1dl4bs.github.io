@@ -1,0 +1,40 @@
+- id: searchPlaceholder
+  translation: "Cari materi..."
+- id: searchInputPlaceholder
+  translation: "Cari Linux, Jaringan, Keamanan Siber, perintah..."
+- id: searchEmpty
+  translation: "Ketik kata kunci untuk mencari di seluruh dokumentasi OrchidLabs..."
+- id: searchNavigate
+  translation: "Navigasi"
+- id: searchOpen
+  translation: "Buka"
+- id: searchClose
+  translation: "Tutup"
+- id: skipToContent
+  translation: "Lewati ke konten utama"
+- id: homeLabel
+  translation: "Beranda"
+- id: onThisPage
+  translation: "Di halaman ini"
+- id: editThisPage
+  translation: "Edit halaman ini"
+- id: backToTop
+  translation: "Kembali ke atas"
+- id: previousPage
+  translation: "Sebelumnya"
+- id: nextPage
+  translation: "Berikutnya"
+- id: inThisSection
+  translation: "Di bagian ini"
+- id: guideSingular
+  translation: "panduan"
+- id: guidePlural
+  translation: "panduan"
+- id: footerTagline
+  translation: "Belajar. Praktik. Amankan."
+- id: workbooksLabel
+  translation: "Workbook"
+- id: productsLabel
+  translation: "Produk & Lab"
+- id: aboutLabel
+  translation: "Tentang"

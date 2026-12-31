@@ -5,6 +5,7 @@
 baseURL: https://orchidlabs.pages.dev/
 title: "OrchidLabs"
 defaultContentLanguage: en
+defaultContentLanguageInSubdir: false
 theme: "orchidlabs"
 
 enableRobotsTXT: true
@@ -45,47 +46,103 @@ params:
   # OrchidLabs order email address (all orders & Google Drive access requests)
   orderEmail: "kakakuku8963@gmail.com"
 
-menu:
-  main:
-    - name: "Home"
-      url: "/"
-      weight: 5
-    - name: "Linux"
-      url: "/linux/"
-      weight: 10
-    - name: "Networking"
-      url: "/networking/"
-      weight: 20
-    - name: "Cybersecurity"
-      url: "/cybersecurity/"
-      weight: 30
-    - name: "Programming"
-      url: "/programming/"
-      weight: 40
-    - name: "OT/ICS"
-      url: "/ot-ics/"
-      weight: 50
-    - name: "AI & LLM"
-      url: "/ai-llm/"
-      weight: 60
-    - name: "Web3"
-      url: "/web3/"
-      weight: 70
-    - name: "OSINT"
-      url: "/osint/"
-      weight: 80
-    - name: "Workbooks"
-      url: "/workbooks/"
-      weight: 85
-    - name: "Exam"
-      url: "/exam/"
-      weight: 86
-    - name: "Products"
-      url: "/products/"
-      weight: 87
-    - name: "About"
-      url: "/about/"
-      weight: 90
+languages:
+  en:
+    label: "EN"
+    locale: "en"
+    weight: 1
+    params:
+      description: "Beginner-friendly IT, Networking, and Cybersecurity learning platform covering Linux, Networking, Cybersecurity, Programming, OT/ICS, AI & LLM, Web3, and OSINT."
+    menu:
+      main:
+        - name: "Home"
+          url: "/"
+          weight: 5
+        - name: "Linux"
+          url: "/linux/"
+          weight: 10
+        - name: "Networking"
+          url: "/networking/"
+          weight: 20
+        - name: "Cybersecurity"
+          url: "/cybersecurity/"
+          weight: 30
+        - name: "Programming"
+          url: "/programming/"
+          weight: 40
+        - name: "OT/ICS"
+          url: "/ot-ics/"
+          weight: 50
+        - name: "AI & LLM"
+          url: "/ai-llm/"
+          weight: 60
+        - name: "Web3"
+          url: "/web3/"
+          weight: 70
+        - name: "OSINT"
+          url: "/osint/"
+          weight: 80
+        - name: "Workbooks"
+          url: "/workbooks/"
+          weight: 85
+        - name: "Exam"
+          url: "/exam/"
+          weight: 86
+        - name: "Products"
+          url: "/products/"
+          weight: 87
+        - name: "About"
+          url: "/about/"
+          weight: 90
+
+  id:
+    label: "ID"
+    locale: "id"
+    weight: 2
+    title: "OrchidLabs"
+    params:
+      description: "Platform belajar IT, Jaringan, dan Keamanan Siber ramah pemula — lengkap dengan Hands-On Lab ringan berbasis Incus & Proxmox LXC."
+    menu:
+      main:
+        - name: "Beranda"
+          url: "/id/"
+          weight: 5
+        - name: "Linux"
+          url: "/id/linux/"
+          weight: 10
+        - name: "Jaringan"
+          url: "/id/networking/"
+          weight: 20
+        - name: "Keamanan Siber"
+          url: "/id/cybersecurity/"
+          weight: 30
+        - name: "Pemrograman"
+          url: "/id/programming/"
+          weight: 40
+        - name: "OT/ICS"
+          url: "/id/ot-ics/"
+          weight: 50
+        - name: "AI & LLM"
+          url: "/id/ai-llm/"
+          weight: 60
+        - name: "Web3"
+          url: "/id/web3/"
+          weight: 70
+        - name: "OSINT"
+          url: "/id/osint/"
+          weight: 80
+        - name: "Workbook"
+          url: "/id/workbooks/"
+          weight: 85
+        - name: "Ujian"
+          url: "/id/exam/"
+          weight: 86
+        - name: "Produk & Lab"
+          url: "/id/products/"
+          weight: 87
+        - name: "Tentang"
+          url: "/id/about/"
+          weight: 90
 
 taxonomies:
   tag: tags

@@ -38,9 +38,28 @@
     <div class="ol-navbar-right">
       <button class="ol-search-trigger" type="button" id="ol-search-open" aria-label="Search documentation">
         {{ partial "icon.html" "search" }}
-        <span class="ol-search-placeholder">Search docs...</span>
+        <span class="ol-search-placeholder">{{ i18n "searchPlaceholder" | default "Search docs..." }}</span>
         <kbd class="ol-kbd">Ctrl K</kbd>
       </button>
+
+      {{- if hugo.IsMultilingual }}
+      <div class="ol-lang-switch" role="group" aria-label="Language switcher">
+        {{- $curLang := site.Language.Lang -}}
+        {{- range hugo.Sites -}}
+          {{- $lang := .Language.Lang -}}
+          {{- $label := .Language.Label | default (upper $lang) -}}
+          {{- $href := .Home.RelPermalink -}}
+          {{- if eq $lang $curLang -}}
+            <span class="ol-lang-btn is-active" aria-current="true">{{ $label }}</span>
+          {{- else -}}
+            {{- range $.Translations -}}
+              {{- if eq .Lang $lang }}{{ $href = .RelPermalink }}{{ end -}}
+            {{- end -}}
+            <a class="ol-lang-btn" href="{{ $href }}" hreflang="{{ $lang }}" title="Switch language to {{ $label }}">{{ $label }}</a>
+          {{- end -}}
+        {{- end -}}
+      </div>
+      {{- end }}
 
       <button class="ol-icon-btn ol-theme-toggle" type="button" id="ol-theme-toggle" aria-label="Toggle color theme" title="Toggle Dark / Light theme">
         <span class="ol-theme-icon-dark">{{ partial "icon.html" "sun" }}</span>

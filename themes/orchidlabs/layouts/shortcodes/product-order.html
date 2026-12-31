@@ -1,38 +1,44 @@
+{{- $isID := eq site.Language.Lang "id" -}}
 {{- $product := .Get "product" | default .Page.Title -}}
 {{- $code := .Get "code" | default "" -}}
-{{- $price := .Get "price" | default "Hubungi via Email" -}}
-{{- $delivery := .Get "delivery" | default "Akses Google Drive Pribadi (via Gmail)" -}}
-{{- $email := site.Params.orderEmail | default "order@orchidlabs.example" -}}
+{{- $price := .Get "price" | default (cond $isID "Hubungi via Email" "Contact via Email") -}}
+{{- $delivery := .Get "delivery" | default (cond $isID "Akses Google Drive Pribadi (via Gmail)" "Private Google Drive Access (via Gmail)") -}}
+{{- $email := site.Params.orderEmail | default "kakakuku8963@gmail.com" -}}
 {{- $subject := printf "[ORDER] %s" $product -}}
 {{- if $code -}}
   {{- $subject = printf "[ORDER %s] %s" $code $product -}}
 {{- end -}}
-{{- $body := printf "Halo OrchidLabs,\n\nSaya ingin memesan produk digital berikut:\n- Produk: %s\n- Harga Tertera: %s\n- Nama Lengkap: \n- Alamat Gmail untuk Akses Google Drive: \n- Tipe Lisensi: Personal / Institusi (SMK/Kampus)\n\nMohon informasi detail pembayaran dan aktivasi akses Google Drive. Terima kasih." $product $price -}}
+{{- $body := "" -}}
+{{- if $isID -}}
+  {{- $body = printf "Halo OrchidLabs,\n\nSaya ingin memesan produk digital berikut:\n- Produk: %s\n- Harga Tertera: %s\n- Nama Lengkap: \n- Alamat Gmail untuk Akses Google Drive: \n- Kebutuhan: Personal / Tim & Trainer\n\nMohon informasi detail pembayaran dan aktivasi akses Google Drive. Terima kasih." $product $price -}}
+{{- else -}}
+  {{- $body = printf "Hello OrchidLabs,\n\nI would like to order the following digital product:\n- Product: %s\n- Listed Price: %s\n- Full Name: \n- Gmail Address for Google Drive Access: \n- License Type: Personal / Team & Trainer\n\nPlease send payment details and Google Drive access instructions. Thank you." $product $price -}}
+{{- end -}}
 {{- $subjectEnc := replace (urlquery $subject) "+" "%20" -}}
 {{- $bodyEnc := replace (urlquery $body) "+" "%20" -}}
 {{- $mailto := printf "mailto:%s?subject=%s&body=%s" $email $subjectEnc $bodyEnc -}}
 
 <div class="ol-order-box" id="order-product">
   <div class="ol-order-head">
-    <h3 class="ol-order-title">Cara Pemesanan &amp; Akses Google Drive</h3>
+    <h3 class="ol-order-title">{{ if $isID }}Cara Pemesanan &amp; Akses Google Drive{{ else }}How to Order &amp; Google Drive Access{{ end }}</h3>
     <span class="ol-order-price">{{ $price }}</span>
   </div>
 
   <div class="ol-order-steps">
     <div class="ol-order-step">
       <span class="ol-order-step-num">1</span>
-      <h4>Kirim Order via Email</h4>
-      <p>Kirim email ke <strong>{{ $email }}</strong> menggunakan atau mencantumkan <strong>alamat Gmail aktif</strong> Anda.</p>
+      <h4>{{ if $isID }}Kirim Order via Email{{ else }}Send Order via Email{{ end }}</h4>
+      <p>{{ if $isID }}Kirim email ke <strong>{{ $email }}</strong> menggunakan atau mencantumkan <strong>alamat Gmail aktif</strong> Anda.{{ else }}Email <strong>{{ $email }}</strong> from or including your active <strong>Gmail address</strong>.{{ end }}</p>
     </div>
     <div class="ol-order-step">
       <span class="ol-order-step-num">2</span>
-      <h4>Konfirmasi Pembayaran</h4>
-      <p>Anda akan menerima balasan detail pembayaran dan konfirmasi pesanan melalui email yang sama.</p>
+      <h4>{{ if $isID }}Konfirmasi Pembayaran{{ else }}Payment Confirmation{{ end }}</h4>
+      <p>{{ if $isID }}Anda akan menerima balasan detail pembayaran dan konfirmasi pesanan melalui email yang sama.{{ else }}You will receive payment instructions and order confirmation via the same email thread.{{ end }}</p>
     </div>
     <div class="ol-order-step">
       <span class="ol-order-step-num">3</span>
-      <h4>Akses Google Drive Aktif</h4>
-      <p>Email Gmail Anda didaftarkan sebagai akses login ke folder <strong>Google Drive</strong> berisi PDF lengkap &amp; file pendukung.</p>
+      <h4>{{ if $isID }}Akses Google Drive Aktif{{ else }}Google Drive Access Activated{{ end }}</h4>
+      <p>{{ if $isID }}Email Gmail Anda didaftarkan sebagai akses login ke folder <strong>Google Drive</strong> berisi panduan lengkap &amp; skrip pendukung.{{ else }}Your Gmail address is granted access to the private <strong>Google Drive</strong> folder containing all guides &amp; lab files.{{ end }}</p>
     </div>
   </div>
 
@@ -43,14 +49,14 @@
   </div>
 
   <details class="ol-order-template">
-    <summary>Gunakan Webmail (Gmail Browser)? Lihat &amp; salin template email order</summary>
-    <pre><code>Kepada : {{ $email }}
-Subjek : {{ $subject }}
+    <summary>{{ if $isID }}Gunakan Webmail (Gmail Browser)? Lihat &amp; salin template email order{{ else }}Using Webmail (Gmail Browser)? View &amp; copy email order template{{ end }}</summary>
+    <pre><code>{{ if $isID }}Kepada :{{ else }}To      :{{ end }} {{ $email }}
+{{ if $isID }}Subjek :{{ else }}Subject :{{ end }} {{ $subject }}
 
 {{ $body }}</code></pre>
   </details>
 
   <p class="ol-order-note">
-    <strong>Distribusi:</strong> {{ $delivery }}. File <strong>PDF Edisi Lengkap</strong> tidak dihosting di situs publik; seluruh file produk dan pembaruan versi dibagikan langsung ke folder Google Drive sesuai alamat Gmail terdaftar Anda.
+    <strong>{{ if $isID }}Distribusi:{{ else }}Delivery:{{ end }}</strong> {{ $delivery }}. {{ if $isID }}Seluruh file produk edisi lengkap dan pembaruan versi dibagikan langsung melalui folder Google Drive sesuai alamat Gmail terdaftar Anda.{{ else }}Full edition files and version updates are shared directly via Google Drive to your registered Gmail account.{{ end }}
   </p>
 </div>

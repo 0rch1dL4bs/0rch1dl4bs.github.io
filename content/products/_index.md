@@ -9,6 +9,38 @@ Collection of **A4 Print-Ready PDF Workbooks** and **Hands-On Lab Kits** by Orch
 
 > Looking for free books and workbooks? Visit **[Workbooks & Free Community Flipbooks](/workbooks/)**.
 
+## Server Hardening Lab Series
+
+<div class="ol-wb-catalog">
+  <article class="ol-wb-card">
+    <a class="ol-wb-cover-link" href="/products/operation-shadow-node/">
+      <img src="/products/operation-shadow-node/cover.jpg" alt="Operation Shadow Node Cover" loading="lazy" />
+    </a>
+    <div class="ol-wb-card-body">
+      <div class="ol-wb-badges">
+        <span class="ol-wb-badge ol-wb-badge-price">Rp150.000</span>
+        <span class="ol-wb-badge ol-wb-badge-paid">Full Lab Kit + Auto-Grader</span>
+        <span class="ol-wb-badge">Incus &amp; Proxmox LXC</span>
+        <span class="ol-wb-badge">Bahasa Indonesia</span>
+      </div>
+      <h2 class="ol-wb-card-title">
+        <a href="/products/operation-shadow-node/">Operation Shadow Node (Server Hardening Lab)</a>
+      </h2>
+      <p class="ol-wb-card-desc">
+        Lightweight end-to-end <strong>Linux Infrastructure Hardening Lab</strong> built on <strong>Incus System Container</strong> &amp; <strong>Proxmox VE LXC</strong> (~200 MB RAM). Features the <em>PT NusaGrid Digital</em> dummy portal, Kali Linux attack verification, <strong>10 real-world vulnerabilities</strong>, objective 0–100 Auto-Grader, and 2-day Trainer Guide.
+      </p>
+      <div class="ol-wb-actions">
+        <a class="ol-btn ol-btn-primary" href="/products/operation-shadow-node/">
+          View Details &amp; Order
+        </a>
+        <a class="ol-btn ol-btn-secondary" href="https://github.com/0rch1dL4bs/operation-shadow-node-lite" target="_blank" rel="noopener noreferrer">
+          Try Free Lab on GitHub &#8599;
+        </a>
+      </div>
+    </div>
+  </article>
+</div>
+
 ## Vulnerable Lab Series
 
 <div class="ol-wb-catalog">

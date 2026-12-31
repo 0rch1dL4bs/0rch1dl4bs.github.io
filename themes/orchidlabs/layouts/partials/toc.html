@@ -3,7 +3,7 @@
     {{- $toc := .TableOfContents -}}
     {{- $hasToc := and $toc (gt (len (findRE "<li" $toc)) 0) -}}
     {{- if $hasToc }}
-    <div class="ol-toc-title">On this page</div>
+    <div class="ol-toc-title">{{ i18n "onThisPage" | default "On this page" }}</div>
     <nav class="ol-toc-nav" id="ol-toc-nav">
       {{ $toc }}
     </nav>
@@ -13,12 +13,12 @@
       {{- if and site.Params.editURL .File }}
       <a class="ol-toc-action" href="{{ printf "%s/%s" (strings.TrimRight "/" site.Params.editURL) .File.Path }}" target="_blank" rel="noopener noreferrer">
         {{ partial "icon.html" "edit" }}
-        <span>Edit this page</span>
+        <span>{{ i18n "editThisPage" | default "Edit this page" }}</span>
       </a>
       {{- end }}
       <a class="ol-toc-action" href="#ol-content" id="ol-back-to-top">
         {{ partial "icon.html" "arrow-up" }}
-        <span>Back to top</span>
+        <span>{{ i18n "backToTop" | default "Back to top" }}</span>
       </a>
     </div>
   </div>

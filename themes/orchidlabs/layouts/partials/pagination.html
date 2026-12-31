@@ -20,7 +20,7 @@
 <nav class="ol-pagination" aria-label="Page navigation">
   {{- if $prev }}
   <a class="ol-page-link ol-page-prev" href="{{ $prev.RelPermalink }}">
-    <span class="ol-page-dir">{{ partial "icon.html" "arrow-left" }} Previous</span>
+    <span class="ol-page-dir">{{ partial "icon.html" "arrow-left" }} {{ i18n "previousPage" | default "Previous" }}</span>
     <span class="ol-page-title">{{ $prev.LinkTitle }}</span>
   </a>
   {{- else }}
@@ -28,7 +28,7 @@
   {{- end }}
   {{- if $next }}
   <a class="ol-page-link ol-page-next" href="{{ $next.RelPermalink }}">
-    <span class="ol-page-dir">Next {{ partial "icon.html" "arrow-right" }}</span>
+    <span class="ol-page-dir">{{ i18n "nextPage" | default "Next" }} {{ partial "icon.html" "arrow-right" }}</span>
     <span class="ol-page-title">{{ $next.LinkTitle }}</span>
   </a>
   {{- end }}
